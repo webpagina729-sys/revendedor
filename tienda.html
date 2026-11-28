@@ -920,6 +920,8 @@
         <p id="hero-sub">Catálogo con precios personalizados</p>
         <button type="button" class="tienda-hero-badge" id="hero-badge" onclick="abrirVerTiendaDeModal()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit;">Ver combos y descuentos</button>
         <p id="hero-whatsapp-help" style="font-size:11px;font-weight:300;opacity:.85;margin:8px 0 0;"></p>
+        <!-- 🆕 Link al video de ayuda "¿Cómo hago el pedido?" -->
+        <p style="font-size:11px;font-weight:300;opacity:.85;margin:6px 0 0;">¿Cómo hago el pedido? <a href="javascript:void(0)" onclick="abrirVideoAyudaTienda()" style="color:inherit;text-decoration:underline;font-weight:600;cursor:pointer;">Clic para ver</a></p>
     </div>
 </div>
 
@@ -1169,6 +1171,22 @@
             Confirmar pedido
         </button>
         <button class="checkout-cancel" onclick="cerrarCheckout()">Cancelar</button>
+    </div>
+</div>
+
+<!-- 🆕 MODAL: video de ayuda "¿Cómo hago el pedido?" (link debajo del aviso
+     de WhatsApp, en el hero). Reutiliza el mismo patrón .modal-overlay/
+     .modal-box que ya usa el resto del sitio. Proporción 9:16 porque el
+     video es un YouTube Short. -->
+<div class="modal-overlay" id="modal-video-ayuda" style="z-index:1300;" onclick="if(event.target===this) cerrarVideoAyudaTienda()">
+    <div class="modal-box" style="max-width:380px;padding:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h2 style="margin:0;font-size:15px;">¿Cómo hago el pedido?</h2>
+            <button class="modal-close" onclick="cerrarVideoAyudaTienda()">✕</button>
+        </div>
+        <div style="position:relative;width:100%;padding-top:177.77%;border-radius:10px;overflow:hidden;background:#000;">
+            <iframe id="video-ayuda-iframe" src="" title="¿Cómo hago el pedido?" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
     </div>
 </div>
 
@@ -4110,7 +4128,9 @@ async function iniciarTienda() {
     document.getElementById('hero-title').textContent = categoriaLabel;
     document.getElementById('hero-sub').textContent = SUBTITULO_CATEGORIA(catalogoActual);
     const waHelp = document.getElementById('hero-whatsapp-help');
-    if (waHelp) waHelp.textContent = 'Al finalizar tu pedido envíaselo a ' + (nombreCompletoVendedor || 'el vendedor') + ' por WhatsApp desde tu carrito.';
+    // 🔧 FIX: antes mostraba nombre + apellido del revendedor
+    // (nombreCompletoVendedor); ahora muestra solo el nombre.
+    if (waHelp) waHelp.textContent = 'Al finalizar tu pedido envíaselo a ' + (vendedor.nombre || nombreCompletoVendedor || 'el vendedor') + ' por WhatsApp desde tu carrito.';
 
     // Ocultar loading
     document.getElementById('loading-screen').style.display = 'none';
@@ -5299,6 +5319,22 @@ function cerrarModalLegales() {
     document.getElementById('modal-legales').classList.remove('active');
 }
 
+// 🆕 Modal "¿Cómo hago el pedido?" — video de YouTube (Short) con
+// reproducción automática al abrir, y corte inmediato al cerrar (se vacía
+// el src del iframe en vez de solo ocultar el modal).
+function abrirVideoAyudaTienda() {
+    const ifr = document.getElementById('video-ayuda-iframe');
+    if (ifr) ifr.src = 'https://www.youtube.com/embed/LxD250XuICA?autoplay=1&playsinline=1&rel=0';
+    const m = document.getElementById('modal-video-ayuda');
+    if (m) m.classList.add('active');
+}
+function cerrarVideoAyudaTienda() {
+    const m = document.getElementById('modal-video-ayuda');
+    if (m) m.classList.remove('active');
+    const ifr = document.getElementById('video-ayuda-iframe');
+    if (ifr) ifr.src = '';
+}
+
 function actualizarBotonLegales() {
     const chkP = document.getElementById('legal-check-privacidad');
     const chkT = document.getElementById('legal-check-terminos');
@@ -6108,7 +6144,7 @@ async function abrirCatalogoCombos() {
                 <div style="display:flex;gap:4px;overflow-x:auto;margin-bottom:8px;">
                     ${(c.productos || []).map(p => `<img src="${resolveImgUrl(p.imagen)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0;">`).join('')}
                 </div>
-                <div style="font-size:11.5px;font-weight:600;line-height:1.5;margin-bottom:6px;">${(c.productos || []).map(p => String(p.nombre || '').replace(/</g, '&lt;')).join('<br>')}</div>
+                <div style="margin-bottom:6px;">${(c.productos || []).map(p => `<div style="font-size:11px;font-weight:300;line-height:1.6;display:flex;align-items:flex-start;gap:6px;"><span style="flex-shrink:0;margin-top:6px;width:3px;height:3px;border-radius:50%;background:var(--primary);display:inline-block;"></span><span>${String(p.nombre || '').replace(/</g, '&lt;')}</span></div>`).join('')}</div>
                 <div style="font-size:13px;color:var(--text-light);">Precio del combo: <strong style="font-size:15px;">${_precioComboHtml(c)}</strong></div>
                 <button type="button" style="margin-top:8px;width:100%;padding:8px;border:1.5px solid var(--primary);background:#fff;color:var(--primary);border-radius:6px;font-weight:700;font-size:12.5px;cursor:pointer;">Ver más</button>
             </div>`).join('');
