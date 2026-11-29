@@ -920,8 +920,13 @@
         <p id="hero-sub">Catálogo con precios personalizados</p>
         <button type="button" class="tienda-hero-badge" id="hero-badge" onclick="abrirVerTiendaDeModal()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit;">Ver combos y descuentos</button>
         <p id="hero-whatsapp-help" style="font-size:11px;font-weight:300;opacity:.85;margin:8px 0 0;"></p>
-        <!-- 🆕 Link al video de ayuda "¿Cómo hago el pedido?" -->
-        <p style="font-size:11px;font-weight:300;opacity:.85;margin:6px 0 0;">¿Cómo hago el pedido? <a href="javascript:void(0)" onclick="abrirVideoAyudaTienda()" style="color:inherit;text-decoration:underline;font-weight:600;cursor:pointer;">Clic para ver</a></p>
+        <!-- 🆕 Cinta "¿Cómo hago el pedido?" — usa el mismo color de marco que
+             el usuario configura para los productos en "Configurar mi tienda"
+             (--color-contorno), igual que el botón "Ver combos y descuentos". -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1.5px solid var(--color-contorno, rgba(255,255,255,.6));border-radius:12px;">
+            <span style="font-size:11px;font-weight:500;opacity:.9;">¿Cómo hago el pedido?</span>
+            <button type="button" class="tienda-hero-badge" onclick="abrirVideoAyudaTienda()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; margin:0;">Clic para ver</button>
+        </div>
     </div>
 </div>
 
@@ -5324,7 +5329,7 @@ function cerrarModalLegales() {
 // el src del iframe en vez de solo ocultar el modal).
 function abrirVideoAyudaTienda() {
     const ifr = document.getElementById('video-ayuda-iframe');
-    if (ifr) ifr.src = 'https://www.youtube.com/embed/LxD250XuICA?autoplay=1&playsinline=1&rel=0';
+    if (ifr) ifr.src = 'https://www.youtube.com/embed/-sdNM5bmpb4?autoplay=1&playsinline=1&rel=0';
     const m = document.getElementById('modal-video-ayuda');
     if (m) m.classList.add('active');
 }
