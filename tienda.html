@@ -135,7 +135,7 @@
         .tienda-hero {
             display: none;
             background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 60%, var(--primary) 100%);
-            padding: 32px 16px;
+            padding: 32px 16px 16px; /* 🔧 FIX: menos relleno abajo para que la cinta "¿Cómo hago el pedido?" quede como borde final del banner, no flotando en el medio */
             color: white;
         }
         .tienda-hero-inner {
@@ -923,9 +923,9 @@
         <!-- 🆕 Cinta "¿Cómo hago el pedido?" — usa el mismo color de marco que
              el usuario configura para los productos en "Configurar mi tienda"
              (--color-contorno), igual que el botón "Ver combos y descuentos". -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1.5px solid var(--color-contorno, rgba(255,255,255,.6));border-radius:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1.5px solid var(--color-contorno, rgba(255,255,255,.6));border-radius:12px;background:rgba(255,255,255,.18);">
             <span style="font-size:11px;font-weight:500;opacity:.9;">¿Cómo hago el pedido?</span>
-            <button type="button" class="tienda-hero-badge" onclick="abrirVideoAyudaTienda()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; margin:0;">Clic para ver</button>
+            <button type="button" class="tienda-hero-badge" onclick="abrirVideoAyudaTienda()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; margin:0; padding:3px 10px; font-size:11px;">Clic para ver</button>
         </div>
     </div>
 </div>
