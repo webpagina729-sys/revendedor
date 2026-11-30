@@ -6691,7 +6691,9 @@ function catalogoEfectivoMultishop(p) {
                 toast.style.display = 'block';
                 setTimeout(() => { toast.style.display = 'none'; }, 3000);
             }
-            if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') {
+            if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') {
+                renderGridSubMasCatActiva();
+            } else if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') {
                 renderBazarProducts();
             } else if (window.currentCatalog === 'jugueteria' && typeof renderJugueteriaProducts === 'function') {
                 renderJugueteriaProducts();
@@ -7360,7 +7362,11 @@ function catalogoEfectivoMultishop(p) {
             if (!producto) return;
             setStockProducto(catalogo, producto.id, enStock);
             actualizarDotsStockModal(enStock);
-            if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') renderBazarProducts();
+            // 🔧 FIX: si había una subcategoría anidada activa (Fase 3.3), hay que
+            // refrescar ESA grilla y no la de la categoría padre completa — si no,
+            // el revendedor quedaba sacado de la vista de la subcategoría sin pedirlo.
+            if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') renderGridSubMasCatActiva();
+            else if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') renderBazarProducts();
             else if (window.currentCatalog === 'jugueteria' && typeof renderJugueteriaProducts === 'function') renderJugueteriaProducts();
             else if (window.currentCatalog === 'libreria' && typeof renderLibreriaProducts === 'function') renderLibreriaProducts();
             else if (window.currentCatalog === 'multishop' && typeof renderMultishopProducts === 'function') renderMultishopProducts();
@@ -7640,6 +7646,7 @@ function catalogoEfectivoMultishop(p) {
 
         // ---------- BAZAR ----------
         function filterBazarProducts(sub) {
+            window.currentSubFilterMasCat = null;
             window.currentBazarFilter = sub;
             window.itemsDisplayedBazar = 6;
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -7959,6 +7966,7 @@ function catalogoEfectivoMultishop(p) {
 
         // ---------- JUGUETERÍA ----------
         function filterJugueteriaProducts(sub) {
+            window.currentSubFilterMasCat = null;
             window.currentJugFilter = sub;
             window.itemsDisplayedJug = 6;
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -8013,6 +8021,7 @@ function catalogoEfectivoMultishop(p) {
         // Calzados — las únicas que existen acá). Esto ya estaba así antes
         // de agregar los Squishy.
         function loadMore() {
+            if (window.currentSubFilterMasCat) { loadMoreSubMasCat(); return; }
             switch (window.currentCatalog) {
                 case 'bazar':      loadMoreBazarProducts();      break;
                 case 'jugueteria': loadMoreJugueteriaProducts(); break;
@@ -8062,6 +8071,7 @@ function catalogoEfectivoMultishop(p) {
 
         // ---------- MULTISHOP (5 sub-categorías) ----------
         function filterMultishopProducts(sub) {
+            window.currentSubFilterMasCat = null;
             window.currentMultiFilter = sub;
             window.itemsDisplayedMulti = 6;
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -8117,6 +8127,102 @@ function catalogoEfectivoMultishop(p) {
             if (!p) p = lista.find(x => x.id === id);
             if (!p) return;
             abrirDetalleGenerico(p, catalogoEfectivoMultishop(p), 'multishop', getStockProducto(catalogoEfectivoMultishop(p), p.id));
+        }
+
+        // ---------- Subcategorías anidadas y reutilizables (Fase 3.3) ----------
+        // A diferencia de lenceria.html/suplementos.html/indumentaria.html
+        // (un solo nicho fijo por archivo), acá hay 4 categorías clásicas
+        // (Bazar, Juguetería, Librería, Multishop) en el mismo archivo, así
+        // que el mecanismo es genérico por catPadreId — mismo patrón que se
+        // usó en index.html para Calzados/Perfumería/Belleza.
+        window._subsPorCategoriaMasCat = window._subsPorCategoriaMasCat || {};
+        window.currentSubFilterMasCat = null;
+        function _escSubMasCat(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        function cargarSubcategoriasMasCat(catPadreIds, dataCatalogoTodas) {
+            fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar')
+                .then(r => r.json())
+                .then(resListar => {
+                    const todas = (resListar && resListar.ok && Array.isArray(resListar.categorias)) ? resListar.categorias : [];
+                    (catPadreIds || []).forEach(catPadreId => {
+                        const subs = todas.filter(c => c && c.categoriaPadre === catPadreId);
+                        window._subsPorCategoriaMasCat[catPadreId] = subs.map(c => {
+                            const agregados = (dataCatalogoTodas && dataCatalogoTodas.agregados && dataCatalogoTodas.agregados[c.id]) || [];
+                            const productos = agregados.map(a => ({
+                                id: a.id, nombre: a.nombre, imagen: a.imagen, precio: a.precio, precioOriginal: a.precio,
+                                caracteristicas: a.caracteristicas ? [a.caracteristicas] : [], momento: a.momento || '',
+                                variantes: Array.isArray(a.variantes) ? a.variantes : [],
+                                lineasVariantes: Array.isArray(a.lineasVariantes) ? a.lineasVariantes : [],
+                            }));
+                            return { id: c.id, nombre: c.nombre, productos };
+                        });
+                    });
+                    if (window.currentCatalog) _inyectarTabsSubMasCat(window.currentCatalog);
+                })
+                .catch(() => {});
+        }
+
+        function _inyectarTabsSubMasCat(catPadreId) {
+            if (window.currentCatalog !== catPadreId) return;
+            const cont = document.querySelector('#filters-container .filters');
+            if (!cont) return;
+            cont.querySelectorAll('.filter-btn-sub').forEach(b => b.remove());
+            (window._subsPorCategoriaMasCat[catPadreId] || []).forEach(sub => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn filter-btn-sub';
+                btn.setAttribute('onclick', `filterSubMasCat('${catPadreId}','${sub.id}')`);
+                btn.innerHTML = _escSubMasCat(sub.nombre) + ' <span title="Editar margen de esta subcategoría" style="opacity:.6;margin-left:2px" onclick="event.stopPropagation();abrirMargenSubMasCat(\'' + sub.id + '\')">✏️</span>';
+                cont.appendChild(btn);
+            });
+        }
+
+        function abrirMargenSubMasCat(subId) {
+            window._catalogRealAntesDeSub = window.currentCatalog;
+            window.currentCatalog = subId;
+            if (typeof openConfigTiendaModal === 'function') openConfigTiendaModal();
+        }
+
+        function filterSubMasCat(catPadreId, subId) {
+            window.currentSubFilterMasCat = { catPadre: catPadreId, subId };
+            window.itemsDisplayedSubMasCat = 6;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if (typeof event !== 'undefined' && event.target) {
+                const btn = event.target.closest('.filter-btn');
+                if (btn) btn.classList.add('active');
+            }
+            renderGridSubMasCatActiva();
+        }
+
+        function renderGridSubMasCatActiva() {
+            const grid = document.getElementById('products-grid');
+            if (!grid || !window.currentSubFilterMasCat) return;
+            const { catPadre, subId } = window.currentSubFilterMasCat;
+            const sub = (window._subsPorCategoriaMasCat[catPadre] || []).find(s => s.id === subId);
+            if (!sub) return;
+            window.itemsDisplayedSubMasCat = window.itemsDisplayedSubMasCat || 6;
+            grid.innerHTML = renderGridGenerico(sub.productos || [], window.itemsDisplayedSubMasCat, () => subId, subId, 'openDetailsSubMasCat');
+            const pag = document.getElementById('pagination-section');
+            if (pag) pag.style.display = (window.itemsDisplayedSubMasCat < (sub.productos || []).length) ? 'flex' : 'none';
+        }
+
+        function loadMoreSubMasCat() {
+            window.itemsDisplayedSubMasCat = (window.itemsDisplayedSubMasCat || 6) + 6;
+            renderGridSubMasCatActiva();
+        }
+
+        function openDetailsSubMasCat(id) {
+            const f = window.currentSubFilterMasCat;
+            if (!f) return;
+            const sub = (window._subsPorCategoriaMasCat[f.catPadre] || []).find(s => s.id === f.subId);
+            if (!sub) return;
+            const p = (sub.productos || []).find(x => x.id === id);
+            if (!p) return;
+            // 🔧 FIX: el 3er argumento es el "catálogo real" (window.currentCatalog
+            // queda en ese valor) — debe ser f.catPadre (bazar/jugueteria/libreria/
+            // multishop, la categoría padre real), no f.subId. catEfectivo (2do arg)
+            // sigue siendo f.subId, correcto para precio/stock.
+            abrirDetalleGenerico(p, f.subId, f.catPadre, getStockProducto(f.subId, p.id));
         }
 
         // ---------- Grilla de tarjetas genérica (mismo HTML/CSS que product-card) ----------
@@ -8643,6 +8749,7 @@ function catalogoEfectivoMultishop(p) {
                 agregar(window.productsMultishop, 'libreria', { _multiSub: 'libreria' });
                 agregar(window.productsMultishop, 'electronicos', { _multiSub: 'electronicos' });
                 try { if (typeof renderProducts === 'function') renderProducts(); } catch(_e) {}
+                try { if (typeof cargarSubcategoriasMasCat === 'function') cargarSubcategoriasMasCat(['bazar', 'jugueteria', 'libreria', 'multishop'], data); } catch(_e) {}
             })
             .catch(() => {});
 
@@ -8653,7 +8760,8 @@ function catalogoEfectivoMultishop(p) {
                 if (data && data.ok) {
                     window.STOCK_GLOBAL_PLATAFORMA = data.stock || {};
                     try {
-                        if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+                        if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') renderGridSubMasCatActiva();
+                        else if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
                         else if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') renderBazarProducts();
                         else if (window.currentCatalog === 'jugueteria' && typeof renderJugueteriaProducts === 'function') renderJugueteriaProducts();
                         else if (window.currentCatalog === 'libreria' && typeof renderLibreriaProducts === 'function') renderLibreriaProducts();
@@ -10203,7 +10311,8 @@ function catalogoEfectivoMultishop(p) {
                 });
                 if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
                 try {
-                    if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+                    if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') renderGridSubMasCatActiva();
+                    else if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
                     else if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') renderBazarProducts();
                     else if (window.currentCatalog === 'jugueteria' && typeof renderJugueteriaProducts === 'function') renderJugueteriaProducts();
                     else if (window.currentCatalog === 'libreria' && typeof renderLibreriaProducts === 'function') renderLibreriaProducts();
@@ -12222,6 +12331,7 @@ function catalogoEfectivoMultishop(p) {
 
                 if (nichosSection) nichosSection.classList.add('hide');
                 if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
+                window.currentSubFilterMasCat = null;
 
                 if (window.currentCatalog === 'calzados') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'block';
@@ -12348,6 +12458,7 @@ function catalogoEfectivoMultishop(p) {
                     window.currentBazarFilter = window.currentBazarFilter || 'todos';
                     actualizarToolbarSubGenerico('bazar', window.currentBazarFilter);
                     renderBazarProducts();
+                    if (typeof _inyectarTabsSubMasCat === 'function') _inyectarTabsSubMasCat('bazar');
                 } else if (window.currentCatalog === 'jugueteria') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'none';
                     if (filtersContainer) filtersContainer.classList.remove('hidden');
@@ -12383,6 +12494,7 @@ function catalogoEfectivoMultishop(p) {
                     window.currentJugFilter = window.currentJugFilter || 'todos';
                     actualizarToolbarSubGenerico('jugueteria', window.currentJugFilter);
                     renderJugueteriaProducts();
+                    if (typeof _inyectarTabsSubMasCat === 'function') _inyectarTabsSubMasCat('jugueteria');
                 } else if (window.currentCatalog === 'libreria') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'none';
                     if (filtersContainer) filtersContainer.classList.remove('hidden');
@@ -12400,7 +12512,7 @@ function catalogoEfectivoMultishop(p) {
                         btn.classList.toggle('active', idx === 0);
                         if (idx === 0) {
                             btn.textContent = 'Todos'; btn.style.display = 'inline-block';
-                            btn.onclick = () => renderLibreriaProducts();
+                            btn.onclick = () => { window.currentSubFilterMasCat = null; renderLibreriaProducts(); };
                         } else {
                             btn.style.display = 'none'; btn.onclick = null;
                         }
@@ -12412,6 +12524,7 @@ function catalogoEfectivoMultishop(p) {
                     const _tbHide = document.getElementById('belleza-sub-toolbar');
                     if (_tbHide) _tbHide.style.display = 'none';
                     renderLibreriaProducts();
+                    if (typeof _inyectarTabsSubMasCat === 'function') _inyectarTabsSubMasCat('libreria');
                 } else if (window.currentCatalog === 'multishop') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'none';
                     if (filtersContainer) filtersContainer.classList.remove('hidden');
@@ -12444,6 +12557,7 @@ function catalogoEfectivoMultishop(p) {
                     window.currentMultiFilter = window.currentMultiFilter || 'todos';
                     actualizarToolbarSubGenerico('multishop', window.currentMultiFilter);
                     renderMultishopProducts();
+                    if (typeof _inyectarTabsSubMasCat === 'function') _inyectarTabsSubMasCat('multishop');
                 }
                 
                 if (portadaDosSection) portadaDosSection.style.display = 'block';
@@ -13847,11 +13961,20 @@ function catalogoEfectivoMultishop(p) {
         // (vía ícono de lápiz), al cerrar se vuelve al catálogo real para
         // que el resto del panel (renderizado, filtros, etc.) no quede
         // "pensando" que sigue en 'belleza_maquillaje' / 'belleza_perfume'.
+        // 🔧 FIX: este nombre de función viene copiado del mismo mecanismo en
+        // index.html/lenceria.html; acá nunca se usaba (nada seteaba
+        // _catalogRealAntesDeSub) y llamaba a renderBellezaProducts(), que no
+        // existe en este archivo. Ahora sí se usa (ver abrirMargenSubMasCat)
+        // y restaura el catálogo correcto de las 4 categorías de acá.
         function restaurarCatalogTrasSubBelleza() {
             if (window._catalogRealAntesDeSub) {
                 window.currentCatalog = window._catalogRealAntesDeSub;
                 window._catalogRealAntesDeSub = null;
-                if (typeof renderBellezaProducts === 'function') renderBellezaProducts();
+                if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') { renderGridSubMasCatActiva(); return; }
+                if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') renderBazarProducts();
+                else if (window.currentCatalog === 'jugueteria' && typeof renderJugueteriaProducts === 'function') renderJugueteriaProducts();
+                else if (window.currentCatalog === 'libreria' && typeof renderLibreriaProducts === 'function') renderLibreriaProducts();
+                else if (window.currentCatalog === 'multishop' && typeof renderMultishopProducts === 'function') renderMultishopProducts();
             }
         }
 
@@ -14013,12 +14136,18 @@ function catalogoEfectivoMultishop(p) {
 
             document.getElementById('configTiendaModal').classList.remove('active');
 
-            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume') {
+            // 🔧 FIX: _catalogRealAntesDeSub solo lo setea abrirMargenSubMasCat
+            // (subcategoría anidada vía ícono de lápiz) — nunca es verdadero en el
+            // flujo viejo de Belleza ni en una categoría completa, así que agregarlo acá
+            // no cambia nada de lo existente, solo agrega la rama que faltaba.
+            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume' || window._catalogRealAntesDeSub) {
                 // Edición acotada a una sub-categoría: no abrir el resumen de
                 // "compartir tienda" completo (eso es para toda la categoría).
                 const toast = document.getElementById('wa-toast');
                 if (toast) {
-                    toast.textContent = '✅ Márgenes de ' + (cat === 'belleza_maquillaje' ? 'Maquillaje' : 'Perfumes') + ' guardados';
+                    const _subGuardada = Object.values(window._subsPorCategoriaMasCat || {}).flat().find(s => s.id === cat);
+                    const _etiquetaSub = cat === 'belleza_maquillaje' ? 'Maquillaje' : cat === 'belleza_perfume' ? 'Perfumes' : ((_subGuardada && _subGuardada.nombre) || 'la subcategoría');
+                    toast.textContent = '✅ Márgenes de ' + _etiquetaSub + ' guardados';
                     toast.style.display = 'block';
                     setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 }
@@ -14255,7 +14384,7 @@ function catalogoEfectivoMultishop(p) {
             if (window.currentCatalog === 'libreria') return window.productsLibreria || [];
             if (window.currentCatalog === 'electronicos') return window.productsElectronicos || [];
             if (window.currentCatalog === 'multishop') return window.productsMultishop || [];
-            return [];
+            return getProductosPorCatalogo(window.currentCatalog);
         }
 
         // Igual que arriba pero recibe la categoría/sub-categoría como
@@ -14289,6 +14418,12 @@ function catalogoEfectivoMultishop(p) {
             if (typeof cat === 'string' && cat.indexOf('multishop_') === 0) {
                 return (window.productsMultishop || []).filter(p => catalogoEfectivoMultishop(p) === cat);
             }
+            // 🆕 Subcategorías anidadas (creadas dentro de una categoría ya
+            // existente, Fase 3.x): sus productos viven en window._subsPorCategoriaMasCat,
+            // no en window._productosExtra (ese objeto excluye explícitamente las
+            // que tienen categoriaPadre).
+            const _subEncontrada = Object.values(window._subsPorCategoriaMasCat || {}).flat().find(s => s.id === cat);
+            if (_subEncontrada) return _subEncontrada.productos || [];
             // 🆕 Categorías creadas con "Agregar Categoría": sus productos se
             // exponen en window._productosExtra[cat] (ver bloque categorias-extra-mascategorias).
             return (window._productosExtra && window._productosExtra[cat]) || [];
@@ -14414,6 +14549,7 @@ function catalogoEfectivoMultishop(p) {
         }
 
         function _refrescarGridActual() {
+            if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') { renderGridSubMasCatActiva(); return; }
             if (window.currentCatalog === 'calzados') { renderShoesProducts(); }
             else if (window.currentCatalog === 'bazar') { renderBazarProducts(); }
             else if (window.currentCatalog === 'jugueteria') { renderJugueteriaProducts(); }
@@ -14528,6 +14664,12 @@ function catalogoEfectivoMultishop(p) {
                 }).catch(() => {});
             }
             document.getElementById('configTiendaModal').classList.remove('active');
+            // 🔧 FIX: igual que "Cancelar" — si este modal se abrió acotado a una
+            // subcategoría anidada (vía ícono de lápiz), hay que restaurar
+            // currentCatalog y limpiar _catalogRealAntesDeSub acá también. Sin
+            // esto, el flag quedaba "pegado" y contaminaba el próximo guardado
+            // de margen de una categoría completa.
+            if (typeof restaurarCatalogTrasSubBelleza === 'function') restaurarCatalogTrasSubBelleza();
             renderProducts();
             if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
 
@@ -14791,7 +14933,8 @@ function catalogoEfectivoMultishop(p) {
                             if (data) {
                                 _mergeDatosDesdeNube(data);
                                 try {
-                                    if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+                                    if (window.currentSubFilterMasCat && typeof renderGridSubMasCatActiva === 'function') renderGridSubMasCatActiva();
+                                    else if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
                                     else if (window.currentCatalog === 'bazar' && typeof renderBazarProducts === 'function') renderBazarProducts();
                                     else if (window.currentCatalog === 'jugueteria' && typeof renderJugueteriaProducts === 'function') renderJugueteriaProducts();
                                     else if (window.currentCatalog === 'libreria' && typeof renderLibreriaProducts === 'function') renderLibreriaProducts();
@@ -16169,6 +16312,23 @@ function catalogoEfectivoMultishop(p) {
                 if (cat === 'bazar_melamina') { abrirEditarMargenSubGenerico('bazar_melamina', 'Vajilla de Melamina'); return; }
                 if (cat === 'jugueteria_juguetes') { abrirEditarMargenSubGenerico('jugueteria_juguetes', 'Juguetes'); return; }
                 if (cat === 'jugueteria_peluches') { abrirEditarMargenSubGenerico('jugueteria_peluches', 'Peluches'); return; }
+                // 🔧 FIX: si "cat" es una subcategoría anidada (Fase 3.3), hay que
+                // setear _catalogRealAntesDeSub igual que abrirMargenSubGenerico,
+                // para que "Guardar"/"Reiniciar" la reconozcan como subcategoría
+                // (toast en vez de "Compartir tienda") y currentCatalog se
+                // restaure al cerrar en vez de quedar pegado en el id de la sub.
+                const _subInfo = Object.entries(window._subsPorCategoriaMasCat || {}).find(([_padre, lista]) => (lista || []).some(s => s.id === cat));
+                if (_subInfo) {
+                    window._catalogRealAntesDeSub = _subInfo[0];
+                    // 🔧 FIX: si había OTRA subcategoría anidada activa en el grid
+                    // (currentSubFilterMasCat), que no es esta que se va a editar,
+                    // hay que limpiarla — si no, al cerrar este modal,
+                    // restaurarCatalogTrasSubBelleza() saltaría a esa OTRA
+                    // subcategoría en vez de volver al catálogo clásico del padre.
+                    if (!window.currentSubFilterMasCat || window.currentSubFilterMasCat.subId !== cat) {
+                        window.currentSubFilterMasCat = null;
+                    }
+                }
                 window.currentCatalog = cat;
                 if (typeof window.openConfigTiendaModal === 'function') {
                     window.openConfigTiendaModal();
@@ -18524,7 +18684,11 @@ function mostrarToastOk(msg) {
             var rListar = await fetch(WORKER_PRECIOS_URL + '/api/categorias/listar').then(function (r) { return r.json(); }).catch(function () { return null; });
             var rCat = await fetch(WORKER_PRECIOS_URL + '/api/catalogo?categoria=todas').then(function (r) { return r.json(); }).catch(function () { return null; });
             var todas = (rListar && rListar.ok && Array.isArray(rListar.categorias)) ? rListar.categorias : [];
-            _cats = todas.filter(function (c) { return Number(c.perfil) === 2; });
+            // 🆕 Fase 3.1: las categorías creadas como SUBcategoría de otra
+            // (con "categoriaPadre") todavía no tienen su propia vista
+            // anidada (eso es la Fase 3.2, pendiente) — se excluyen acá para
+            // que no aparezcan sueltas como un nicho de nivel superior más.
+            _cats = todas.filter(function (c) { return Number(c.perfil) === 2 && !c.categoriaPadre; });
             if (!_cats.length) return;
             var repos = (rCat && rCat.repos) || {};
             var agregados = (rCat && rCat.agregados) || {};
