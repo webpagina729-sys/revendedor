@@ -4740,6 +4740,28 @@ function avisoModal(mensaje, titulo) {
         // ═══════════════════════════════════════════════════════════════════════════
         
         const WORKER_URL = 'https://datosderevendedor.tuweb.workers.dev';
+
+        // 🆕 Nombre de "Remeras Premium brn" renombrado desde pedidos.html —
+        // mismo mecanismo que index.html/mas-categorias.html/lenceria.html/
+        // suplementos.html: trae el override guardado en el worker de
+        // precios mayoristas (KV "nombresCategoriasFijas") y lo aplica a
+        // cada lugar del JS que mostraba el nombre fijo "a mano".
+        window._nombresCategoriaOverride = {};
+        function nombreCat(id, nombrePorDefecto) {
+            return (window._nombresCategoriaOverride && window._nombresCategoriaOverride[id]) || nombrePorDefecto;
+        }
+        async function _cargarNombresCategoriaOverride() {
+            try {
+                const res = await fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar');
+                const data = await res.json().catch(() => null);
+                if (data && data.ok && data.nombresFijos) window._nombresCategoriaOverride = data.nombresFijos;
+            } catch (_) {}
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', _cargarNombresCategoriaOverride);
+        } else {
+            _cargarNombresCategoriaOverride();
+        }
         const MP_PUBLIC_KEY = 'TEST-f86ff695-f4bd-4bb9-9d81-28a2e39ce685';
         const MP_ENDPOINT = '/api/mp/create-preference';
         const MIN_ORDER_PERFUMES = 150000;  // Mínimo en dinero para perfumes
@@ -6179,6 +6201,8 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         }
 
         function mostrarCategoriaPausadaActivoModal() {
+            const texto = document.getElementById('categoriaPausadaActivoTexto');
+            if (texto) texto.textContent = `Tu categoría ${nombreCat('indumentaria', 'Remeras Premium brn')} fue pausada por actualización`;
             const modal = document.getElementById('categoriaPausadaActivoModal');
             if (modal) modal.classList.add('active');
         }
@@ -6205,7 +6229,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 const texto = document.getElementById('categoriaReactivadaTexto');
                 const modal = document.getElementById('categoriaReactivadaModal');
                 if (texto && modal) {
-                    texto.textContent = 'La categoría Remeras Premium brn ya está disponible nuevamente';
+                    texto.textContent = `La categoría ${nombreCat('indumentaria', 'Remeras Premium brn')} ya está disponible nuevamente`;
                     modal.classList.add('active');
                 }
             }
@@ -9602,7 +9626,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Remeras Premium brn...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('indumentaria', 'Remeras Premium brn')}...`;
                         searchInput.onkeyup = (e) => searchIndumentariaProducts(e.target.value);
                     }
 
@@ -10928,7 +10952,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             const colorHexReset = document.getElementById('config-color-tienda-hex');
             if (colorHexReset) colorHexReset.value = '#0066FF';
 
-            const catLabel = 'Remeras Premium brn';
+            const catLabel = nombreCat('indumentaria', 'Remeras Premium brn');
             const el = document.getElementById('configTiendaCatLabel');
             if (el) el.textContent = '📁 Categoría: ' + catLabel;
             // 🔒 El chat de Servi solo deja escribir a revendedores
@@ -11236,7 +11260,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     const cfg = allConfig[c];
                     if (!cfg) return;
                     const _subC = (window._subsIndumentaria || []).find(s => s.id === c);
-                    const label = c === 'indumentaria' ? '👕 Remeras Premium brn' : '📦 ' + (_subC ? _subC.nombre : c);
+                    const label = c === 'indumentaria' ? '👕 ' + nombreCat('indumentaria', 'Remeras Premium brn') : '📦 ' + (_subC ? _subC.nombre : c);
                     resumenHtml += `<div style="margin-bottom:10px;"><strong>${label}</strong><br>`;
                     if (cfg.rangos && cfg.rangos.length > 0) {
                         cfg.rangos.forEach(r => {
@@ -11267,7 +11291,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             const cfgC = allConfig[c];
                             const _subLinkC = (window._subsIndumentaria || []).find(s => s.id === c);
                             const labelC = (cfgC && cfgC.nombreTienda) ? cfgC.nombreTienda
-                                : (c === 'indumentaria' ? 'Mi tienda de Remeras Premium brn' : 'Mi tienda de ' + (_subLinkC ? _subLinkC.nombre : c));
+                                : (c === 'indumentaria' ? 'Mi tienda de ' + nombreCat('indumentaria', 'Remeras Premium brn') : 'Mi tienda de ' + (_subLinkC ? _subLinkC.nombre : c));
                             const safeCat = c.replace(/'/g, "\\'");
                             const safeLabel = String(labelC).replace(/</g,'&lt;').replace(/>/g,'&gt;');
                             return `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
@@ -11598,7 +11622,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
         async function eliminarConfigTienda() {
             const cat = window.currentCatalog || 'indumentaria';
-            const label = 'Remeras Premium brn';
+            const label = nombreCat('indumentaria', 'Remeras Premium brn');
             const confirmado = await window.pedirConfirmacionReiniciar(
                 `Esto borra los márgenes, el color y el nombre configurados para "${label}". Vas a tener que volver a configurarla desde cero.`
             );
@@ -13105,10 +13129,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 lista.innerHTML = cats.map((cat, idx) => {
                     const cfg = tiendas[cat];
                     const _subCat = (window._subsIndumentaria || []).find(s => s.id === cat);
-                    const label = cat === 'indumentaria' ? '👕 Remeras Premium brn'
+                    const label = cat === 'indumentaria' ? '👕 ' + nombreCat('indumentaria', 'Remeras Premium brn')
                                 : '📦 ' + (_subCat ? _subCat.nombre : cat);
                     const nombre = (cfg && cfg.nombreTienda) ? cfg.nombreTienda
-                                  : (cat === 'indumentaria' ? 'Mi tienda de Remeras Premium brn'
+                                  : (cat === 'indumentaria' ? 'Mi tienda de ' + nombreCat('indumentaria', 'Remeras Premium brn')
                                   : 'Mi tienda');
                     let rangosHtml = '';
                     if (cfg.rangos && cfg.rangos.length > 0) {
@@ -14227,7 +14251,7 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             if (comboExistente && Array.isArray(comboExistente.productos)) {
                 comboExistente.productos.forEach(p => { window._comboSeleccion[p.id] = true; });
             }
-            const label = 'Remeras Premium brn';
+            const label = nombreCat('indumentaria', 'Remeras Premium brn');
             document.getElementById('crearComboCatLabel').textContent = 'Productos de: ' + label;
 
             renderMiniPreviewCombo();
