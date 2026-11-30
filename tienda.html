@@ -930,6 +930,14 @@
     </div>
 </div>
 
+<!-- 🆕 SUBCATEGORÍAS: solo se muestra si la categoría actual tiene
+     subcategorías creadas desde pedidos.html ("Agregar Categoría" → "¿Es
+     subcategoría de otra?"). Cada link es una navegación normal (recarga
+     la página) hacia la tienda de esa subcategoría — el mismo link que ya
+     funciona si el revendedor lo comparte directo, así que no se inventa
+     ningún flujo nuevo, solo se hace descubrible desde la categoría padre. -->
+<div id="subcategorias-nav" style="display:none;padding:10px 16px 0;gap:8px;flex-wrap:wrap;"></div>
+
 <!-- FILTROS -->
 <div class="filters-bar" id="filters-bar">
     <div class="search-wrap">
@@ -3985,18 +3993,24 @@ async function cargarVendedor() {
 // ═══════════════════════════════════════════════════════════════
 // INICIAR TIENDA TRAS CARGAR DATOS
 // ═══════════════════════════════════════════════════════════════
+// 🆕 Nombres de categorías clásicas renombrados desde pedidos.html — lee
+// window._nombresCategoriaOverride (poblado en iniciarTienda() con el
+// mismo fetch que ya trae las categorías "extra", campo "nombresFijos").
+function nombreCat(id, nombrePorDefecto) {
+    return (window._nombresCategoriaOverride && window._nombresCategoriaOverride[id]) || nombrePorDefecto;
+}
 function ETIQUETA_CATEGORIA(cat) {
     return {
-        calzados: 'Calzados',
-        belleza: 'Belleza y Cuidado Personal',
-        bazar: 'Bazar',
-        jugueteria: 'Juguetería',
-        libreria: 'Librería',
-        lenceria: 'Conjuntos/Lencería',
-        indumentaria: 'Remeras Premium brn',
-        suplementos: 'Salud/Suplementos',
-        multishop: 'Multishop'
-    }[cat] || (_catExtraActual && _catExtraActual.id === cat ? _catExtraActual.nombre : 'Perfumería');
+        calzados: nombreCat('calzados', 'Calzados'),
+        belleza: nombreCat('belleza', 'Belleza y Cuidado Personal'),
+        bazar: nombreCat('bazar', 'Bazar'),
+        jugueteria: nombreCat('jugueteria', 'Juguetería'),
+        libreria: nombreCat('libreria', 'Librería'),
+        lenceria: nombreCat('lenceria', 'Conjuntos/Lencería'),
+        indumentaria: nombreCat('indumentaria', 'Remeras Premium brn'),
+        suplementos: nombreCat('suplementos', 'Salud/Suplementos'),
+        multishop: nombreCat('multishop', 'Multishop')
+    }[cat] || (_catExtraActual && _catExtraActual.id === cat ? _catExtraActual.nombre : nombreCat('perfumes', 'Perfumería'));
 }
 function SUBTITULO_CATEGORIA(cat) {
     return {
@@ -4033,11 +4047,16 @@ async function iniciarTienda() {
     // no es ninguna de las clásicas de abajo, puede ser una de éstas. Se
     // consulta ANTES de fijar catalogoActual para no afectar en nada el
     // comportamiento ya existente de las categorías clásicas.
+    let _categoriasListadoTienda = [];
     try {
         const _rExtra = await fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar');
         const _dExtra = await _rExtra.json();
         if (_dExtra && _dExtra.ok && Array.isArray(_dExtra.categorias)) {
             _catExtraActual = _dExtra.categorias.find(c => c.id === catParam) || null;
+            _categoriasListadoTienda = _dExtra.categorias;
+        }
+        if (_dExtra && _dExtra.ok && _dExtra.nombresFijos) {
+            window._nombresCategoriaOverride = _dExtra.nombresFijos;
         }
     } catch (_e) { /* silencioso: si falla, se comporta igual que antes (cae a 'perfumes') */ }
 
@@ -4052,6 +4071,35 @@ async function iniciarTienda() {
         : (catParam === 'multishop') ? 'multishop'
         : _catExtraActual ? _catExtraActual.id
         : 'perfumes';
+
+    // 🆕 Subcategorías anidadas (pedidos.html → "Agregar Categoría" → "¿Es
+    // subcategoría de otra?" con categoriaPadre = catalogoActual): hasta
+    // ahora solo se veían si el revendedor compartía el link directo de esa
+    // subcategoría puntual — acá se muestran como botones debajo del hero
+    // para que el cliente pueda llegar a ellas navegando desde la
+    // categoría padre. Cada botón es un link normal (recarga la página)
+    // hacia esa misma subcategoría, igual que el link directo que ya
+    // funciona — no se crea ningún flujo de pedido nuevo.
+    try {
+        const _subsDeEstaCategoria = _categoriasListadoTienda.filter(c => c && c.categoriaPadre === catalogoActual);
+        const _navSubs = document.getElementById('subcategorias-nav');
+        if (_navSubs) {
+            if (_subsDeEstaCategoria.length > 0) {
+                _navSubs.innerHTML = _subsDeEstaCategoria.map(s => {
+                    const _qs = new URLSearchParams();
+                    if (codigoParam) _qs.set('tienda', codigoParam);
+                    if (uidParam) _qs.set('uid', uidParam);
+                    _qs.set('cat', s.id);
+                    const _nombre = String(s.nombre || s.id).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    return `<a href="?${_qs.toString()}" class="filter-btn" style="text-decoration:none;display:inline-block;">${_nombre}</a>`;
+                }).join('');
+                _navSubs.style.display = 'flex';
+            } else {
+                _navSubs.style.display = 'none';
+                _navSubs.innerHTML = '';
+            }
+        }
+    } catch (_e) { /* silencioso: si falla, el catálogo sigue funcionando igual que antes */ }
 
     // 🆕 "Ocultar categoría" (toggle en pedidos.html, ver /api/categorias-ocultas):
     // si la categoría resuelta es una ORIGINAL (no una "extra") y está oculta,
