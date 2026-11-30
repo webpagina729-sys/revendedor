@@ -6910,6 +6910,9 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         let itemsDisplayed = window.itemsDisplayed;
 
         function filterProducts(categoria) {
+            // 🆕 Fase 3.3: volver a una pestaña fija sale de cualquier
+            // subcategoría anidada que estuviera activa.
+            window.currentSubFilter = null;
             if (window.currentCatalog === 'calzados') {
                 filterShoesProducts(categoria);
                 return;
@@ -7165,6 +7168,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 agregar(window.productsBelleza, 'belleza_maquillaje');
                 agregar(window.productsBelleza, 'perfumes', { _origin: 'perfume' });
                 try { if (typeof renderProducts === 'function') renderProducts(); } catch(_e) {}
+                // 🆕 Fase 3.3: subcategorías anidadas (ej. "Hombres"/"Perfumes"
+                // dentro de Lencería, pero el mecanismo es el mismo para
+                // CUALQUIER categoría clásica) — creadas desde pedidos.html
+                // con categoriaPadre. "data.agregados[subId]" ya viene en
+                // esta misma respuesta, igual que para cualquier categoría
+                // extra existente.
+                try { if (typeof cargarSubcategoriasDe === 'function') cargarSubcategoriasDe(['perfumes', 'calzados', 'belleza'], data); } catch(_e) {}
             })
             .catch(() => {});
 
@@ -7567,7 +7577,8 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             if (!producto) return;
             setStockProducto(catalogo, producto.id, enStock);
             actualizarDotsStockModal(enStock);
-            if (catalogo === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+            if (window.currentSubFilter && typeof renderGridSubCategoriaActiva === 'function') renderGridSubCategoriaActiva();
+            else if (catalogo === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
             else if (String(catalogo).startsWith('belleza') && typeof renderBellezaProducts === 'function') renderBellezaProducts();
             else if (typeof renderProducts === 'function') renderProducts();
         }
@@ -8048,6 +8059,9 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         }
 
         function loadMore() {
+            // 🆕 Fase 3.3: si hay una subcategoría anidada activa, "Ver más"
+            // tiene que paginar SU grilla, no la de la categoría padre.
+            if (window.currentSubFilter) { loadMoreSubCategoria(); return; }
             if (window.currentCatalog === 'calzados') {
                 loadMoreShoesProducts();
             } else if (window.currentCatalog === 'belleza') {
@@ -8057,6 +8071,175 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             }
         }
 
+        // ═══════════════════════════════════════════════════════════
+        // 🆕 Fase 3.3 — Subcategorías anidadas, reutilizable para CUALQUIER
+        // categoría clásica de este archivo (hoy: Calzados, Perfumería,
+        // Belleza — Lencería/Suplementos/Indumentaria tienen su propia
+        // página aparte, ya resuelto ahí con el mismo patrón). Cada una se
+        // crea desde pedidos.html ("Agregar Categoría" → "¿Es subcategoría
+        // de otra?") con categoriaPadre = el id de la categoría clásica.
+        // Limitación conocida y a propósito: buscar/ordenar con una
+        // subcategoría activa no filtra/ordena esa grilla (los campos de
+        // búsqueda/orden siguen atados a la categoría padre) — alcanza para
+        // navegar y editar el margen de cada subcategoría, que es lo que se
+        // pidió; se puede sumar más adelante si hace falta.
+        // ═══════════════════════════════════════════════════════════
+        window._subsPorCategoria = window._subsPorCategoria || {};
+        window.currentSubFilter = null; // { catPadre, subId } o null
+        function _escSubCat(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        function cargarSubcategoriasDe(catPadreIds, dataCatalogoTodas) {
+            fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar')
+                .then(r => r.json())
+                .then(resListar => {
+                    const todas = (resListar && resListar.ok && Array.isArray(resListar.categorias)) ? resListar.categorias : [];
+                    (catPadreIds || []).forEach(catPadreId => {
+                        const subs = todas.filter(c => c && c.categoriaPadre === catPadreId);
+                        window._subsPorCategoria[catPadreId] = subs.map(c => {
+                            const agregados = (dataCatalogoTodas && dataCatalogoTodas.agregados && dataCatalogoTodas.agregados[c.id]) || [];
+                            const productos = agregados.map(a => ({
+                                id: a.id, nombre: a.nombre, imagen: a.imagen, precio: a.precio, precioOriginal: a.precio,
+                                caracteristicas: a.caracteristicas ? [a.caracteristicas] : [], momento: a.momento || '',
+                                variantes: Array.isArray(a.variantes) ? a.variantes : [],
+                                lineasVariantes: Array.isArray(a.lineasVariantes) ? a.lineasVariantes : [],
+                            }));
+                            return { id: c.id, nombre: c.nombre, productos };
+                        });
+                    });
+                    if (window.currentCatalog) _inyectarTabsSubCategoria(window.currentCatalog);
+                })
+                .catch(() => {});
+        }
+
+        // Agrega una pestaña por subcategoría al lado de las pestañas fijas
+        // de la categoría activa — se puede llamar varias veces (al cargar
+        // los datos y cada vez que mostrarCatalogo() re-arma las pestañas
+        // fijas): primero saca las que haya puesto antes, así nunca se
+        // duplican. Si la categoría activa no es "catPadreId", no hace nada
+        // (evita pintar pestañas de otra categoría por error).
+        function _inyectarTabsSubCategoria(catPadreId) {
+            if (window.currentCatalog !== catPadreId) return;
+            const cont = document.querySelector('#filters-container .filters');
+            if (!cont) return;
+            cont.querySelectorAll('.filter-btn-sub').forEach(b => b.remove());
+            (window._subsPorCategoria[catPadreId] || []).forEach(sub => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn filter-btn-sub';
+                btn.setAttribute('onclick', `filterSubCategoria('${catPadreId}','${sub.id}')`);
+                btn.innerHTML = _escSubCat(sub.nombre) + ' <span title="Editar margen de esta subcategoría" style="opacity:.6;margin-left:2px" onclick="event.stopPropagation();abrirMargenSubCategoria(\'' + sub.id + '\')">✏️</span>';
+                cont.appendChild(btn);
+            });
+        }
+
+        // Abre el editor de margen YA genérico de este archivo
+        // (openConfigTiendaModal, lee window.currentCatalog) acotado a la
+        // subcategoría, y lo restaura al cerrar — reutiliza
+        // restaurarCatalogTrasSubBelleza()/_catalogRealAntesDeSub, que ya
+        // existían preparadas para esto pero nada las usaba todavía.
+        function abrirMargenSubCategoria(subId) {
+            window._catalogRealAntesDeSub = window.currentCatalog;
+            window.currentCatalog = subId;
+            if (typeof openConfigTiendaModal === 'function') openConfigTiendaModal();
+        }
+
+        function filterSubCategoria(catPadreId, subId) {
+            window.currentSubFilter = { catPadre: catPadreId, subId };
+            window.itemsDisplayedSubCat = 6;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if (typeof event !== 'undefined' && event.target) {
+                const btn = event.target.closest('.filter-btn');
+                if (btn) btn.classList.add('active');
+            }
+            renderGridSubCategoriaActiva();
+        }
+
+        function renderGridSubCategoriaActiva() {
+            const grid = document.getElementById('products-grid');
+            if (!grid || !window.currentSubFilter) return;
+            const { catPadre, subId } = window.currentSubFilter;
+            const sub = (window._subsPorCategoria[catPadre] || []).find(s => s.id === subId);
+            if (!sub) return;
+            window.itemsDisplayedSubCat = window.itemsDisplayedSubCat || 6;
+            grid.innerHTML = _renderGridSubCatGenerico(sub.productos || [], subId);
+            const pag = document.getElementById('pagination-section');
+            if (pag) pag.style.display = (window.itemsDisplayedSubCat < (sub.productos || []).length) ? 'flex' : 'none';
+        }
+
+        function loadMoreSubCategoria() {
+            window.itemsDisplayedSubCat = (window.itemsDisplayedSubCat || 6) + 6;
+            renderGridSubCategoriaActiva();
+        }
+
+        // Misma tarjeta visual que ya usan Calzados/Perfumería/Belleza
+        // (renderShoesProducts/renderProducts/renderBellezaProducts), una
+        // sola vez acá en vez de repetida por categoría — reutiliza las
+        // mismas funciones genéricas de precio/stock/margen que ya existían.
+        function _renderGridSubCatGenerico(productos, catEf) {
+            let html = '';
+            const items = window.itemsDisplayedSubCat || 6;
+            for (let i = 0; i < items && i < productos.length; i++) {
+                const p = productos[i];
+                const precioMostrado = getPrecioProductoConfigurado(p, catEf);
+                html += `
+                <div class="product-card">
+                    <button type="button" aria-label="Modificar precio" onclick="event.stopPropagation();abrirEditarPrecioProducto('${catEf}', ${p.id})" style="position:absolute;top:8px;right:8px;z-index:4;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text-light);cursor:pointer;box-shadow:var(--shadow);"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                    <div class="product-image" onclick="openZoom('${p.imagen}')" style="position:relative;">
+                        ${stockOverlayHtml(catEf, p.id)}
+                        <div class="zoom-icon">🔍</div>
+                        <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="fallbackProductImage(this, '${p.imagen}')">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-name">${p.nombre}</div>
+                        <div class="product-price">
+                            <div class="price-current">$${precioMostrado.toLocaleString('es-AR')}</div>
+                        </div>
+                        ${stockDotHtml(catEf, p.id)}
+                        <button class="btn-more" onclick="openDetailsSubCategoria(${p.id})">Ver más</button>
+                    </div>
+                </div>`;
+            }
+            return html;
+        }
+
+        // Mismo modal de detalle que ya usan las otras categorías, armado
+        // una sola vez acá en vez de repetido por categoría.
+        function abrirDetalleGenericoSubCat(producto, catEfectivo, catalogoReal) {
+            // 🔧 FIX: window.currentCatalog debe quedar en la categoría padre real
+            // (catalogoReal), no en el id de la subcategoría — igual que hace el
+            // resto del archivo (ej. openDetailsBelleza siempre deja 'belleza').
+            // catEfectivo sigue siendo lo que se usa para precio/stock más abajo.
+            window.currentCatalog = catalogoReal || catEfectivo;
+            currentProduct = producto;
+            window.currentProduct = producto;
+            window.currentProductCatalog = catEfectivo;
+            const detailsImg = document.getElementById('modal-details-image');
+            detailsImg.dataset.fallbackStep = '';
+            detailsImg.onerror = function() { fallbackProductImage(this, producto.imagen); };
+            detailsImg.src = resolveImgUrl(producto.imagen);
+            document.getElementById('modal-details-name').textContent = producto.nombre;
+            document.getElementById('modal-details-price').textContent = `$${getPrecioProductoConfigurado(producto, catEfectivo).toLocaleString('es-AR')}`;
+            document.getElementById('modal-details-price-original').textContent = `$${producto.precioOriginal.toLocaleString('es-AR')}`;
+            document.getElementById('modal-details-characteristics').innerHTML = (producto.caracteristicas || []).map(c => `<li>${c}</li>`).join('');
+            document.getElementById('modal-details-info').textContent = producto.info || '';
+            const momentoEl = document.getElementById('modal-details-moment');
+            if (momentoEl) momentoEl.textContent = producto.momento || '';
+            ['characteristics', 'info', 'moment'].forEach(k => { const e = document.getElementById('modal-details-' + k); const s = e && e.closest('.modal-details-section'); if (s) s.style.display = (!e.textContent.trim()) ? 'none' : ''; });
+            if (typeof poblarCarruselYVariantesModal === 'function') poblarCarruselYVariantesModal(producto);
+            if (typeof actualizarDotsStockModal === 'function') actualizarDotsStockModal(getStockProducto(catEfectivo, producto.id));
+            document.getElementById('modal-details').classList.add('active');
+        }
+
+        function openDetailsSubCategoria(id) {
+            const f = window.currentSubFilter;
+            if (!f) return;
+            const sub = (window._subsPorCategoria[f.catPadre] || []).find(s => s.id === f.subId);
+            if (!sub) return;
+            const p = (sub.productos || []).find(x => x.id === id);
+            if (!p) return;
+            abrirDetalleGenericoSubCat(p, f.subId, f.catPadre);
+        }
+
         // ===== BELLEZA Y CUIDADO PERSONAL: filtros, búsqueda, orden, render =====
         window.currentBellezaFilter = 'todos';
         window.currentBellezaSearch = '';
@@ -8064,6 +8247,9 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         window.itemsDisplayedBelleza = 6;
 
         function filterBellezaProducts(sub) {
+            // 🆕 Fase 3.3: volver a una pestaña fija sale de cualquier
+            // subcategoría anidada que estuviera activa.
+            window.currentSubFilter = null;
             window.currentBellezaFilter = sub;
             window.itemsDisplayedBelleza = 6;
             document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -9070,8 +9256,12 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         function closeCart() {
             document.getElementById('modal-cart').classList.remove('active');
             preventBodyScroll(false);
+            // Si había una subcategoría anidada activa, volver a su grid.
+            if (window.currentSubFilter && typeof renderGridSubCategoriaActiva === 'function') {
+                renderGridSubCategoriaActiva();
+            }
             // Si estamos en el catálogo de calzados, volver al catálogo
-            if (window.currentCatalog === 'calzados') {
+            else if (window.currentCatalog === 'calzados') {
                 mostrarCatalogo();
             }
         }
@@ -10551,7 +10741,8 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
                 // Repintar con los datos ya actualizados, igual que en bvAplicarDatos.
                 try {
-                    if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+                    if (window.currentSubFilter && typeof renderGridSubCategoriaActiva === 'function') renderGridSubCategoriaActiva();
+                    else if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
                     else if (window.currentCatalog === 'belleza' && typeof renderBellezaProducts === 'function') renderBellezaProducts();
                     else if (typeof renderProducts === 'function') renderProducts();
                 } catch(_e) {}
@@ -10708,6 +10899,9 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         }
         
         function filterShoesProducts(categoria) {
+            // 🆕 Fase 3.3: volver a una pestaña fija sale de cualquier
+            // subcategoría anidada que estuviera activa.
+            window.currentSubFilter = null;
             // Si se filtra por una categoría principal, cambiar currentShoesCategory también
             if (categoria === 'niños' || categoria === 'adultos' || categoria === 'urbanas-g5') {
                 window.currentShoesCategory = categoria;
@@ -12756,6 +12950,10 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
 
                 if (nichosSection) nichosSection.classList.add('hide');
                 if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
+                // 🆕 Fase 3.3: al (re)entrar a una categoría desde cero, ninguna
+                // subcategoría queda "activa" — si había una, se vuelve a la
+                // vista normal de la categoría.
+                window.currentSubFilter = null;
 
                 if (window.currentCatalog === 'calzados') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'block';
@@ -12798,6 +12996,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     }
                     
                     renderShoesProducts();
+                    if (typeof _inyectarTabsSubCategoria === 'function') _inyectarTabsSubCategoria('calzados');
                 } else if (window.currentCatalog === 'perfumes') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'none';
                     if (filtersContainer) filtersContainer.classList.remove('hidden');
@@ -12837,6 +13036,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     }
                     
                     renderProducts();
+                    if (typeof _inyectarTabsSubCategoria === 'function') _inyectarTabsSubCategoria('perfumes');
                 } else if (window.currentCatalog === 'belleza') {
                     if (shoesCategorySection) shoesCategorySection.style.display = 'none';
                     if (filtersContainer) filtersContainer.classList.remove('hidden');
@@ -12880,6 +13080,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     window.currentBellezaFilter = window.currentBellezaFilter || 'todos';
                     actualizarToolbarSubBelleza(window.currentBellezaFilter);
                     renderBellezaProducts();
+                    if (typeof _inyectarTabsSubCategoria === 'function') _inyectarTabsSubCategoria('belleza');
                 }
                 
                 if (portadaDosSection) portadaDosSection.style.display = 'block';
@@ -14325,11 +14526,19 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         // (vía ícono de lápiz), al cerrar se vuelve al catálogo real para
         // que el resto del panel (renderizado, filtros, etc.) no quede
         // "pensando" que sigue en 'belleza_maquillaje' / 'belleza_perfume'.
+        // 🔧 FIX: esta función venía copiada de una plantilla y nada en este
+        // archivo todavía ponía "_catalogRealAntesDeSub" — ahora que Fase
+        // 3.3 sí la usa (ver abrirMargenSubCategoria, para subcategorías de
+        // CUALQUIER categoría clásica: Calzados, Perfumería o Belleza),
+        // hace falta repintar la categoría real a la que se vuelve, no
+        // siempre Belleza.
         function restaurarCatalogTrasSubBelleza() {
             if (window._catalogRealAntesDeSub) {
                 window.currentCatalog = window._catalogRealAntesDeSub;
                 window._catalogRealAntesDeSub = null;
-                if (typeof renderBellezaProducts === 'function') renderBellezaProducts();
+                if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+                else if (window.currentCatalog === 'perfumes' && typeof renderProducts === 'function') renderProducts();
+                else if (window.currentCatalog === 'belleza' && typeof renderBellezaProducts === 'function') renderBellezaProducts();
             }
         }
 
@@ -14538,12 +14747,18 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
 
             document.getElementById('configTiendaModal').classList.remove('active');
 
-            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume') {
+            // 🔧 FIX: _catalogRealAntesDeSub solo lo setea abrirMargenSubCategoria
+            // (subcategoría anidada vía ícono de lápiz) — nunca es verdadero en el
+            // flujo viejo de Belleza ni en una categoría completa, así que agregarlo acá
+            // no cambia nada de lo existente, solo agrega la rama que faltaba.
+            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume' || window._catalogRealAntesDeSub) {
                 // Edición acotada a una sub-categoría: no abrir el resumen de
                 // "compartir tienda" completo (eso es para toda la categoría).
                 const toast = document.getElementById('wa-toast');
                 if (toast) {
-                    toast.textContent = '✅ Márgenes de ' + (cat === 'belleza_maquillaje' ? 'Maquillaje' : 'Perfumes') + ' guardados';
+                    const _subGuardada = Object.values(window._subsPorCategoria || {}).flat().find(s => s.id === cat);
+                    const _etiquetaSub = cat === 'belleza_maquillaje' ? 'Maquillaje' : cat === 'belleza_perfume' ? 'Perfumes' : ((_subGuardada && _subGuardada.nombre) || 'la subcategoría');
+                    toast.textContent = '✅ Márgenes de ' + _etiquetaSub + ' guardados';
                     toast.style.display = 'block';
                     setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 }
@@ -14768,7 +14983,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             if (window.currentCatalog === 'jugueteria') return window.productsJugueteria || [];
             if (window.currentCatalog === 'libreria') return window.productsLibreria || [];
             if (window.currentCatalog === 'electronicos') return window.productsElectronicos || [];
-            return [];
+            return getProductosPorCatalogo(window.currentCatalog);
         }
 
         // Igual que arriba pero recibe la categoría/sub-categoría como
@@ -14822,6 +15037,12 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 (window.productsElectronicos || []).forEach(p => union.push(Object.assign({}, p, { id: 'electronicos:' + p.id, _multiSub: 'electronicos' })));
                 return union;
             }
+            // 🆕 Subcategorías anidadas (creadas dentro de una categoría ya
+            // existente, Fase 3.x): sus productos viven en window._subsPorCategoria,
+            // no en window._productosExtra (ese objeto excluye explícitamente las
+            // que tienen categoriaPadre).
+            const _subEncontrada = Object.values(window._subsPorCategoria || {}).flat().find(s => s.id === cat);
+            if (_subEncontrada) return _subEncontrada.productos || [];
             // 🆕 Categorías creadas con "Agregar Categoría": sus productos se
             // exponen en window._productosExtra[cat] (ver bloque categorias-extra-index).
             return (window._productosExtra && window._productosExtra[cat]) || [];
@@ -14860,7 +15081,10 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         }
 
         function abrirEditarPrecioProducto(catalogo, productId) {
-            const lista = catalogo === 'calzados' ? (window.shoes || []) : catalogo.indexOf('belleza') === 0 ? (window.productsBelleza || []) : (window.products || products || []);
+            const lista = getProductosPorCatalogo(catalogo).length ? getProductosPorCatalogo(catalogo)
+                : catalogo === 'calzados' ? (window.shoes || [])
+                : catalogo.indexOf('belleza') === 0 ? (window.productsBelleza || [])
+                : (window.products || products || []);
             const producto = lista.find(p => p.id === productId);
             if (!producto) return;
             const sugerido = getPrecioProductoConfigurado(producto, catalogo);
@@ -14964,7 +15188,8 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 }
             } catch(e) {}
             document.getElementById('editarPrecioProductoModal').classList.remove('active');
-            if (window.currentCatalog === 'calzados') { renderShoesProducts(); }
+            if (window.currentSubFilter && typeof renderGridSubCategoriaActiva === 'function') { renderGridSubCategoriaActiva(); }
+            else if (window.currentCatalog === 'calzados') { renderShoesProducts(); }
             else if (window.currentCatalog === 'belleza') { renderBellezaProducts(); }
             else { renderProducts(); }
             const toast = document.getElementById('wa-toast');
@@ -15059,6 +15284,12 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 }).catch(() => {});
             }
             document.getElementById('configTiendaModal').classList.remove('active');
+            // 🔧 FIX: igual que "Cancelar" — si este modal se abrió acotado a una
+            // subcategoría anidada (vía ícono de lápiz), hay que restaurar
+            // currentCatalog y limpiar _catalogRealAntesDeSub acá también. Sin
+            // esto, el flag quedaba "pegado" y contaminaba el próximo guardado
+            // de margen de una categoría completa.
+            if (typeof restaurarCatalogTrasSubBelleza === 'function') restaurarCatalogTrasSubBelleza();
             renderProducts();
             if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
 
@@ -15324,7 +15555,8 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                                 // sin esto, el catálogo se quedaba con lo
                                 // viejo hasta la próxima recarga manual.
                                 try {
-                                    if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
+                                    if (window.currentSubFilter && typeof renderGridSubCategoriaActiva === 'function') renderGridSubCategoriaActiva();
+                                    else if (window.currentCatalog === 'calzados' && typeof renderShoesProducts === 'function') renderShoesProducts();
                                     else if (window.currentCatalog === 'belleza' && typeof renderBellezaProducts === 'function') renderBellezaProducts();
                                     else if (typeof renderProducts === 'function') renderProducts();
                                 } catch(_e) {}
@@ -16903,6 +17135,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     abrirEditarMargenSubBelleza('perfume');
                     return;
                 }
+                // 🔧 FIX: si "cat" es una subcategoría anidada (Fase 3.3), hay que
+                // setear _catalogRealAntesDeSub igual que abrirMargenSubCategoria,
+                // para que "Guardar"/"Reiniciar" la reconozcan como subcategoría
+                // (toast en vez de "Compartir tienda") y currentCatalog se
+                // restaure al cerrar en vez de quedar pegado en el id de la sub.
+                const _subInfo = Object.entries(window._subsPorCategoria || {}).find(([_padre, lista]) => (lista || []).some(s => s.id === cat));
+                if (_subInfo) window._catalogRealAntesDeSub = _subInfo[0];
                 window.currentCatalog = cat;
                 if (typeof window.openConfigTiendaModal === 'function') {
                     window.openConfigTiendaModal();
@@ -19200,7 +19439,11 @@ function mostrarToastOk(msg) {
             var rCat = await fetch(WORKER_PRECIOS_URL + '/api/catalogo?categoria=todas').then(function (r) { return r.json(); }).catch(function () { return null; });
             var todas = (rListar && rListar.ok && Array.isArray(rListar.categorias)) ? rListar.categorias : [];
             // perfil 1 = Inicio (y, por compatibilidad, cualquier categoría vieja sin perfil definido).
-            _cats = todas.filter(function (c) { return Number(c.perfil) !== 2; });
+            // 🆕 Fase 3.1: las categorías creadas como SUBcategoría de otra
+            // (con "categoriaPadre") todavía no tienen su propia vista
+            // anidada (eso es la Fase 3.2, pendiente) — se excluyen acá para
+            // que no aparezcan sueltas como un nicho de nivel superior más.
+            _cats = todas.filter(function (c) { return Number(c.perfil) !== 2 && !c.categoriaPadre; });
             if (!_cats.length) return;
             var repos = (rCat && rCat.repos) || {};
             var agregados = (rCat && rCat.agregados) || {};
