@@ -6613,7 +6613,7 @@ function catalogoEfectivoMultishop(p) {
             if (!allConfigCheck['belleza']) {
                 const toast = document.getElementById('wa-toast');
                 if (toast) {
-                    toast.textContent = '⚠️ Primero configurá el margen general de Belleza y Cuidado Personal desde "Configurar mi tienda".';
+                    toast.textContent = `⚠️ Primero configurá el margen general de ${nombreCat('belleza', 'Belleza y Cuidado Personal')} desde "Configurar mi tienda".`;
                     toast.style.display = 'block';
                     setTimeout(() => { toast.style.display = 'none'; }, 4000);
                 }
