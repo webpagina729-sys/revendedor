@@ -4983,6 +4983,7 @@ fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/catalogo?cate
         quitar(window.productsIndumentaria, 'indumentaria');
         agregar(window.productsIndumentaria, 'indumentaria');
         try { if (typeof renderIndumentariaProducts === 'function') renderIndumentariaProducts(); } catch(_e) {}
+        try { if (typeof cargarSubcategoriasIndumentaria === 'function') cargarSubcategoriasIndumentaria(data); } catch(_e) {}
     })
     .catch(() => {});
 
@@ -6220,8 +6221,26 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             }
             const grid = document.getElementById('products-grid');
             if (!grid) return;
-            let filtered = (window.productsIndumentaria || []);
             const sub = window.currentIndumentariaFilter || 'todos';
+            // 🆕 Subcategoría anidada (categoriaPadre = 'indumentaria'): tiene
+            // su propio catálogo de productos, separado del grupo fijo de
+            // arriba, así que se renderiza con su propia grilla y se corta acá.
+            const subAnidada = (window._subsIndumentaria || []).find(s => s.id === sub);
+            if (subAnidada) {
+                let filtradosSub = subAnidada.productos || [];
+                if ((window.currentIndumentariaSearch || '').trim() !== '') {
+                    const t = window.currentIndumentariaSearch.toLowerCase().trim();
+                    filtradosSub = filtradosSub.filter(p => p.nombre.toLowerCase().includes(t) || (p.caracteristicas || []).some(c => c.toLowerCase().includes(t)));
+                }
+                if (window.currentIndumentariaSort === 'price-asc') filtradosSub = [...filtradosSub].sort((a,b) => a.precio - b.precio);
+                else if (window.currentIndumentariaSort === 'price-desc') filtradosSub = [...filtradosSub].sort((a,b) => b.precio - a.precio);
+                window.itemsDisplayedIndumentaria = window.itemsDisplayedIndumentaria || 6;
+                grid.innerHTML = renderGridGenerico(filtradosSub, window.itemsDisplayedIndumentaria, () => sub, sub, 'openDetailsSubIndumentaria');
+                const pagSub = document.getElementById('pagination-section');
+                if (pagSub) pagSub.style.display = (window.itemsDisplayedIndumentaria < filtradosSub.length) ? 'flex' : 'none';
+                return;
+            }
+            let filtered = (window.productsIndumentaria || []);
             if (sub === 'indumentaria') filtered = filtered.filter(p => p.grupo === sub);
             if ((window.currentIndumentariaSearch || '').trim() !== '') {
                 const t = window.currentIndumentariaSearch.toLowerCase().trim();
@@ -6242,6 +6261,69 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             const p = (window.productsIndumentaria || []).find(x => x.id === id);
             if (!p) return;
             abrirDetalleGenerico(p, 'indumentaria', 'indumentaria', getStockProducto('indumentaria', p.id));
+        }
+
+        // ---------- Subcategorías anidadas y reutilizables (Fase 3.3) ----------
+        // Mismo mecanismo que en lenceria.html/suplementos.html: cualquier
+        // "categoría extra" creada desde pedidos.html con categoriaPadre =
+        // 'indumentaria' aparece acá como una pestaña más, con su propio
+        // margen/stock/precio (ya 100% genéricos vía
+        // getPrecioProductoConfigurado/getStockProducto/etc.).
+        window._subsIndumentaria = window._subsIndumentaria || [];
+        function _escSubInd(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        function cargarSubcategoriasIndumentaria(dataCatalogoTodas) {
+            fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar')
+                .then(r => r.json())
+                .then(resListar => {
+                    const todas = (resListar && resListar.ok && Array.isArray(resListar.categorias)) ? resListar.categorias : [];
+                    const subs = todas.filter(c => c && c.categoriaPadre === 'indumentaria');
+                    window._subsIndumentaria = subs.map(c => {
+                        const agregados = (dataCatalogoTodas && dataCatalogoTodas.agregados && dataCatalogoTodas.agregados[c.id]) || [];
+                        const productos = agregados.map(a => ({
+                            id: a.id, nombre: a.nombre, imagen: a.imagen, precio: a.precio, precioOriginal: a.precio,
+                            caracteristicas: a.caracteristicas ? [a.caracteristicas] : [], momento: a.momento || '',
+                            variantes: Array.isArray(a.variantes) ? a.variantes : [],
+                            lineasVariantes: Array.isArray(a.lineasVariantes) ? a.lineasVariantes : [],
+                        }));
+                        return { id: c.id, nombre: c.nombre, productos };
+                    });
+                    if (window.currentCatalog === 'indumentaria') _inyectarTabsSubIndumentaria();
+                })
+                .catch(() => {});
+        }
+
+        function _inyectarTabsSubIndumentaria() {
+            if (window.currentCatalog !== 'indumentaria') return;
+            const cont = document.querySelector('#filters-container .filters');
+            if (!cont) return;
+            cont.querySelectorAll('.filter-btn-sub').forEach(b => b.remove());
+            (window._subsIndumentaria || []).forEach(sub => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn filter-btn-sub';
+                btn.setAttribute('onclick', `filterIndumentariaProducts('${sub.id}')`);
+                btn.innerHTML = _escSubInd(sub.nombre) + ' <span title="Editar margen de esta subcategoría" style="opacity:.6;margin-left:2px" onclick="event.stopPropagation();abrirMargenSubIndumentaria(\'' + sub.id + '\')">✏️</span>';
+                cont.appendChild(btn);
+            });
+        }
+
+        function abrirMargenSubIndumentaria(subId) {
+            window._catalogRealAntesDeSub = window.currentCatalog;
+            window.currentCatalog = subId;
+            if (typeof openConfigTiendaModal === 'function') openConfigTiendaModal();
+        }
+
+        function openDetailsSubIndumentaria(id) {
+            const sub = (window._subsIndumentaria || []).find(s => (s.productos || []).some(p => p.id === id));
+            if (!sub) return;
+            const p = (sub.productos || []).find(x => x.id === id);
+            if (!p) return;
+            // 🔧 FIX: el 3er argumento es el "catálogo real" (window.currentCatalog
+            // queda en ese valor) — debe ser 'indumentaria' (la categoría padre),
+            // no el id de la subcategoría. catEfectivo (2do arg) sigue siendo
+            // sub.id, que es lo correcto para precio/stock.
+            abrirDetalleGenerico(p, sub.id, 'indumentaria', getStockProducto(sub.id, p.id));
         }
 
         // 🧹 Se sacó de acá el bloque de MULTISHOP (5 sub-categorías) — no aplica a este archivo, que es solo Remeras Premium brn.
@@ -9547,6 +9629,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     const _tbHideLen = document.getElementById('belleza-sub-toolbar');
                     if (_tbHideLen) _tbHideLen.style.display = 'none';
                     renderIndumentariaProducts();
+                    if (typeof _inyectarTabsSubIndumentaria === 'function') _inyectarTabsSubIndumentaria();
                 }
                 // 🧹 Se sacó el bloque de MULTISHOP acá — no aplica, esta página es solo Remeras Premium brn.
                 
@@ -10914,15 +10997,20 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             restaurarCatalogTrasSubBelleza();
         }
 
-        // Si el modal se abrió acotado a una sub-categoría de Belleza
-        // (vía ícono de lápiz), al cerrar se vuelve al catálogo real para
-        // que el resto del panel (renderizado, filtros, etc.) no quede
-        // "pensando" que sigue en 'belleza_maquillaje' / 'belleza_perfume'.
+        // Si el modal se abrió acotado a una sub-categoría anidada (vía
+        // ícono de lápiz), al cerrar se vuelve al catálogo real para que el
+        // resto del panel (renderizado, filtros, etc.) no quede "pensando"
+        // que sigue en esa subcategoría.
+        // 🔧 FIX: este nombre de función viene copiado del mismo mecanismo en
+        // index.html/lenceria.html; acá nunca se usaba (nada seteaba
+        // _catalogRealAntesDeSub) y llamaba a renderBellezaProducts(), que no
+        // existe en este archivo. Ahora sí se usa (ver abrirMargenSubIndumentaria)
+        // y restaura correctamente este catálogo.
         function restaurarCatalogTrasSubBelleza() {
             if (window._catalogRealAntesDeSub) {
                 window.currentCatalog = window._catalogRealAntesDeSub;
                 window._catalogRealAntesDeSub = null;
-                if (typeof renderBellezaProducts === 'function') renderBellezaProducts();
+                if (typeof renderIndumentariaProducts === 'function') renderIndumentariaProducts();
             }
         }
 
@@ -11084,12 +11172,18 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
             document.getElementById('configTiendaModal').classList.remove('active');
 
-            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume') {
+            // 🔧 FIX: _catalogRealAntesDeSub solo lo setea abrirMargenSubIndumentaria
+            // (subcategoría anidada vía ícono de lápiz) — nunca es verdadero en el
+            // flujo viejo de Belleza ni en una categoría completa, así que agregarlo acá
+            // no cambia nada de lo existente, solo agrega la rama que faltaba.
+            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume' || window._catalogRealAntesDeSub) {
                 // Edición acotada a una sub-categoría: no abrir el resumen de
                 // "compartir tienda" completo (eso es para toda la categoría).
                 const toast = document.getElementById('wa-toast');
                 if (toast) {
-                    toast.textContent = '✅ Márgenes de ' + (cat === 'belleza_maquillaje' ? 'Maquillaje' : 'Perfumes') + ' guardados';
+                    const _subGuardada = (window._subsIndumentaria || []).find(s => s.id === cat);
+                    const _etiquetaSub = cat === 'belleza_maquillaje' ? 'Maquillaje' : cat === 'belleza_perfume' ? 'Perfumes' : ((_subGuardada && _subGuardada.nombre) || 'la subcategoría');
+                    toast.textContent = '✅ Márgenes de ' + _etiquetaSub + ' guardados';
                     toast.style.display = 'block';
                     setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 }
@@ -11141,7 +11235,8 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 cats.forEach(c => {
                     const cfg = allConfig[c];
                     if (!cfg) return;
-                    const label = c === 'indumentaria' ? '👕 Remeras Premium brn' : '📦 ' + c;
+                    const _subC = (window._subsIndumentaria || []).find(s => s.id === c);
+                    const label = c === 'indumentaria' ? '👕 Remeras Premium brn' : '📦 ' + (_subC ? _subC.nombre : c);
                     resumenHtml += `<div style="margin-bottom:10px;"><strong>${label}</strong><br>`;
                     if (cfg.rangos && cfg.rangos.length > 0) {
                         cfg.rangos.forEach(r => {
@@ -11170,8 +11265,9 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     contEnlaces.innerHTML = '<label style="display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;">Tus tiendas guardadas</label>' +
                         todasLasCats.map(c => {
                             const cfgC = allConfig[c];
+                            const _subLinkC = (window._subsIndumentaria || []).find(s => s.id === c);
                             const labelC = (cfgC && cfgC.nombreTienda) ? cfgC.nombreTienda
-                                : (c === 'indumentaria' ? 'Mi tienda de Remeras Premium brn' : 'Mi tienda de ' + c);
+                                : (c === 'indumentaria' ? 'Mi tienda de Remeras Premium brn' : 'Mi tienda de ' + (_subLinkC ? _subLinkC.nombre : c));
                             const safeCat = c.replace(/'/g, "\\'");
                             const safeLabel = String(labelC).replace(/</g,'&lt;').replace(/>/g,'&gt;');
                             return `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
@@ -11501,6 +11597,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         }
 
         async function eliminarConfigTienda() {
+            const cat = window.currentCatalog || 'indumentaria';
             const label = 'Remeras Premium brn';
             const confirmado = await window.pedirConfirmacionReiniciar(
                 `Esto borra los márgenes, el color y el nombre configurados para "${label}". Vas a tener que volver a configurarla desde cero.`
@@ -11552,6 +11649,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 }).catch(() => {});
             }
             document.getElementById('configTiendaModal').classList.remove('active');
+            if (typeof restaurarCatalogTrasSubBelleza === 'function') restaurarCatalogTrasSubBelleza();
             if (typeof renderIndumentariaProducts === 'function') renderIndumentariaProducts();
             if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
 
@@ -13006,8 +13104,9 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             } else {
                 lista.innerHTML = cats.map((cat, idx) => {
                     const cfg = tiendas[cat];
+                    const _subCat = (window._subsIndumentaria || []).find(s => s.id === cat);
                     const label = cat === 'indumentaria' ? '👕 Remeras Premium brn'
-                                : '📦 ' + cat;
+                                : '📦 ' + (_subCat ? _subCat.nombre : cat);
                     const nombre = (cfg && cfg.nombreTienda) ? cfg.nombreTienda
                                   : (cat === 'indumentaria' ? 'Mi tienda de Remeras Premium brn'
                                   : 'Mi tienda');
@@ -13079,6 +13178,12 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 if (cat === 'bazar_melamina') { abrirEditarMargenSubGenerico('bazar_melamina', 'Vajilla de Melamina'); return; }
                 if (cat === 'jugueteria_juguetes') { abrirEditarMargenSubGenerico('jugueteria_juguetes', 'Juguetes'); return; }
                 if (cat === 'jugueteria_peluches') { abrirEditarMargenSubGenerico('jugueteria_peluches', 'Peluches'); return; }
+                // 🔧 FIX: si "cat" es una subcategoría anidada (Fase 3.3), hay que
+                // setear _catalogRealAntesDeSub igual que abrirMargenSubIndumentaria,
+                // para que "Guardar"/"Reiniciar" la reconozcan como subcategoría
+                // y currentCatalog se restaure al cerrar en vez de quedar pegado.
+                const _subInfo = (window._subsIndumentaria || []).find(s => s.id === cat);
+                if (_subInfo) window._catalogRealAntesDeSub = 'indumentaria';
                 window.currentCatalog = cat;
                 if (typeof window.openConfigTiendaModal === 'function') {
                     window.openConfigTiendaModal();
