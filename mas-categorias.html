@@ -7878,7 +7878,7 @@ function catalogoEfectivoMultishop(p) {
         // categoría pausada — nunca frena la navegación, solo informa.
         function mostrarCategoriaPausadaActivoModal(nicho) {
             const texto = document.getElementById('categoriaPausadaActivoTexto');
-            if (texto) texto.textContent = `Tu categoría ${NICHO_LABEL_PAUSA[nicho] || nicho} fue pausada por actualización`;
+            if (texto) texto.textContent = `Tu categoría ${nombreCat(nicho, NICHO_LABEL_PAUSA[nicho] || nicho)} fue pausada por actualización`;
             const modal = document.getElementById('categoriaPausadaActivoModal');
             if (modal) modal.classList.add('active');
         }
@@ -7891,7 +7891,7 @@ function catalogoEfectivoMultishop(p) {
             const texto = document.getElementById('categoriaReactivadaTexto');
             const modal = document.getElementById('categoriaReactivadaModal');
             if (texto && modal) {
-                texto.textContent = `La categoría ${NICHO_LABEL_PAUSA[nicho] || nicho} ya está disponible nuevamente`;
+                texto.textContent = `La categoría ${nombreCat(nicho, NICHO_LABEL_PAUSA[nicho] || nicho)} ya está disponible nuevamente`;
                 modal.classList.add('active');
             }
         }
@@ -7923,6 +7923,41 @@ function catalogoEfectivoMultishop(p) {
             document.addEventListener('DOMContentLoaded', _verificarReactivacionCategorias);
         } else {
             _verificarReactivacionCategorias();
+        }
+
+        // 🆕 Nombres de categorías clásicas renombrados desde pedidos.html —
+        // mismo mecanismo que index.html: trae el override guardado en el
+        // worker de precios mayoristas (KV "nombresCategoriasFijas") y lo
+        // aplica a los 4 nichos clásicos de esta página (que ya tienen
+        // data-categoria-original en su HTML) más a cada lugar del JS que
+        // mostraba el nombre fijo "a mano".
+        window._nombresCategoriaOverride = {};
+        function nombreCat(id, nombrePorDefecto) {
+            return (window._nombresCategoriaOverride && window._nombresCategoriaOverride[id]) || nombrePorDefecto;
+        }
+        function _aplicarNombresCategoriaOverride() {
+            document.querySelectorAll('.nicho-item[data-categoria-original]').forEach(el => {
+                const id = el.getAttribute('data-categoria-original');
+                const nuevo = window._nombresCategoriaOverride[id];
+                if (!nuevo) return;
+                const titulo = el.querySelector('.nicho-title');
+                if (titulo) titulo.textContent = nuevo;
+            });
+        }
+        async function _cargarNombresCategoriaOverride() {
+            try {
+                const res = await fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar');
+                const data = await res.json().catch(() => null);
+                if (data && data.ok && data.nombresFijos) {
+                    window._nombresCategoriaOverride = data.nombresFijos;
+                    _aplicarNombresCategoriaOverride();
+                }
+            } catch (_) {}
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', _cargarNombresCategoriaOverride);
+        } else {
+            _cargarNombresCategoriaOverride();
         }
 
         function _verificarCambiosStockMasCategoriasUnaVez() {
@@ -8289,7 +8324,7 @@ function catalogoEfectivoMultishop(p) {
             const mapas = {
                 bazar: { bazar: 'Bazar', melamina: 'Vajilla de Melamina' },
                 jugueteria: { juguetes: 'Juguetes', peluches: 'Peluches' },
-                multishop: { perfumes: 'Perfumería', belleza: 'Belleza', bazar: 'Bazar', jugueteria: 'Juguetería', libreria: 'Librería', electronicos: 'Electrónicos' }
+                multishop: { perfumes: nombreCat('perfumes', 'Perfumería'), belleza: nombreCat('belleza', 'Belleza'), bazar: nombreCat('bazar', 'Bazar'), jugueteria: nombreCat('jugueteria', 'Juguetería'), libreria: nombreCat('libreria', 'Librería'), electronicos: nombreCat('electronicos', 'Electrónicos') }
             };
             const nombreSub = mapas[catBase] && mapas[catBase][sub];
             if (nombreSub) {
@@ -12431,7 +12466,7 @@ function catalogoEfectivoMultishop(p) {
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Bazar...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('bazar', 'Bazar')}...`;
                         searchInput.onkeyup = (e) => searchBazarProducts(e.target.value);
                     }
 
@@ -12467,7 +12502,7 @@ function catalogoEfectivoMultishop(p) {
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Juguetería...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('jugueteria', 'Juguetería')}...`;
                         searchInput.onkeyup = (e) => searchJugueteriaProducts(e.target.value);
                     }
 
@@ -12503,7 +12538,7 @@ function catalogoEfectivoMultishop(p) {
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Librería...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('libreria', 'Librería')}...`;
                         searchInput.onkeyup = (e) => searchLibreriaProducts(e.target.value);
                     }
 
@@ -12533,12 +12568,12 @@ function catalogoEfectivoMultishop(p) {
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Multishop...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('multishop', 'Multishop')}...`;
                         searchInput.onkeyup = (e) => searchMultishopProducts(e.target.value);
                     }
 
                     const filterBtns = document.querySelectorAll('.filter-btn');
-                    const etiquetasMulti = ['Todos', 'Perfumería', 'Belleza', 'Bazar', 'Juguetería', 'Librería', 'Electrónicos'];
+                    const etiquetasMulti = ['Todos', nombreCat('perfumes', 'Perfumería'), nombreCat('belleza', 'Belleza'), nombreCat('bazar', 'Bazar'), nombreCat('jugueteria', 'Juguetería'), nombreCat('libreria', 'Librería'), nombreCat('electronicos', 'Electrónicos')];
                     const valoresMulti = ['todos', 'perfumes', 'belleza', 'bazar', 'jugueteria', 'libreria', 'electronicos'];
                     filterBtns.forEach((btn, idx) => {
                         btn.classList.toggle('active', idx === 0);
@@ -13874,20 +13909,20 @@ function catalogoEfectivoMultishop(p) {
             const colorHexReset = document.getElementById('config-color-tienda-hex');
             if (colorHexReset) colorHexReset.value = '#0066FF';
 
-            const catLabel = cat === 'perfumes' ? 'Perfumería'
-                : cat === 'calzados' ? 'Calzados'
-                : cat === 'belleza_maquillaje' ? 'Belleza y Cuidado Personal — Maquillaje'
-                : cat === 'belleza_perfume' ? 'Belleza y Cuidado Personal — Perfumes'
-                : cat === 'belleza' ? 'Belleza y Cuidado Personal'
-                : cat === 'bazar' ? 'Bazar'
-                : cat === 'bazar_bazar' ? 'Bazar — Bazar'
-                : cat === 'bazar_melamina' ? 'Bazar — Vajilla de Melamina'
-                : cat === 'jugueteria' ? 'Juguetería'
-                : cat === 'jugueteria_juguetes' ? 'Juguetería — Juguetes'
-                : cat === 'jugueteria_peluches' ? 'Juguetería — Peluches'
-                : cat === 'libreria' ? 'Librería'
-                : cat === 'electronicos' ? 'Electrónicos'
-                : cat === 'multishop' ? 'Multishop'
+            const catLabel = cat === 'perfumes' ? nombreCat('perfumes', 'Perfumería')
+                : cat === 'calzados' ? nombreCat('calzados', 'Calzados')
+                : cat === 'belleza_maquillaje' ? nombreCat('belleza', 'Belleza y Cuidado Personal') + ' — Maquillaje'
+                : cat === 'belleza_perfume' ? nombreCat('belleza', 'Belleza y Cuidado Personal') + ' — Perfumes'
+                : cat === 'belleza' ? nombreCat('belleza', 'Belleza y Cuidado Personal')
+                : cat === 'bazar' ? nombreCat('bazar', 'Bazar')
+                : cat === 'bazar_bazar' ? nombreCat('bazar', 'Bazar') + ' — Bazar'
+                : cat === 'bazar_melamina' ? nombreCat('bazar', 'Bazar') + ' — Vajilla de Melamina'
+                : cat === 'jugueteria' ? nombreCat('jugueteria', 'Juguetería')
+                : cat === 'jugueteria_juguetes' ? nombreCat('jugueteria', 'Juguetería') + ' — Juguetes'
+                : cat === 'jugueteria_peluches' ? nombreCat('jugueteria', 'Juguetería') + ' — Peluches'
+                : cat === 'libreria' ? nombreCat('libreria', 'Librería')
+                : cat === 'electronicos' ? nombreCat('electronicos', 'Electrónicos')
+                : cat === 'multishop' ? nombreCat('multishop', 'Multishop')
                 : 'General';
             const el = document.getElementById('configTiendaCatLabel');
             if (el) el.textContent = '📁 Categoría: ' + catLabel;
@@ -16213,36 +16248,36 @@ function catalogoEfectivoMultishop(p) {
             } else {
                 lista.innerHTML = cats.map((cat, idx) => {
                     const cfg = tiendas[cat];
-                    const label = cat === 'perfumes' ? '🌹 Perfumería'
-                                : cat === 'calzados' ? '👟 Calzados'
-                                : cat === 'belleza_maquillaje' ? '💄 Belleza — Maquillaje'
-                                : cat === 'belleza_perfume' ? '💐 Belleza — Perfumes'
-                                : cat === 'belleza' ? '✨ Belleza y Cuidado Personal'
-                                : cat === 'bazar' ? '🏠 Bazar'
-                                : cat === 'bazar_bazar' ? '🏠 Bazar — Bazar'
-                                : cat === 'bazar_melamina' ? '🍽 Bazar — Vajilla de Melamina'
-                                : cat === 'jugueteria' ? '🧸 Juguetería'
-                                : cat === 'jugueteria_juguetes' ? '🧸 Juguetería — Juguetes'
-                                : cat === 'jugueteria_peluches' ? '🧸 Juguetería — Peluches'
-                                : cat === 'libreria' ? '📚 Librería'
-                                : cat === 'electronicos' ? '🔌 Electrónicos'
-                                : cat === 'multishop' ? '🛍 Multishop'
+                    const label = cat === 'perfumes' ? '🌹 ' + nombreCat('perfumes', 'Perfumería')
+                                : cat === 'calzados' ? '👟 ' + nombreCat('calzados', 'Calzados')
+                                : cat === 'belleza_maquillaje' ? '💄 ' + nombreCat('belleza', 'Belleza') + ' — Maquillaje'
+                                : cat === 'belleza_perfume' ? '💐 ' + nombreCat('belleza', 'Belleza') + ' — Perfumes'
+                                : cat === 'belleza' ? '✨ ' + nombreCat('belleza', 'Belleza y Cuidado Personal')
+                                : cat === 'bazar' ? '🏠 ' + nombreCat('bazar', 'Bazar')
+                                : cat === 'bazar_bazar' ? '🏠 ' + nombreCat('bazar', 'Bazar') + ' — Bazar'
+                                : cat === 'bazar_melamina' ? '🍽 ' + nombreCat('bazar', 'Bazar') + ' — Vajilla de Melamina'
+                                : cat === 'jugueteria' ? '🧸 ' + nombreCat('jugueteria', 'Juguetería')
+                                : cat === 'jugueteria_juguetes' ? '🧸 ' + nombreCat('jugueteria', 'Juguetería') + ' — Juguetes'
+                                : cat === 'jugueteria_peluches' ? '🧸 ' + nombreCat('jugueteria', 'Juguetería') + ' — Peluches'
+                                : cat === 'libreria' ? '📚 ' + nombreCat('libreria', 'Librería')
+                                : cat === 'electronicos' ? '🔌 ' + nombreCat('electronicos', 'Electrónicos')
+                                : cat === 'multishop' ? '🛍 ' + nombreCat('multishop', 'Multishop')
                                 : '📦 ' + cat;
                     const nombre = (cfg && cfg.nombreTienda) ? cfg.nombreTienda
-                                  : (cat === 'perfumes' ? 'Mi tienda de perfumes'
-                                  :  cat === 'calzados' ? 'Mi tienda de calzados'
+                                  : (cat === 'perfumes' ? 'Mi tienda de ' + nombreCat('perfumes', 'perfumes')
+                                  :  cat === 'calzados' ? 'Mi tienda de ' + nombreCat('calzados', 'calzados')
                                   :  cat === 'belleza_maquillaje' ? 'Mi tienda de Maquillaje'
                                   :  cat === 'belleza_perfume' ? 'Mi tienda de Perfumes (Belleza)'
-                                  :  cat === 'belleza' ? 'Mi tienda de Belleza y Cuidado Personal'
-                                  :  cat === 'bazar' ? 'Mi tienda de Bazar'
-                                  :  cat === 'bazar_bazar' ? 'Mi tienda de Bazar'
+                                  :  cat === 'belleza' ? 'Mi tienda de ' + nombreCat('belleza', 'Belleza y Cuidado Personal')
+                                  :  cat === 'bazar' ? 'Mi tienda de ' + nombreCat('bazar', 'Bazar')
+                                  :  cat === 'bazar_bazar' ? 'Mi tienda de ' + nombreCat('bazar', 'Bazar')
                                   :  cat === 'bazar_melamina' ? 'Mi tienda de Vajilla de Melamina'
-                                  :  cat === 'jugueteria' ? 'Mi tienda de Juguetería'
+                                  :  cat === 'jugueteria' ? 'Mi tienda de ' + nombreCat('jugueteria', 'Juguetería')
                                   :  cat === 'jugueteria_juguetes' ? 'Mi tienda de Juguetes'
                                   :  cat === 'jugueteria_peluches' ? 'Mi tienda de Peluches'
-                                  :  cat === 'libreria' ? 'Mi tienda de Librería'
-                                  :  cat === 'electronicos' ? 'Mi tienda de Electrónicos'
-                                  :  cat === 'multishop' ? 'Mi Multishop'
+                                  :  cat === 'libreria' ? 'Mi tienda de ' + nombreCat('libreria', 'Librería')
+                                  :  cat === 'electronicos' ? 'Mi tienda de ' + nombreCat('electronicos', 'Electrónicos')
+                                  :  cat === 'multishop' ? 'Mi ' + nombreCat('multishop', 'Multishop')
                                   : 'Mi tienda');
                     let rangosHtml = '';
                     if (cfg.rangos && cfg.rangos.length > 0) {
@@ -17304,16 +17339,18 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
         // misma etiqueta "_multiSub" que ya trae window.productsMultishop
         // (ver catalogoEfectivoMultishop), no se agrega ninguna nueva.
         window._comboCatalogoSub = null;
-        const COMBO_SUBCATS_MULTISHOP = [
-            { key: 'perfumes', label: '🌹 Perfumería' },
-            { key: 'belleza', label: '💄 Maquillaje' },
-            { key: 'bazar', label: '🏠 Bazar' },
-            { key: 'jugueteria', label: '🧸 Juguetería' },
-            { key: 'libreria', label: '📚 Librería' },
-            { key: 'electronicos', label: '🔌 Electrónicos' }
-        ];
+        function _comboSubcatsMultishop() {
+            return [
+                { key: 'perfumes', label: '🌹 ' + nombreCat('perfumes', 'Perfumería') },
+                { key: 'belleza', label: '💄 Maquillaje' },
+                { key: 'bazar', label: '🏠 ' + nombreCat('bazar', 'Bazar') },
+                { key: 'jugueteria', label: '🧸 ' + nombreCat('jugueteria', 'Juguetería') },
+                { key: 'libreria', label: '📚 ' + nombreCat('libreria', 'Librería') },
+                { key: 'electronicos', label: '🔌 ' + nombreCat('electronicos', 'Electrónicos') }
+            ];
+        }
         function _comboSubsDisponibles(cat) {
-            return cat === 'multishop' ? COMBO_SUBCATS_MULTISHOP : [];
+            return cat === 'multishop' ? _comboSubcatsMultishop() : [];
         }
 
         window.abrirCatalogoCompletoCombo = function() {
@@ -17439,9 +17476,9 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             if (comboExistente && Array.isArray(comboExistente.productos)) {
                 comboExistente.productos.forEach(p => { window._comboSeleccion[p.id] = true; });
             }
-            const label = cat === 'perfumes' ? 'Perfumería' : cat === 'calzados' ? 'Calzados'
-                : cat === 'belleza_maquillaje' ? 'Belleza — Maquillaje' : cat === 'belleza_perfume' ? 'Belleza — Perfumes'
-                : cat === 'belleza' ? 'Belleza y Cuidado Personal' : cat;
+            const label = cat === 'perfumes' ? nombreCat('perfumes', 'Perfumería') : cat === 'calzados' ? nombreCat('calzados', 'Calzados')
+                : cat === 'belleza_maquillaje' ? nombreCat('belleza', 'Belleza') + ' — Maquillaje' : cat === 'belleza_perfume' ? nombreCat('belleza', 'Belleza') + ' — Perfumes'
+                : cat === 'belleza' ? nombreCat('belleza', 'Belleza y Cuidado Personal') : cat;
             document.getElementById('crearComboCatLabel').textContent = 'Productos de: ' + label;
 
             renderMiniPreviewCombo();
