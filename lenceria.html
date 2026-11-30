@@ -5147,6 +5147,11 @@ fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/catalogo?cate
         quitar(window.productsLenceria, 'lenceria');
         agregar(window.productsLenceria, 'lenceria');
         try { if (typeof renderLenceriaProducts === 'function') renderLenceriaProducts(); } catch(_e) {}
+        // 🆕 Fase 3.2: subcategorías anidadas de Lencería (ej. "Hombres",
+        // "Perfumes" — creadas desde pedidos.html con categoriaPadre:
+        // 'lenceria', ver Fase 3.1). "data.agregados[subId]" ya viene en
+        // esta misma respuesta, igual que para cualquier categoría extra.
+        try { if (typeof cargarSubcategoriasLenceria === 'function') cargarSubcategoriasLenceria(data); } catch(_e) {}
     })
     .catch(() => {});
 
@@ -6129,6 +6134,74 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
         // 🧹 Se sacaron de acá las funciones de LIBRERÍA — no aplican a este archivo, que es solo Lencería.
 
+        // ---------- 🆕 Fase 3.2: subcategorías anidadas de Lencería ----------
+        // Cada una creada desde pedidos.html ("Agregar Categoría" con
+        // "¿Es subcategoría de otra?" = Lencería) tiene su PROPIO catálogo
+        // real en el Worker (igual que cualquier categoría extra) y su
+        // propio margen (vía configTiendaAll, ya genérico por categoría —
+        // ver abrirMargenSubLenceria). No tiene lista base hardcodeada como
+        // window.productsLenceria: es 100% lo cargado con "Cargar productos".
+        window._subsLenceria = window._subsLenceria || [];
+        function _escSubLen(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function cargarSubcategoriasLenceria(dataCatalogoTodas) {
+            fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar')
+                .then(r => r.json())
+                .then(resListar => {
+                    const todas = (resListar && resListar.ok && Array.isArray(resListar.categorias)) ? resListar.categorias : [];
+                    const subs = todas.filter(c => c && c.categoriaPadre === 'lenceria');
+                    window._subsLenceria = subs.map(c => {
+                        const agregados = (dataCatalogoTodas && dataCatalogoTodas.agregados && dataCatalogoTodas.agregados[c.id]) || [];
+                        const productos = agregados.map(a => ({
+                            id: a.id, nombre: a.nombre, imagen: a.imagen, precio: a.precio, precioOriginal: a.precio,
+                            caracteristicas: a.caracteristicas ? [a.caracteristicas] : [], momento: a.momento || '',
+                            variantes: Array.isArray(a.variantes) ? a.variantes : [],
+                            lineasVariantes: Array.isArray(a.lineasVariantes) ? a.lineasVariantes : [],
+                        }));
+                        return { id: c.id, nombre: c.nombre, productos };
+                    });
+                    _inyectarTabsSubLenceria();
+                })
+                .catch(() => {});
+        }
+        // Agrega una pestaña por subcategoría al lado de "Todos/Lencería/
+        // Niñas/Niños" — se puede llamar varias veces (al cargar los datos
+        // y cada vez que mostrarCatalogo() re-arma las pestañas fijas):
+        // primero saca las que haya puesto antes, así nunca se duplican.
+        function _inyectarTabsSubLenceria() {
+            const cont = document.querySelector('#filters-container .filters');
+            if (!cont) return;
+            cont.querySelectorAll('.filter-btn-sub').forEach(b => b.remove());
+            (window._subsLenceria || []).forEach(sub => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'filter-btn filter-btn-sub';
+                btn.setAttribute('onclick', `filterLenceriaProducts('${sub.id}')`);
+                btn.innerHTML = _escSubLen(sub.nombre) + ' <span title="Editar margen de esta subcategoría" style="opacity:.6;margin-left:2px" onclick="event.stopPropagation();abrirMargenSubLenceria(\'' + sub.id + '\')">✏️</span>';
+                cont.appendChild(btn);
+            });
+        }
+        // Abre el editor de margen YA genérico de esta página (openConfigTiendaModal,
+        // lee window.currentCatalog) pero acotado a la subcategoría — y lo
+        // restaura al catálogo real al cerrar (closeConfigTiendaModal ya
+        // llama a restaurarCatalogTrasSubBelleza(), que acá quedaba sin uso
+        // porque nada ponía _catalogRealAntesDeSub; ahora sí se usa).
+        function abrirMargenSubLenceria(subId) {
+            window._catalogRealAntesDeSub = window.currentCatalog;
+            window.currentCatalog = subId;
+            if (typeof openConfigTiendaModal === 'function') openConfigTiendaModal();
+        }
+        function openDetailsSubLenceria(id) {
+            const sub = (window._subsLenceria || []).find(s => s.id === window.currentLenceriaFilter);
+            if (!sub) return;
+            const p = (sub.productos || []).find(x => x.id === id);
+            if (!p) return;
+            // 🔧 FIX: el 3er argumento es el "catálogo real" (window.currentCatalog
+            // queda en ese valor) — debe ser 'lenceria' (la categoría padre), no el
+            // id de la subcategoría, igual que el otro call-site existente de esta
+            // función. catEfectivo (2do arg) sigue siendo sub.id, correcto para precio/stock.
+            abrirDetalleGenerico(p, sub.id, 'lenceria', getStockProducto(sub.id, p.id));
+        }
+
         // ---------- LENCERÍA (Todos / Lencería / Niñas / Niños) ----------
         function filterLenceriaProducts(sub) {
             window.currentLenceriaFilter = sub;
@@ -6384,8 +6457,25 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             }
             const grid = document.getElementById('products-grid');
             if (!grid) return;
-            let filtered = (window.productsLenceria || []);
             const sub = window.currentLenceriaFilter || 'todos';
+            // 🆕 Fase 3.2: subcategoría anidada — su propio catálogo, no el
+            // array hardcodeado de Lencería.
+            const subDinamica = (window._subsLenceria || []).find(s => s.id === sub);
+            if (subDinamica) {
+                let filtradosSub = subDinamica.productos || [];
+                if ((window.currentLenceriaSearch || '').trim() !== '') {
+                    const t = window.currentLenceriaSearch.toLowerCase().trim();
+                    filtradosSub = filtradosSub.filter(p => p.nombre.toLowerCase().includes(t) || (p.caracteristicas || []).some(c => c.toLowerCase().includes(t)));
+                }
+                if (window.currentLenceriaSort === 'price-asc') filtradosSub = [...filtradosSub].sort((a,b) => a.precio - b.precio);
+                else if (window.currentLenceriaSort === 'price-desc') filtradosSub = [...filtradosSub].sort((a,b) => b.precio - a.precio);
+                window.itemsDisplayedLenceria = window.itemsDisplayedLenceria || 6;
+                grid.innerHTML = renderGridGenerico(filtradosSub, window.itemsDisplayedLenceria, () => sub, sub, 'openDetailsSubLenceria');
+                const pagSub = document.getElementById('pagination-section');
+                if (pagSub) pagSub.style.display = (window.itemsDisplayedLenceria < filtradosSub.length) ? 'flex' : 'none';
+                return;
+            }
+            let filtered = (window.productsLenceria || []);
             if (sub === 'lenceria' || sub === 'ninas' || sub === 'ninos') filtered = filtered.filter(p => p.grupo === sub);
             if ((window.currentLenceriaSearch || '').trim() !== '') {
                 const t = window.currentLenceriaSearch.toLowerCase().trim();
@@ -9653,6 +9743,11 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     const _tbHideLen = document.getElementById('belleza-sub-toolbar');
                     if (_tbHideLen) _tbHideLen.style.display = 'none';
                     renderLenceriaProducts();
+                    // 🆕 Fase 3.2: el bloque de arriba reconstruye las 4
+                    // pestañas fijas de siempre (Todos/Lencería/Niñas/Niños)
+                    // cada vez que se entra a Lencería — se re-agregan acá
+                    // las pestañas de subcategorías para que no se pierdan.
+                    if (typeof _inyectarTabsSubLenceria === 'function') _inyectarTabsSubLenceria();
                 }
                 // 🧹 Se sacó el bloque de MULTISHOP acá — no aplica, esta página es solo Lencería.
                 
@@ -11006,15 +11101,22 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             restaurarCatalogTrasSubBelleza();
         }
 
-        // Si el modal se abrió acotado a una sub-categoría de Belleza
-        // (vía ícono de lápiz), al cerrar se vuelve al catálogo real para
-        // que el resto del panel (renderizado, filtros, etc.) no quede
-        // "pensando" que sigue en 'belleza_maquillaje' / 'belleza_perfume'.
+        // Si el modal se abrió acotado a una sub-categoría (vía ícono de
+        // lápiz — ver abrirMargenSubLenceria, Fase 3.2), al cerrar se
+        // vuelve al catálogo real para que el resto del panel
+        // (renderizado, filtros, etc.) no quede "pensando" que sigue en
+        // esa subcategoría.
+        // 🔧 FIX: esta función venía copiada de index.html (por eso el
+        // nombre menciona "Belleza") y llamaba a renderBellezaProducts,
+        // que no existe en este archivo — nunca hacía nada acá porque
+        // nada en lenceria.html todavía ponía _catalogRealAntesDeSub.
+        // Ahora sí se usa (ver abrirMargenSubLenceria) y llama a la
+        // función de render que realmente existe en esta página.
         function restaurarCatalogTrasSubBelleza() {
             if (window._catalogRealAntesDeSub) {
                 window.currentCatalog = window._catalogRealAntesDeSub;
                 window._catalogRealAntesDeSub = null;
-                if (typeof renderBellezaProducts === 'function') renderBellezaProducts();
+                if (typeof renderLenceriaProducts === 'function') renderLenceriaProducts();
             }
         }
 
@@ -11176,12 +11278,18 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
             document.getElementById('configTiendaModal').classList.remove('active');
 
-            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume') {
+            // 🔧 FIX: _catalogRealAntesDeSub solo lo setea abrirMargenSubLenceria
+            // (subcategoría anidada vía ícono de lápiz) — nunca es verdadero en el
+            // flujo viejo de Belleza ni en una categoría completa, así que agregarlo acá
+            // no cambia nada de lo existente, solo agrega la rama que faltaba.
+            if (cat === 'belleza_maquillaje' || cat === 'belleza_perfume' || window._catalogRealAntesDeSub) {
                 // Edición acotada a una sub-categoría: no abrir el resumen de
                 // "compartir tienda" completo (eso es para toda la categoría).
                 const toast = document.getElementById('wa-toast');
                 if (toast) {
-                    toast.textContent = '✅ Márgenes de ' + (cat === 'belleza_maquillaje' ? 'Maquillaje' : 'Perfumes') + ' guardados';
+                    const _subGuardada = (window._subsLenceria || []).find(s => s.id === cat);
+                    const _etiquetaSub = cat === 'belleza_maquillaje' ? 'Maquillaje' : cat === 'belleza_perfume' ? 'Perfumes' : ((_subGuardada && _subGuardada.nombre) || 'la subcategoría');
+                    toast.textContent = '✅ Márgenes de ' + _etiquetaSub + ' guardados';
                     toast.style.display = 'block';
                     setTimeout(() => { toast.style.display = 'none'; }, 3000);
                 }
@@ -11233,7 +11341,8 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 cats.forEach(c => {
                     const cfg = allConfig[c];
                     if (!cfg) return;
-                    const label = c === 'lenceria' ? '👙 Conjuntos/Lencería' : '📦 ' + c;
+                    const _subC = (window._subsLenceria || []).find(s => s.id === c);
+                    const label = c === 'lenceria' ? '👙 Conjuntos/Lencería' : '📦 ' + (_subC ? _subC.nombre : c);
                     resumenHtml += `<div style="margin-bottom:10px;"><strong>${label}</strong><br>`;
                     if (cfg.rangos && cfg.rangos.length > 0) {
                         cfg.rangos.forEach(r => {
@@ -11262,8 +11371,9 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     contEnlaces.innerHTML = '<label style="display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;">Tus tiendas guardadas</label>' +
                         todasLasCats.map(c => {
                             const cfgC = allConfig[c];
+                            const _subLinkC = (window._subsLenceria || []).find(s => s.id === c);
                             const labelC = (cfgC && cfgC.nombreTienda) ? cfgC.nombreTienda
-                                : (c === 'lenceria' ? 'Mi tienda de Conjuntos/Lencería' : 'Mi tienda de ' + c);
+                                : (c === 'lenceria' ? 'Mi tienda de Conjuntos/Lencería' : 'Mi tienda de ' + (_subLinkC ? _subLinkC.nombre : c));
                             const safeCat = c.replace(/'/g, "\\'");
                             const safeLabel = String(labelC).replace(/</g,'&lt;').replace(/>/g,'&gt;');
                             return `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
@@ -11593,6 +11703,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         }
 
         async function eliminarConfigTienda() {
+            const cat = window.currentCatalog || 'lenceria';
             const label = 'Conjuntos/Lencería';
             const confirmado = await window.pedirConfirmacionReiniciar(
                 `Esto borra los márgenes, el color y el nombre configurados para "${label}". Vas a tener que volver a configurarla desde cero.`
@@ -11644,6 +11755,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 }).catch(() => {});
             }
             document.getElementById('configTiendaModal').classList.remove('active');
+            if (typeof restaurarCatalogTrasSubBelleza === 'function') restaurarCatalogTrasSubBelleza();
             if (typeof renderLenceriaProducts === 'function') renderLenceriaProducts();
             if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
 
@@ -13098,8 +13210,9 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             } else {
                 lista.innerHTML = cats.map((cat, idx) => {
                     const cfg = tiendas[cat];
+                    const _subCat = (window._subsLenceria || []).find(s => s.id === cat);
                     const label = cat === 'lenceria' ? '👙 Conjuntos/Lencería'
-                                : '📦 ' + cat;
+                                : '📦 ' + (_subCat ? _subCat.nombre : cat);
                     const nombre = (cfg && cfg.nombreTienda) ? cfg.nombreTienda
                                   : (cat === 'lenceria' ? 'Mi tienda de Conjuntos/Lencería'
                                   : 'Mi tienda');
@@ -13171,6 +13284,12 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 if (cat === 'bazar_melamina') { abrirEditarMargenSubGenerico('bazar_melamina', 'Vajilla de Melamina'); return; }
                 if (cat === 'jugueteria_juguetes') { abrirEditarMargenSubGenerico('jugueteria_juguetes', 'Juguetes'); return; }
                 if (cat === 'jugueteria_peluches') { abrirEditarMargenSubGenerico('jugueteria_peluches', 'Peluches'); return; }
+                // 🔧 FIX: si "cat" es una subcategoría anidada (Fase 3.3), hay que
+                // setear _catalogRealAntesDeSub igual que abrirMargenSubLenceria,
+                // para que "Guardar"/"Reiniciar" la reconozcan como subcategoría
+                // y currentCatalog se restaure al cerrar en vez de quedar pegado.
+                const _subInfo = (window._subsLenceria || []).find(s => s.id === cat);
+                if (_subInfo) window._catalogRealAntesDeSub = 'lenceria';
                 window.currentCatalog = cat;
                 if (typeof window.openConfigTiendaModal === 'function') {
                     window.openConfigTiendaModal();
