@@ -7851,7 +7851,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         // esto nunca frena la navegación, solo informa.
         function mostrarCategoriaPausadaActivoModal(nicho) {
             const texto = document.getElementById('categoriaPausadaActivoTexto');
-            if (texto) texto.textContent = `Tu categoría ${NICHO_LABEL_PAUSA[nicho] || nicho} fue pausada por actualización`;
+            if (texto) texto.textContent = `Tu categoría ${nombreCat(nicho, NICHO_LABEL_PAUSA[nicho] || nicho)} fue pausada por actualización`;
             const modal = document.getElementById('categoriaPausadaActivoModal');
             if (modal) modal.classList.add('active');
         }
@@ -7864,7 +7864,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             const texto = document.getElementById('categoriaReactivadaTexto');
             const modal = document.getElementById('categoriaReactivadaModal');
             if (texto && modal) {
-                texto.textContent = `La categoría ${NICHO_LABEL_PAUSA[nicho] || nicho} ya está disponible nuevamente`;
+                texto.textContent = `La categoría ${nombreCat(nicho, NICHO_LABEL_PAUSA[nicho] || nicho)} ya está disponible nuevamente`;
                 modal.classList.add('active');
             }
         }
@@ -7898,6 +7898,42 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             document.addEventListener('DOMContentLoaded', _verificarReactivacionCategorias);
         } else {
             _verificarReactivacionCategorias();
+        }
+
+        // 🆕 Nombres de categorías clásicas renombrados desde pedidos.html —
+        // pedidos.html guarda el renombre en el worker de precios mayoristas
+        // (KV "nombresCategoriasFijas"), pero ningún archivo de catálogo lo
+        // leía nunca, así que el cambio solo se veía ahí. Esto trae ese
+        // override al cargar la página (no bloqueante) y lo aplica a los 6
+        // nichos clásicos (que ya tienen data-categoria-original en su HTML)
+        // más a cada lugar del JS que mostraba el nombre fijo "a mano".
+        window._nombresCategoriaOverride = {};
+        function nombreCat(id, nombrePorDefecto) {
+            return (window._nombresCategoriaOverride && window._nombresCategoriaOverride[id]) || nombrePorDefecto;
+        }
+        function _aplicarNombresCategoriaOverride() {
+            document.querySelectorAll('.nicho-item[data-categoria-original]').forEach(el => {
+                const id = el.getAttribute('data-categoria-original');
+                const nuevo = window._nombresCategoriaOverride[id];
+                if (!nuevo) return;
+                const titulo = el.querySelector('.nicho-title');
+                if (titulo) titulo.textContent = nuevo;
+            });
+        }
+        async function _cargarNombresCategoriaOverride() {
+            try {
+                const res = await fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar');
+                const data = await res.json().catch(() => null);
+                if (data && data.ok && data.nombresFijos) {
+                    window._nombresCategoriaOverride = data.nombresFijos;
+                    _aplicarNombresCategoriaOverride();
+                }
+            } catch (_) {}
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', _cargarNombresCategoriaOverride);
+        } else {
+            _cargarNombresCategoriaOverride();
         }
 
         // Comparte el producto actualmente abierto en el modal (mismo enlace
@@ -8328,7 +8364,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             if (!allConfigCheck['belleza']) {
                 const toast = document.getElementById('wa-toast');
                 if (toast) {
-                    toast.textContent = '⚠️ Primero configurá el margen general de Belleza y Cuidado Personal desde "Configurar mi tienda".';
+                    toast.textContent = `⚠️ Primero configurá el margen general de ${nombreCat('belleza', 'Belleza y Cuidado Personal')} desde "Configurar mi tienda".`;
                     toast.style.display = 'block';
                     setTimeout(() => { toast.style.display = 'none'; }, 4000);
                 }
@@ -9071,7 +9107,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             }
             if (shoeItems.length > 0 && shoesQty < MIN_ORDER_SHOES_QTY) {
                 const falta = MIN_ORDER_SHOES_QTY - shoesQty;
-                missing.push(`Calzados Importados: faltan ${falta} ${falta === 1 ? 'producto' : 'productos'}`);
+                missing.push(`${nombreCat('calzados', 'Calzados Importados')}: faltan ${falta} ${falta === 1 ? 'producto' : 'productos'}`);
             }
 
             return {
@@ -12201,7 +12237,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             // Conjuntos/Lencería en Inicio.
             const CARRUSEL_LENCERIA_IMGS = ['maia.png', 'maiacinco.png', 'lodytres.png', 'fairuzcinco.png', 'fairuzseis.png', 'maiadoce.png'];
             productosCarruselLenceria = CARRUSEL_LENCERIA_IMGS.map(fname => ({
-                nombre: 'Conjuntos/Lencería',
+                nombre: nombreCat('lenceria', 'Conjuntos/Lencería'),
                 imagen: LENCERIA_REPO_BASE_CARD + fname
             }));
 
@@ -12263,7 +12299,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             // Salud/Suplementos en Inicio.
             const CARRUSEL_SUPLEMENTOS_IMGS = ['combo.png', 'multi.png', 'rejuvenece.png', 'prostaplus.png', 'vitaminasiete.png', 'biotina.png', 'collagentrece.png'];
             productosCarruselSuplementos = CARRUSEL_SUPLEMENTOS_IMGS.map(fname => ({
-                nombre: 'Salud/Suplementos',
+                nombre: nombreCat('suplementos', 'Salud/Suplementos'),
                 imagen: SUPLEMENTOS_REPO_BASE_CARD + fname
             }));
 
@@ -12325,7 +12361,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             // Remeras Premium brn en Inicio.
             const CARRUSEL_INDUMENTARIA_IMGS = ['orange.png', 'distressed.png', 'grid.png', 'box.png', 'boxcinco.png'];
             productosCarruselIndumentaria = CARRUSEL_INDUMENTARIA_IMGS.map(fname => ({
-                nombre: 'Remeras Premium brn',
+                nombre: nombreCat('indumentaria', 'Remeras Premium brn'),
                 imagen: INDUMENTARIA_REPO_BASE_CARD + fname
             }));
 
@@ -13045,7 +13081,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Belleza y Cuidado Personal...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('belleza', 'Belleza y Cuidado Personal')}...`;
                         searchInput.onkeyup = (e) => searchBellezaProducts(e.target.value);
                     }
 
@@ -14450,7 +14486,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             const colorHexReset = document.getElementById('config-color-tienda-hex');
             if (colorHexReset) colorHexReset.value = '#0066FF';
 
-            const catLabel = cat === 'perfumes' ? 'Perfumería' : cat === 'calzados' ? 'Calzados Importados' : cat === 'belleza_maquillaje' ? 'Belleza y Cuidado Personal — Maquillaje' : cat === 'belleza_perfume' ? 'Belleza y Cuidado Personal — Perfumes' : cat === 'belleza' ? 'Belleza y Cuidado Personal' : 'General';
+            const catLabel = cat === 'perfumes' ? nombreCat('perfumes', 'Perfumería') : cat === 'calzados' ? nombreCat('calzados', 'Calzados Importados') : cat === 'belleza_maquillaje' ? nombreCat('belleza', 'Belleza y Cuidado Personal') + ' — Maquillaje' : cat === 'belleza_perfume' ? nombreCat('belleza', 'Belleza y Cuidado Personal') + ' — Perfumes' : cat === 'belleza' ? nombreCat('belleza', 'Belleza y Cuidado Personal') : 'General';
             const el = document.getElementById('configTiendaCatLabel');
             if (el) el.textContent = '📁 Categoría: ' + catLabel;
             // 🔒 El chat de Servi solo deja escribir a revendedores
@@ -15229,7 +15265,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
 
         async function eliminarConfigTienda() {
             const cat = window.currentCatalog || 'general';
-            const label = cat === 'perfumes' ? 'Perfumes' : cat === 'calzados' ? 'Calzados Importados' : cat;
+            const label = cat === 'perfumes' ? nombreCat('perfumes', 'Perfumes') : cat === 'calzados' ? nombreCat('calzados', 'Calzados Importados') : cat;
             const confirmado = await window.pedirConfirmacionReiniciar(
                 `Esto borra los márgenes, el color y el nombre configurados para "${label}". Vas a tener que volver a configurarla desde cero.`
             );
@@ -17058,18 +17094,18 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             } else {
                 lista.innerHTML = cats.map((cat, idx) => {
                     const cfg = tiendas[cat];
-                    const label = cat === 'perfumes' ? '🌹 Perfumería'
-                                : cat === 'calzados' ? '👟 Calzados'
-                                : cat === 'belleza_maquillaje' ? '💄 Belleza — Maquillaje'
-                                : cat === 'belleza_perfume' ? '💐 Belleza — Perfumes'
-                                : cat === 'belleza' ? '✨ Belleza y Cuidado Personal'
+                    const label = cat === 'perfumes' ? '🌹 ' + nombreCat('perfumes', 'Perfumería')
+                                : cat === 'calzados' ? '👟 ' + nombreCat('calzados', 'Calzados')
+                                : cat === 'belleza_maquillaje' ? '💄 ' + nombreCat('belleza', 'Belleza') + ' — Maquillaje'
+                                : cat === 'belleza_perfume' ? '💐 ' + nombreCat('belleza', 'Belleza') + ' — Perfumes'
+                                : cat === 'belleza' ? '✨ ' + nombreCat('belleza', 'Belleza y Cuidado Personal')
                                 : '📦 ' + cat;
                     const nombre = (cfg && cfg.nombreTienda) ? cfg.nombreTienda
-                                  : (cat === 'perfumes' ? 'Mi tienda de perfumes'
-                                  :  cat === 'calzados' ? 'Mi tienda de calzados'
+                                  : (cat === 'perfumes' ? 'Mi tienda de ' + nombreCat('perfumes', 'perfumes')
+                                  :  cat === 'calzados' ? 'Mi tienda de ' + nombreCat('calzados', 'calzados')
                                   :  cat === 'belleza_maquillaje' ? 'Mi tienda de Maquillaje'
                                   :  cat === 'belleza_perfume' ? 'Mi tienda de Perfumes (Belleza)'
-                                  :  cat === 'belleza' ? 'Mi tienda de Belleza y Cuidado Personal'
+                                  :  cat === 'belleza' ? 'Mi tienda de ' + nombreCat('belleza', 'Belleza y Cuidado Personal')
                                   : 'Mi tienda');
                     let rangosHtml = '';
                     if (cfg.rangos && cfg.rangos.length > 0) {
@@ -18050,16 +18086,18 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
         // catálogo" (null = "Todas"). Solo aplica cuando el catálogo
         // mezcla varias subcategorías (caso "multishop").
         window._comboCatalogoSub = null;
-        const COMBO_SUBCATS_MULTISHOP = [
-            { key: 'perfumes', label: '🌹 Perfumería' },
-            { key: 'belleza', label: '💄 Maquillaje' },
-            { key: 'bazar', label: '🏠 Bazar' },
-            { key: 'jugueteria', label: '🧸 Juguetería' },
-            { key: 'libreria', label: '📚 Librería' },
-            { key: 'electronicos', label: '🔌 Electrónicos' }
-        ];
+        function _comboSubcatsMultishop() {
+            return [
+                { key: 'perfumes', label: '🌹 ' + nombreCat('perfumes', 'Perfumería') },
+                { key: 'belleza', label: '💄 Maquillaje' },
+                { key: 'bazar', label: '🏠 ' + nombreCat('bazar', 'Bazar') },
+                { key: 'jugueteria', label: '🧸 ' + nombreCat('jugueteria', 'Juguetería') },
+                { key: 'libreria', label: '📚 ' + nombreCat('libreria', 'Librería') },
+                { key: 'electronicos', label: '🔌 ' + nombreCat('electronicos', 'Electrónicos') }
+            ];
+        }
         function _comboSubsDisponibles(cat) {
-            return cat === 'multishop' ? COMBO_SUBCATS_MULTISHOP : [];
+            return cat === 'multishop' ? _comboSubcatsMultishop() : [];
         }
 
         window.abrirCatalogoCompletoCombo = function() {
@@ -18191,9 +18229,9 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             if (comboExistente && Array.isArray(comboExistente.productos)) {
                 comboExistente.productos.forEach(p => { window._comboSeleccion[p.id] = true; });
             }
-            const label = cat === 'perfumes' ? 'Perfumería' : cat === 'calzados' ? 'Calzados Importados'
-                : cat === 'belleza_maquillaje' ? 'Belleza — Maquillaje' : cat === 'belleza_perfume' ? 'Belleza — Perfumes'
-                : cat === 'belleza' ? 'Belleza y Cuidado Personal' : cat;
+            const label = cat === 'perfumes' ? nombreCat('perfumes', 'Perfumería') : cat === 'calzados' ? nombreCat('calzados', 'Calzados Importados')
+                : cat === 'belleza_maquillaje' ? nombreCat('belleza', 'Belleza') + ' — Maquillaje' : cat === 'belleza_perfume' ? nombreCat('belleza', 'Belleza') + ' — Perfumes'
+                : cat === 'belleza' ? nombreCat('belleza', 'Belleza y Cuidado Personal') : cat;
             document.getElementById('crearComboCatLabel').textContent = 'Productos de: ' + label;
 
             renderMiniPreviewCombo();
