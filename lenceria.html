@@ -4733,6 +4733,31 @@ function avisoModal(mensaje, titulo) {
         // ═══════════════════════════════════════════════════════════════════════════
         
         const WORKER_URL = 'https://datosderevendedor.tuweb.workers.dev';
+
+        // 🆕 Nombre de "Conjuntos/Lencería" renombrado desde pedidos.html —
+        // mismo mecanismo que index.html/mas-categorias.html: trae el
+        // override guardado en el worker de precios mayoristas (KV
+        // "nombresCategoriasFijas") y lo aplica a cada lugar del JS que
+        // mostraba el nombre fijo "a mano" (esta página no tiene un tile
+        // .nicho-item propio: es un catálogo de una sola categoría, así que
+        // no hay título estático en el HTML que actualizar).
+        window._nombresCategoriaOverride = {};
+        function nombreCat(id, nombrePorDefecto) {
+            return (window._nombresCategoriaOverride && window._nombresCategoriaOverride[id]) || nombrePorDefecto;
+        }
+        async function _cargarNombresCategoriaOverride() {
+            try {
+                const res = await fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar');
+                const data = await res.json().catch(() => null);
+                if (data && data.ok && data.nombresFijos) window._nombresCategoriaOverride = data.nombresFijos;
+            } catch (_) {}
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', _cargarNombresCategoriaOverride);
+        } else {
+            _cargarNombresCategoriaOverride();
+        }
+
         const MP_PUBLIC_KEY = 'TEST-f86ff695-f4bd-4bb9-9d81-28a2e39ce685';
         const MP_ENDPOINT = '/api/mp/create-preference';
         const MIN_ORDER_PERFUMES = 150000;  // Mínimo en dinero para perfumes
@@ -6415,6 +6440,8 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         }
 
         function mostrarCategoriaPausadaActivoModal() {
+            const texto = document.getElementById('categoriaPausadaActivoTexto');
+            if (texto) texto.textContent = `Tu categoría ${nombreCat('lenceria', 'Lencería')} fue pausada por actualización`;
             const modal = document.getElementById('categoriaPausadaActivoModal');
             if (modal) modal.classList.add('active');
         }
@@ -6441,7 +6468,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 const texto = document.getElementById('categoriaReactivadaTexto');
                 const modal = document.getElementById('categoriaReactivadaModal');
                 if (texto && modal) {
-                    texto.textContent = 'La categoría Lencería ya está disponible nuevamente';
+                    texto.textContent = `La categoría ${nombreCat('lenceria', 'Lencería')} ya está disponible nuevamente`;
                     modal.classList.add('active');
                 }
             }
@@ -9719,7 +9746,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
                     const searchInput = document.getElementById('products-search');
                     if (searchInput) {
-                        searchInput.placeholder = 'Buscar en Conjuntos/Lencería...';
+                        searchInput.placeholder = `Buscar en ${nombreCat('lenceria', 'Conjuntos/Lencería')}...`;
                         searchInput.onkeyup = (e) => searchLenceriaProducts(e.target.value);
                     }
 
@@ -11032,7 +11059,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             const colorHexReset = document.getElementById('config-color-tienda-hex');
             if (colorHexReset) colorHexReset.value = '#0066FF';
 
-            const catLabel = 'Conjuntos/Lencería';
+            const catLabel = nombreCat('lenceria', 'Conjuntos/Lencería');
             const el = document.getElementById('configTiendaCatLabel');
             if (el) el.textContent = '📁 Categoría: ' + catLabel;
             // 🔒 El chat de Servi solo deja escribir a revendedores
@@ -11342,7 +11369,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     const cfg = allConfig[c];
                     if (!cfg) return;
                     const _subC = (window._subsLenceria || []).find(s => s.id === c);
-                    const label = c === 'lenceria' ? '👙 Conjuntos/Lencería' : '📦 ' + (_subC ? _subC.nombre : c);
+                    const label = c === 'lenceria' ? '👙 ' + nombreCat('lenceria', 'Conjuntos/Lencería') : '📦 ' + (_subC ? _subC.nombre : c);
                     resumenHtml += `<div style="margin-bottom:10px;"><strong>${label}</strong><br>`;
                     if (cfg.rangos && cfg.rangos.length > 0) {
                         cfg.rangos.forEach(r => {
@@ -11373,7 +11400,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             const cfgC = allConfig[c];
                             const _subLinkC = (window._subsLenceria || []).find(s => s.id === c);
                             const labelC = (cfgC && cfgC.nombreTienda) ? cfgC.nombreTienda
-                                : (c === 'lenceria' ? 'Mi tienda de Conjuntos/Lencería' : 'Mi tienda de ' + (_subLinkC ? _subLinkC.nombre : c));
+                                : (c === 'lenceria' ? 'Mi tienda de ' + nombreCat('lenceria', 'Conjuntos/Lencería') : 'Mi tienda de ' + (_subLinkC ? _subLinkC.nombre : c));
                             const safeCat = c.replace(/'/g, "\\'");
                             const safeLabel = String(labelC).replace(/</g,'&lt;').replace(/>/g,'&gt;');
                             return `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
@@ -11704,7 +11731,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
         async function eliminarConfigTienda() {
             const cat = window.currentCatalog || 'lenceria';
-            const label = 'Conjuntos/Lencería';
+            const label = nombreCat('lenceria', 'Conjuntos/Lencería');
             const confirmado = await window.pedirConfirmacionReiniciar(
                 `Esto borra los márgenes, el color y el nombre configurados para "${label}". Vas a tener que volver a configurarla desde cero.`
             );
@@ -13211,10 +13238,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 lista.innerHTML = cats.map((cat, idx) => {
                     const cfg = tiendas[cat];
                     const _subCat = (window._subsLenceria || []).find(s => s.id === cat);
-                    const label = cat === 'lenceria' ? '👙 Conjuntos/Lencería'
+                    const label = cat === 'lenceria' ? '👙 ' + nombreCat('lenceria', 'Conjuntos/Lencería')
                                 : '📦 ' + (_subCat ? _subCat.nombre : cat);
                     const nombre = (cfg && cfg.nombreTienda) ? cfg.nombreTienda
-                                  : (cat === 'lenceria' ? 'Mi tienda de Conjuntos/Lencería'
+                                  : (cat === 'lenceria' ? 'Mi tienda de ' + nombreCat('lenceria', 'Conjuntos/Lencería')
                                   : 'Mi tienda');
                     let rangosHtml = '';
                     if (cfg.rangos && cfg.rangos.length > 0) {
@@ -14333,7 +14360,7 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             if (comboExistente && Array.isArray(comboExistente.productos)) {
                 comboExistente.productos.forEach(p => { window._comboSeleccion[p.id] = true; });
             }
-            const label = 'Conjuntos/Lencería';
+            const label = nombreCat('lenceria', 'Conjuntos/Lencería');
             document.getElementById('crearComboCatLabel').textContent = 'Productos de: ' + label;
 
             renderMiniPreviewCombo();
