@@ -9695,6 +9695,15 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 const result = await firebase.auth().signInWithPopup(provider);
                 const user = result.user;
                 const resPerfil = await fetch(`https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=${encodeURIComponent(user.uid)}`);
+                // 🔒 FIX: un error de servidor (no un 404 confirmado) no
+                // significa que la cuenta no existe — antes esto disparaba
+                // crear-cuenta para un usuario que ya tenía cuenta real,
+                // arriesgando un alta duplicada.
+                if (resPerfil.status !== 404 && !resPerfil.ok) {
+                    toastWa('No pudimos verificar tu cuenta. Revisá tu conexión y tocá de nuevo "Iniciar sesión con Google".');
+                    closeAuthModal();
+                    return;
+                }
                 if (!resPerfil.ok) {
                     const codigoVendedor = generarCodigoVendedor();
                     await fetch('https://datosderevendedor.tuweb.workers.dev/api/crear-cuenta', {
@@ -10592,8 +10601,16 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         async function _confirmarCuentaBorradaYCerrarSesion(authUser) {
             await new Promise(r => setTimeout(r, 1800));
             const confirmado = await loadUserDataFromFirestoreWithRetry(authUser.uid, 2, 700);
-            if (confirmado) {
+            if (confirmado && confirmado !== window.PERFIL_ERROR_VERIFICACION) {
                 _initializeUserSessionConDatos(confirmado, authUser);
+                return;
+            }
+            // 🔒 FIX: no se pudo verificar por un error de servidor (no es
+            // un 404 confirmado) — se mantiene la sesión en vez de cerrarla,
+            // se reintentará más tarde. Antes esto se trataba igual que una
+            // cuenta confirmada como borrada.
+            if (confirmado === window.PERFIL_ERROR_VERIFICACION) {
+                console.warn('No se pudo verificar la cuenta en Firestore (error de servidor) — se mantiene la sesión, se reintentará más tarde.');
                 return;
             }
             console.warn('Cuenta sin documento en Firestore (probablemente eliminada) — cerrando sesión.');
@@ -10606,6 +10623,15 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         // Reconstruye la interfaz completa del usuario desde los datos cargados
         function initializeUserSession(userData, authUser) {
             if (!authUser) return;
+
+            // 🔒 FIX: error de servidor al verificar, no cuenta confirmada
+            // como inexistente — no se arma un perfil mínimo falso ni se
+            // dispara la confirmación de borrado, se deja la sesión como
+            // estaba y se reintentará en la próxima carga.
+            if (userData === window.PERFIL_ERROR_VERIFICACION) {
+                console.warn('No se pudo verificar el perfil (error de servidor) — se deja la sesión como estaba.');
+                return;
+            }
 
             if (!userData) {
                 _confirmarCuentaBorradaYCerrarSesion(authUser);
@@ -11987,7 +12013,15 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             });
         
         // SISTEMA DE REINTENTOS — vía Worker
+        // 🔒 FIX: distingue "confirmado que la cuenta no existe" (404 real)
+        // de "no se pudo verificar por un error de servidor/red" — antes
+        // ambos casos devolvían `null` por igual, y el resto del código
+        // (initializeUserSession / _confirmarCuentaBorradaYCerrarSesion)
+        // trataba cualquier `null` como cuenta borrada, cerrando la sesión
+        // de cuentas reales ante un simple 500 transitorio.
+        window.PERFIL_ERROR_VERIFICACION = '__PERFIL_ERROR_VERIFICACION__';
         async function loadUserDataFromFirestoreWithRetry(uid, maxRetries = 3, delayMs = 500) {
+            let huboErrorServidor = false;
             for (let attempt = 1; attempt <= maxRetries; attempt++) {
                 try {
                     // 🔧 FIX: sin timeout, un fetch colgado acá se repetía
@@ -12003,12 +12037,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     const data = await res.json();
                     return (data && data.ok) ? data.perfil : null;
                 } catch (error) {
+                    huboErrorServidor = true;
                     if (attempt < maxRetries) {
                         await new Promise(resolve => setTimeout(resolve, delayMs * attempt));
                     }
                 }
             }
-            return null;
+            return huboErrorServidor ? window.PERFIL_ERROR_VERIFICACION : null;
         }
 
         // LISTENER DE AUTENTICACIÓN - MONITOREAR CAMBIOS EN SESIÓN
