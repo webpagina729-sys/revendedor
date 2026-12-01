@@ -6863,6 +6863,12 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         // precio mayorista directamente.
         // 🧹 Se sacó reiniciarMargenSubACfgGeneral() — huérfana tras sacar el modal de sub-márgenes.
 
+        function openWhatsApp() {
+            const message = "Hola, vengo desde la web para saber más información de cómo empezar a revender.";
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+        }
+
         function openZoom(img) {
             const zoomImg = document.getElementById('zoom-image');
             zoomImg.dataset.fallbackStep = '';
@@ -6970,6 +6976,14 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 const result = await firebase.auth().signInWithPopup(provider);
                 const user = result.user;
                 const resPerfil = await fetch(`https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=${encodeURIComponent(user.uid)}`);
+                // 🔒 FIX: un error de servidor (no un 404 confirmado) no
+                // significa que la cuenta no existe — antes esto disparaba
+                // crear-cuenta para un usuario que ya tenía cuenta real.
+                if (resPerfil.status !== 404 && !resPerfil.ok) {
+                    toastWa('No pudimos verificar tu cuenta. Revisá tu conexión y tocá de nuevo "Iniciar sesión con Google".');
+                    closeAuthModal();
+                    return;
+                }
                 if (!resPerfil.ok) {
                     const codigoVendedor = generarCodigoVendedor();
                     await fetch('https://datosderevendedor.tuweb.workers.dev/api/crear-cuenta', {
@@ -7175,6 +7189,11 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 if (userCredential.user) {
                     fetch(`https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=${encodeURIComponent(userCredential.user.uid)}`)
                         .then(resPerfil => {
+                            // 🔒 FIX: un error de servidor (no un 404 confirmado)
+                            // no significa que la cuenta no existe — antes esto
+                            // disparaba crear-cuenta para un usuario que ya
+                            // tenía cuenta real.
+                            if (resPerfil.status !== 404 && !resPerfil.ok) return;
                             if (!resPerfil.ok) {
                                 const nuevoCodigoVendedor = generarCodigoVendedor();
 
@@ -7819,6 +7838,16 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         // Reconstruye la interfaz completa del usuario desde los datos cargados
         function initializeUserSession(userData, authUser) {
             if (!authUser) return;
+
+            // 🔒 FIX: error de servidor al verificar el perfil (no una
+            // cuenta confirmada como inexistente) — antes esto caía en el
+            // mismo fallback que "no hay datos de Firestore", pudiendo
+            // regenerar y sobrescribir el codigoVendedor real por un
+            // simple 500 transitorio. Se deja la sesión como estaba.
+            if (userData === window.PERFIL_ERROR_VERIFICACION) {
+                console.warn('No se pudo verificar el perfil (error de servidor) — se deja la sesión como estaba.');
+                return;
+            }
 
             // 🔧 FIX: mismo problema que en bvAplicarDatos — si este
             // navegador tenía cacheado el uid de OTRA cuenta (se borró la
@@ -8901,8 +8930,13 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 // Error silencioso
             });
         
+        // 🔒 FIX: mismo sentinel ya usado en stock.html/index.html, para
+        // distinguir "confirmado que la cuenta no existe" (404 real) de
+        // "no se pudo verificar por un error de servidor/red".
+        window.PERFIL_ERROR_VERIFICACION = '__PERFIL_ERROR_VERIFICACION__';
         // SISTEMA DE REINTENTOS — vía Worker
         async function loadUserDataFromFirestoreWithRetry(uid, maxRetries = 3, delayMs = 500) {
+            let huboErrorServidor = false;
             for (let attempt = 1; attempt <= maxRetries; attempt++) {
                 try {
                     const res = await fetch(`https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=${encodeURIComponent(uid)}`);
@@ -8911,12 +8945,13 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     const data = await res.json();
                     return (data && data.ok) ? data.perfil : null;
                 } catch (error) {
+                    huboErrorServidor = true;
                     if (attempt < maxRetries) {
                         await new Promise(resolve => setTimeout(resolve, delayMs * attempt));
                     }
                 }
             }
-            return null;
+            return huboErrorServidor ? window.PERFIL_ERROR_VERIFICACION : null;
         }
 
         // LISTENER DE AUTENTICACIÓN - MONITOREAR CAMBIOS EN SESIÓN
