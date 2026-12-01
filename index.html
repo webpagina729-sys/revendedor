@@ -15861,7 +15861,18 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 });
             }
 
-            window.addEventListener('load', function() {
+            // 🔧 OPTIMIZACIÓN: antes todo este gate esperaba el evento 'load'
+            // (recién dispara cuando TERMINÓ de cargar TODA la página:
+            // imágenes, el SDK externo de Firebase, el widget de Cloudflare
+            // Turnstile, etc.) antes de siquiera empezar a decidir si hay
+            // que mostrar el modal de código — eso podía sumar varios
+            // segundos de espera de más, sin necesidad. Ninguna función de
+            // acá adentro cambia de comportamiento: esperarFirebase() (más
+            // arriba) ya espera por su cuenta, con su propio sondeo, hasta
+            // 8s a que el SDK esté listo — así que es seguro arrancar esta
+            // misma cadena apenas el HTML terminó de parsearse
+            // (DOMContentLoaded), sin esperar al resto de los recursos.
+            function _iniciarGateBv() {
                 // 🔧 FIX CRÍTICO: este gate exigía una bandera aparte
                 // (recordarSesionRevendedor) para no forzar el modal de "Mi
                 // Tienda" — pero eso ignoraba por completo que YA podía
@@ -15936,7 +15947,12 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                         bvMostrar();
                     }
                 })();
-            });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', _iniciarGateBv);
+            } else {
+                _iniciarGateBv();
+            }
 
             // ── Botón INGRESAR ────────────────────────────────────────────
             window._turnstileBvResolve = null;
