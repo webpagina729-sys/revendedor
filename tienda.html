@@ -3537,6 +3537,15 @@ async function cargarVendedor() {
     }
 
     let userData = null;
+    // 🔒 FIX: antes, cualquier combinación de fallos (confirmados o por
+    // error de servidor) terminaba mostrando el mismo mensaje "el vendedor
+    // actualizó su tienda" al cliente final. Ahora se distingue: solo se
+    // muestra ese mensaje si ALGÚN método devolvió una respuesta que
+    // confirma que no hay tienda; si todos los métodos fallaron por error
+    // de servidor/red (sin ninguna confirmación real), se muestra en
+    // cambio un aviso de "no pudimos cargar, reintentá" — igual que ya se
+    // hace más arriba para el caso de ?s=slug.
+    let huboErrorServidor = false;
 
     // 0. MÉTODO PRINCIPAL: por UID, si el enlace lo trae. Es una lectura
     //    directa del documento del revendedor (usuarios/{uid}) — no
@@ -3562,13 +3571,15 @@ async function cargarVendedor() {
                 const data = await res.json();
                 _diag('WORKER_LOGIN_UID resultado: ' + JSON.stringify(data).slice(0,200));
                 if (data.success && data.vendedor) userData = data.vendedor;
-                /* silenciado */
+                // success:false acá es una confirmación real (el worker
+                // responde 200 con success:false cuando no existe), no un
+                // error — no se marca huboErrorServidor.
             } else {
-                /* silenciado */
+                huboErrorServidor = true;
             }
         } catch (e) {
             _diag('WORKER_LOGIN_UID ERROR: ' + e.message);
-            /* silenciado */
+            huboErrorServidor = true;
         }
 
         // 0b. Vía Firestore directo (lectura por ID de documento — funciona
@@ -3585,11 +3596,15 @@ async function cargarVendedor() {
                 if (resPerfil.ok) {
                     const respData = await resPerfil.json();
                     if (respData && respData.ok) userData = respData.perfil;
+                } else if (resPerfil.status !== 404) {
+                    // Un 404 es la confirmación real de que no existe; otro
+                    // estado (500, etc.) es un error del servidor, no una
+                    // confirmación.
+                    huboErrorServidor = true;
                 }
-                /* silenciado */
             } catch (e) {
                 _diag('Perfil directo ERROR: ' + e.message);
-                /* silenciado */
+                huboErrorServidor = true;
             }
         }
 
@@ -3614,14 +3629,13 @@ async function cargarVendedor() {
                 const data = await res.json();
                 if (data.success && data.vendedor) {
                     userData = data.vendedor;
-                } else {
-                    /* silenciado */
                 }
+                // success:false con 200 OK es una confirmación real, no un error.
             } else {
-                /* silenciado */
+                huboErrorServidor = true;
             }
         } catch (e) {
-            /* silenciado */
+            huboErrorServidor = true;
             if (intento === 0) await new Promise(r => setTimeout(r, 600));
         }
     }
@@ -3638,16 +3652,30 @@ async function cargarVendedor() {
             if (res2.ok) {
                 const data2 = await res2.json();
                 if (data2 && data2.valido && data2.vendedor) userData = data2.vendedor;
+                // valido:false con 200 OK es una confirmación real, no un error.
+            } else {
+                huboErrorServidor = true;
             }
-            /* silenciado */
         } catch (e) {
-            /* silenciado */
+            huboErrorServidor = true;
         }
     }
 
     if (!userData) {
-        /* silenciado */
-        mostrarError('El vendedor actualizó su tienda. Comunícate con él y podrás pedirle su nuevo stock.');
+        // 🔒 FIX: solo se muestra "el vendedor actualizó su tienda" (el
+        // enlace quedó realmente sin dueño) cuando NINGÚN intento falló
+        // por un error de servidor/red — si hubo al menos uno, no hay
+        // ninguna confirmación real de que la tienda no exista, así que
+        // se trata como un problema transitorio de carga, igual que el
+        // caso de ?s=slug más arriba.
+        if (huboErrorServidor) {
+            const titulo = document.getElementById('error-titulo');
+            if (titulo) titulo.textContent = 'No pudimos cargar la tienda';
+            mostrarError('Revisá tu conexión y volvé a intentar.');
+            mostrarBotonReintentar();
+        } else {
+            mostrarError('El vendedor actualizó su tienda. Comunícate con él y podrás pedirle su nuevo stock.');
+        }
         return;
     }
 
