@@ -4277,7 +4277,65 @@ async function iniciarTienda() {
             _agregar(SUPLEMENTOS_DATA, 'suplementos');
             _agregar(ELECTRONICOS_DATA, 'electronicos');
         }
-    } catch(_e) { /* si falla, se muestra el catálogo embebido */ }
+    } catch(_e) { /* si falla, se muestra el catálogo embebido (solo afecta altas/bajas de productos, no el precio — ver bloque de abajo) */ }
+
+    // 🆕 Precio en vivo OBLIGATORIO antes de mostrar el catálogo al cliente.
+    // El bloque de arriba (_dataCatGlobal) solo agrega/saca productos y, si
+    // falla, no pasa nada grave porque sigue con la lista embebida tal cual.
+    // Esto es DISTINTO: antes, el "precio" de un producto que YA estaba en
+    // las listas embebidas (PERFUMES_DATA, CALZADOS_DATA, etc.) quedaba
+    // grabado para siempre con el valor de cuando se generó este HTML, y
+    // nunca se actualizaba con lo que el admin cambia en pedidos.html
+    // ("Aumentar precios %" / "Costo real por lista") hasta que alguien
+    // regenere y resuba el archivo entero. Ahora se pisa acá con el precio
+    // en vivo de /api/products (mismo endpoint y mismo criterio de
+    // matching por nombre que ya usan index.html/mas-categorias.html). Y a
+    // diferencia de arriba, ACÁ no hay "catálogo embebido de respaldo": si
+    // no se puede confirmar el precio en vivo ni reintentando, se bloquea
+    // la tienda con el mismo cartel de error que ya existe para fallas de
+    // conexión — nunca se muestra (ni se deja comprar) un precio que
+    // podría estar desactualizado.
+    async function _fetchPreciosConReintentos(url, intentos) {
+        intentos = intentos || 3;
+        for (let i = 0; i < intentos; i++) {
+            try {
+                const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+                if (r.ok) return await r.json();
+            } catch (_e) {}
+            if (i < intentos - 1) await new Promise(res => setTimeout(res, 500 * (i + 1)));
+        }
+        return null;
+    }
+    const _productosPrecioVivo = await _fetchPreciosConReintentos('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/products');
+    if (!Array.isArray(_productosPrecioVivo)) {
+        const _tituloErr = document.getElementById('error-titulo');
+        if (_tituloErr) _tituloErr.textContent = 'No pudimos confirmar los precios';
+        mostrarError('Para no mostrarte un precio desactualizado necesitamos confirmar los precios actuales antes de abrir el catálogo. Revisá tu conexión y volvé a intentar.');
+        mostrarBotonReintentar();
+        return;
+    }
+    const _mapaPrecioVivoPorNombre = {};
+    _productosPrecioVivo.forEach(p => {
+        if (p && p.name && typeof p.price === 'number') {
+            _mapaPrecioVivoPorNombre[String(p.name).trim().toUpperCase()] = p.price;
+        }
+    });
+    const _pisarPrecioVivo = (arr) => {
+        arr.forEach(p => {
+            const nuevo = _mapaPrecioVivoPorNombre[String(p.nombre || '').trim().toUpperCase()];
+            if (typeof nuevo === 'number' && nuevo > 0 && nuevo !== p.precio) {
+                // El "precioOriginal" es solo el tachado decorativo de "antes" —
+                // si el precio nuevo lo alcanza o lo supera, se reescala con la
+                // misma proporción que ya tenía para no mostrar un descuento roto.
+                if (!(p.precioOriginal > nuevo)) {
+                    const proporcion = (p.precioOriginal && p.precio) ? (p.precioOriginal / p.precio) : 1.98;
+                    p.precioOriginal = Math.round(nuevo * proporcion);
+                }
+                p.precio = nuevo;
+            }
+        });
+    };
+    [PERFUMES_DATA, CALZADOS_DATA, MAQUILLAJE_DATA, BAZAR_DATA, MELAMINA_DATA, JUGUETES_DATA, PELUCHES_DATA, LIBRERIA_DATA, LENCERIA_DATA, INDUMENTARIA_DATA, SUPLEMENTOS_DATA, ELECTRONICOS_DATA].forEach(_pisarPrecioVivo);
 
     // Preparar datos con precios ajustados
     let raw = catalogoActual === 'calzados'
