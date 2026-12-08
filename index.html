@@ -7400,9 +7400,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 vistoAActualizar[clave] = actual;
             });
 
-            // 🆕 Tope: ya mostrado 2 veces en total -> nunca más se vuelve a
-            // abrir el modal (pero el "visto" se sigue guardando igual).
-            const puedeMostrar = vecesMostradas < 2 && (quitados.length > 0 || agregados.length > 0);
+            // 🔧 FIX: antes había un tope de "máximo 2 veces en total, para
+            // siempre" — a partir del 3er cambio real de stock, el aviso
+            // dejaba de mostrarse para siempre aunque fuera la primera vez
+            // que ese revendedor veía ESE cambio puntual. Se saca el tope:
+            // el aviso tiene que aparecer una vez por cada tanda de cambios
+            // (ni más —ya lo garantiza el diff contra "visto"— ni menos).
+            const puedeMostrar = (quitados.length > 0 || agregados.length > 0);
             try {
                 await fetch('https://datosderevendedor.tuweb.workers.dev/api/aviso-stock/guardar', {
                     method: 'POST',
