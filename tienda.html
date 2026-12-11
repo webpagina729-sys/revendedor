@@ -928,11 +928,11 @@
     <div class="tienda-hero-inner">
         <div id="hero-topbar" style="display:none;align-items:center;gap:8px;margin-bottom:10px;">
             <img id="hero-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:92px;height:92px;max-width:24vw;max-height:24vw;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,.6);cursor:pointer;">
-            <span id="hero-saludo" style="font-size:12px;font-weight:500;opacity:.9;flex:1;min-width:0;"></span>
+            <span id="hero-saludo" style="font-size:clamp(12px, 2.2vw, 18px);font-weight:500;opacity:.9;flex:1;min-width:0;"></span>
         </div>
         <h1 id="hero-title">Tienda</h1>
-        <p id="hero-sub">Catálogo con precios personalizados</p>
         <button type="button" class="tienda-hero-badge" id="hero-badge" onclick="abrirVerTiendaDeModal()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit;">Ver combos y descuentos</button>
+        <p id="hero-sub" style="font-size:clamp(14px, 1.6vw, 17px);">Catálogo con precios personalizados</p>
         <p id="hero-whatsapp-help" style="font-size:11px;font-weight:300;opacity:.85;margin:8px 0 0;"></p>
         <!-- 🆕 Cinta "¿Cómo hago el pedido?" — usa el mismo color de marco que
              el usuario configura para los productos en "Configurar mi tienda"
