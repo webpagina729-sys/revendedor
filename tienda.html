@@ -141,6 +141,15 @@
         }
         .tienda-hero-inner {
             max-width: 700px;
+            margin: 0 auto; /* 🔧 FIX: antes no estaba centrado, así que en pantallas
+                                anchas (desktop/horizontal) el contenido quedaba pegado
+                                al borde izquierdo y el resto del cuadro de color vacío */
+        }
+        @media (min-width: 900px) {
+            .tienda-hero-inner { max-width: 900px; }
+        }
+        @media (min-width: 1300px) {
+            .tienda-hero-inner { max-width: 1100px; }
         }
         .tienda-hero h1 {
             font-size: 24px; font-weight: 700; margin-bottom: 6px;
@@ -918,8 +927,8 @@
 <div class="tienda-hero" id="tienda-hero">
     <div class="tienda-hero-inner">
         <div id="hero-topbar" style="display:none;align-items:center;gap:8px;margin-bottom:10px;">
-            <img id="hero-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:46px;height:46px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,.6);cursor:pointer;">
-            <span id="hero-saludo" style="font-size:12px;font-weight:500;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+            <img id="hero-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:92px;height:92px;max-width:24vw;max-height:24vw;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,.6);cursor:pointer;">
+            <span id="hero-saludo" style="font-size:12px;font-weight:500;opacity:.9;flex:1;min-width:0;"></span>
         </div>
         <h1 id="hero-title">Tienda</h1>
         <p id="hero-sub">Catálogo con precios personalizados</p>
