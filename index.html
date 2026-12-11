@@ -4982,6 +4982,21 @@ function avisoModal(mensaje, titulo) {
             </div>
 
             <div style="background:var(--gray-light);border-radius:var(--radius);padding:12px;margin-bottom:16px;">
+                <label style="display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">🙂 Foto de perfil</label>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div id="foto-perfil-drop" onclick="document.getElementById('foto-perfil-file').click()" style="width:64px;height:64px;border-radius:50%;border:1px dashed var(--border);background:var(--surface,#fff);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-shrink:0;">
+                        <img id="foto-perfil-preview" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:none;">
+                        <svg id="foto-perfil-placeholder" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-light);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                        <button type="button" onclick="document.getElementById('foto-perfil-file').click()" style="padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface,#fff);font-family:var(--font);font-size:12.5px;cursor:pointer;">📷 Elegir foto</button>
+                        <div id="foto-perfil-estado" style="font-size:11px;color:var(--text-light);margin-top:5px;">JPG, PNG o WEBP, hasta 5MB. Se ve en tu tienda junto al nombre.</div>
+                    </div>
+                    <input type="file" id="foto-perfil-file" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="subirFotoPerfil(this)">
+                </div>
+            </div>
+
+            <div style="background:var(--gray-light);border-radius:var(--radius);padding:12px;margin-bottom:16px;">
                 <label style="display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">🏪 Nombre de tu Tienda</label>
                 <input type="text" id="config-nombre-tienda" maxlength="60" placeholder="Ej: Perfumería Nico" style="width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font);font-size:14px;box-sizing:border-box;">
                 <div style="font-size:11px;color:var(--text-light);margin-top:4px;">Este nombre es el que van a ver tus clientes al entrar a tu tienda</div>
@@ -14524,6 +14539,11 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             if (colorPickerReset) colorPickerReset.value = '#0066ff';
             const colorHexReset = document.getElementById('config-color-tienda-hex');
             if (colorHexReset) colorHexReset.value = '#0066FF';
+            // 🆕 Foto de perfil: es UNA sola por revendedor (no por categoría),
+            // así que se precarga siempre igual sin importar "cat" — se lee
+            // del caché local que mantiene _mergeDatosDesdeNube() con lo
+            // último que devolvió el worker.
+            _setFotoPerfilPreview(_lsGet('fotoPerfil'));
 
             const catLabel = cat === 'perfumes' ? nombreCat('perfumes', 'Perfumería') : cat === 'calzados' ? nombreCat('calzados', 'Calzados Importados') : cat === 'belleza_maquillaje' ? nombreCat('belleza', 'Belleza y Cuidado Personal') + ' — Maquillaje' : cat === 'belleza_perfume' ? nombreCat('belleza', 'Belleza y Cuidado Personal') + ' — Perfumes' : cat === 'belleza' ? nombreCat('belleza', 'Belleza y Cuidado Personal') : 'General';
             const el = document.getElementById('configTiendaCatLabel');
@@ -14704,6 +14724,67 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             }).then(res => res.ok).catch(() => false);
         }
         // ─────────────────────────────────────────────────────────────────────────────────
+
+        // 🆕 Foto de perfil: se sube apenas se elige el archivo (no espera al
+        // botón "Guardar configuración") contra el nuevo endpoint dedicado
+        // /api/subir-foto-perfil. Es UNA sola foto por revendedor (no por
+        // categoría) — se ve igual en los 5 paneles y en tienda.html.
+        function _setFotoPerfilPreview(url) {
+            const img = document.getElementById('foto-perfil-preview');
+            const placeholder = document.getElementById('foto-perfil-placeholder');
+            if (!img || !placeholder) return;
+            if (url) { img.src = url; img.style.display = 'block'; placeholder.style.display = 'none'; }
+            else { img.removeAttribute('src'); img.style.display = 'none'; placeholder.style.display = ''; }
+        }
+
+        function _toastFotoPerfil(msg) {
+            const toast = document.getElementById('wa-toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3500);
+        }
+
+        function subirFotoPerfil(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            const estado = document.getElementById('foto-perfil-estado');
+            if (file.size > 5 * 1024 * 1024) {
+                _toastFotoPerfil('⚠️ La imagen supera los 5MB');
+                input.value = '';
+                return;
+            }
+            const uid = _getUidParaFirestore();
+            const codigo = (window.currentUser && window.currentUser.codigoVendedor)
+                || localStorage.getItem('codigoVendedorLocal')
+                || localStorage.getItem('codigoRevendedorValidado');
+            if (!uid && !codigo) { input.value = ''; return; }
+
+            const reader = new FileReader();
+            reader.onload = function () {
+                const base64 = String(reader.result).split(',')[1] || '';
+                if (estado) estado.textContent = 'Subiendo...';
+                fetch('https://datosderevendedor.tuweb.workers.dev/api/subir-foto-perfil', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ uid: uid || undefined, codigoVendedor: codigo || undefined, base64, contentType: file.type, nombre: file.name })
+                }).then(res => res.json()).then(data => {
+                    if (data && data.ok && data.url) {
+                        _setFotoPerfilPreview(data.url);
+                        _lsSet('fotoPerfil', data.url);
+                        if (estado) estado.textContent = 'JPG, PNG o WEBP, hasta 5MB. Se ve en tu tienda junto al nombre.';
+                        _toastFotoPerfil('✅ Foto de perfil actualizada');
+                    } else {
+                        if (estado) estado.textContent = 'No se pudo subir la foto. Probá de nuevo.';
+                        _toastFotoPerfil('⚠️ ' + ((data && data.error) || 'No se pudo subir la foto'));
+                    }
+                }).catch(() => {
+                    if (estado) estado.textContent = 'No se pudo subir la foto. Probá de nuevo.';
+                    _toastFotoPerfil('⚠️ No se pudo subir la foto');
+                }).finally(() => { input.value = ''; });
+            };
+            reader.readAsDataURL(file);
+        }
 
         function guardarConfigTienda() {
             const cat = window.currentCatalog || 'general';
@@ -15596,6 +15677,9 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     });
                     if (datos.configTienda) localStorage.setItem('configTienda', JSON.stringify(datos.configTienda));
                     if (datos.whatsappRevendedor) _lsSet('whatsappRevendedor', datos.whatsappRevendedor);
+                    // 🆕 Foto de perfil (una sola, no por categoría) — mismo
+                    // mecanismo de caché que whatsappRevendedor.
+                    if (datos.fotoPerfil) _lsSet('fotoPerfil', datos.fotoPerfil);
                 }
 
                 _mergeDatosDesdeNube(userData);
