@@ -878,6 +878,7 @@
 <!-- HEADER -->
 <header class="header">
     <div class="header-inner">
+        <img id="header-store-avatar" src="" alt="" style="display:none;width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border);">
         <div class="store-brand">
             <div class="store-name" id="header-store-name">Cargando...</div>
             <div class="store-sub" id="header-store-sub"></div>
@@ -4195,6 +4196,14 @@ async function iniciarTienda() {
         : '';
     const nombre = nombreTiendaConfigurado || nombreCompletoVendedor;
     document.getElementById('header-store-name').textContent = nombre;
+    // 🆕 Foto de perfil del revendedor en el header, junto al nombre.
+    try {
+        const avatarEl = document.getElementById('header-store-avatar');
+        if (avatarEl) {
+            if (vendedor.fotoPerfil) { avatarEl.src = vendedor.fotoPerfil; avatarEl.style.display = ''; }
+            else { avatarEl.style.display = 'none'; avatarEl.removeAttribute('src'); }
+        }
+    } catch(_) {}
     // 🔧 Se quita el subtítulo de categoría bajo el nombre del banner — la
     // categoría ya se muestra en la portada, debajo del banner.
     document.getElementById('header-store-sub').textContent = '';
