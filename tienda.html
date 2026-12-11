@@ -70,6 +70,7 @@
         }
         .store-sub {
             font-size: 11px; color: var(--text-light);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .cart-btn {
             background: var(--primary); color: white;
@@ -878,7 +879,7 @@
 <!-- HEADER -->
 <header class="header">
     <div class="header-inner">
-        <img id="header-store-avatar" src="" alt="" style="display:none;width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border);">
+        <img id="header-store-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border);cursor:pointer;">
         <div class="store-brand">
             <div class="store-name" id="header-store-name">Cargando...</div>
             <div class="store-sub" id="header-store-sub"></div>
@@ -4204,9 +4205,13 @@ async function iniciarTienda() {
             else { avatarEl.style.display = 'none'; avatarEl.removeAttribute('src'); }
         }
     } catch(_) {}
-    // 🔧 Se quita el subtítulo de categoría bajo el nombre del banner — la
-    // categoría ya se muestra en la portada, debajo del banner.
-    document.getElementById('header-store-sub').textContent = '';
+    // 🆕 Saludo con el nombre del revendedor, debajo del nombre de tienda
+    // (antes este renglón mostraba la categoría; se quitó porque ya se ve
+    // en la portada, debajo del banner).
+    const primerNombreSaludo = (vendedor.nombre || '').trim();
+    document.getElementById('header-store-sub').textContent = primerNombreSaludo
+        ? `Hola soy ${primerNombreSaludo}, ésta es mi tienda.`
+        : '';
     // 🔧 El pie "Tienda gestionada por..." siempre muestra el nombre y
     // apellido del revendedor registrado, nunca el nombre de tienda.
     document.getElementById('footer-vendor-name').textContent = nombreCompletoVendedor;
@@ -6255,6 +6260,12 @@ function abrirInfoTiendaModal() {
     const nombreCompleto = (vendedor && vendedor.nombre) ? (vendedor.nombre + ' ' + (vendedor.apellido || '')).trim() : '';
     const titulo = document.getElementById('infoTiendaTitulo');
     if (titulo) titulo.textContent = 'Tienda de: ' + nombreCompleto;
+    // 🆕 Foto de perfil, circular, arriba del todo.
+    const avatarInfoEl = document.getElementById('infoTiendaAvatar');
+    if (avatarInfoEl) {
+        if (vendedor && vendedor.fotoPerfil) { avatarInfoEl.src = vendedor.fotoPerfil; avatarInfoEl.style.display = ''; }
+        else { avatarInfoEl.style.display = 'none'; avatarInfoEl.removeAttribute('src'); }
+    }
     const cuitEl = document.getElementById('infoTiendaCuit');
     if (cuitEl) {
         const cuit = vendedor && vendedor.cuitRevendedor;
@@ -6262,6 +6273,17 @@ function abrirInfoTiendaModal() {
         cuitEl.style.display = cuit ? '' : 'none';
     }
     document.getElementById('infoTiendaModal').classList.add('active');
+}
+
+// 🆕 Zoom de la foto de perfil: se abre desde el avatar del header o desde
+// el del modal de "Datos del revendedor". Si todavía no hay foto cargada,
+// no hace nada (el <img> que dispara esto está oculto en ese caso).
+function abrirFotoPerfilZoom() {
+    if (!vendedor || !vendedor.fotoPerfil) return;
+    const img = document.getElementById('fotoPerfilZoomImg');
+    if (img) img.src = vendedor.fotoPerfil;
+    const modal = document.getElementById('fotoPerfilZoomModal');
+    if (modal) modal.classList.add('active');
 }
 
 function contactarRevendedorDesdeInfo() {
@@ -7010,11 +7032,21 @@ enviarPedidoConDatos = async function() {
 <div class="promo-detail-overlay" id="infoTiendaModal">
     <div class="promo-detail-box" style="text-align:center;">
         <button class="promo-float-close" onclick="document.getElementById('infoTiendaModal').classList.remove('active')">×</button>
+        <img id="infoTiendaAvatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:72px;height:72px;border-radius:50%;object-fit:cover;margin:0 auto 12px;border:1px solid var(--border);cursor:pointer;">
         <div class="promo-detail-title" id="infoTiendaTitulo" style="margin-bottom:18px;">Tienda de:</div>
         <div id="infoTiendaCuit" style="font-size:13px;color:var(--text-light);margin-bottom:4px;"></div>
         <div style="font-size:13px;color:var(--text-light);margin-bottom:16px;">Categoría: Vendedor</div>
         <div style="font-size:13px;color:var(--text);margin-bottom:10px;">Cualquier duda acá te dejo mi WhatsApp</div>
         <button type="button" class="promo-float-btn primary" style="width:100%;" onclick="contactarRevendedorDesdeInfo()">📲 Contactar por WhatsApp</button>
+    </div>
+</div>
+
+<!-- 🆕 Zoom de la foto de perfil del revendedor (se abre desde el avatar
+     del header o del modal de "Datos del revendedor"). -->
+<div class="promo-detail-overlay" id="fotoPerfilZoomModal">
+    <div class="promo-detail-box" style="max-width:320px;padding:22px;text-align:center;">
+        <button class="promo-float-close" onclick="document.getElementById('fotoPerfilZoomModal').classList.remove('active')">×</button>
+        <img id="fotoPerfilZoomImg" src="" alt="" style="width:100%;max-width:260px;aspect-ratio:1/1;border-radius:50%;object-fit:cover;margin:0 auto;display:block;">
     </div>
 </div>
 
