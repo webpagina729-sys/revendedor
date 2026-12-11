@@ -151,8 +151,18 @@
         @media (min-width: 1300px) {
             .tienda-hero-inner { max-width: 1100px; }
         }
+        /* ── FRANJA FOTO DE PERFIL (entre el header y el cuadro de color) ── */
+        .hero-photo-strip {
+            background: #fff;
+            padding: 14px 16px; /* misma distancia arriba y abajo */
+            border-bottom: 1px solid var(--border); /* línea divisoria antes del cuadro de color */
+        }
+        @keyframes heroAvatarPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
         .tienda-hero h1 {
-            font-size: 24px; font-weight: 700; margin-bottom: 6px;
+            font-size: clamp(22px, 3.2vw, 34px); font-weight: 700; margin-bottom: 6px;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .tienda-hero p {
@@ -923,23 +933,28 @@
 <!-- Producto de regalo (entre el banner superior y el cuadro de la categoría) -->
 <div id="regalo-section" style="display:none;"></div>
 
+<!-- 🆕 Franja de foto de perfil + saludo — fondo blanco, entre el header
+     (donde está el carrito) y el cuadro de color de la categoría. -->
+<div id="hero-topbar" class="hero-photo-strip" style="display:none;">
+    <div class="tienda-hero-inner" style="display:flex;align-items:center;gap:8px;">
+        <img id="hero-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:92px;height:92px;max-width:24vw;max-height:24vw;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid var(--color-contorno, transparent);cursor:pointer;animation:heroAvatarPulse 2.5s ease-in-out infinite;">
+        <span id="hero-saludo" style="font-size:clamp(11px, 4vw, 20px);font-weight:500;color:var(--text);flex:1;min-width:0;white-space:nowrap;overflow:hidden;"></span>
+    </div>
+</div>
+
 <!-- HERO -->
 <div class="tienda-hero" id="tienda-hero">
     <div class="tienda-hero-inner">
-        <div id="hero-topbar" style="display:none;align-items:center;gap:8px;margin-bottom:10px;">
-            <img id="hero-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:92px;height:92px;max-width:24vw;max-height:24vw;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,.6);cursor:pointer;">
-            <span id="hero-saludo" style="font-size:clamp(11px, 4vw, 20px);font-weight:500;opacity:.9;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
-        </div>
         <h1 id="hero-title">Tienda</h1>
-        <p id="hero-sub" style="font-size:clamp(14px, 1.6vw, 17px);margin-bottom:16px;">Catálogo con precios personalizados</p>
-        <button type="button" class="tienda-hero-badge" id="hero-badge" onclick="abrirVerTiendaDeModal()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; border-radius:12px; margin:0 0 16px;">Ver combos y descuentos</button>
-        <p id="hero-whatsapp-help" style="font-size:11px;font-weight:300;opacity:.85;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></p>
+        <p id="hero-sub" style="font-size:clamp(14px, 1.8vw, 19px);margin-bottom:16px;">Catálogo con precios personalizados</p>
+        <button type="button" class="tienda-hero-badge" id="hero-badge" onclick="abrirVerTiendaDeModal()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; font-size:clamp(12px, 1.6vw, 16px); border-radius:12px; margin:0 0 16px;">Ver combos y descuentos</button>
+        <p id="hero-whatsapp-help" style="font-size:clamp(11px, 1.4vw, 14px);font-weight:300;opacity:.85;margin:0;white-space:nowrap;overflow:hidden;"></p>
         <!-- 🆕 Cinta "¿Cómo hago el pedido?" — usa el mismo color de marco que
              el usuario configura para los productos en "Configurar mi tienda"
              (--color-contorno), igual que el botón "Ver combos y descuentos". -->
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding:8px 12px;border:1.5px solid var(--color-contorno, rgba(255,255,255,.6));border-radius:12px;background:rgba(255,255,255,.18);">
-            <span style="font-size:11px;font-weight:500;opacity:.9;">¿Cómo hago el pedido?</span>
-            <button type="button" class="tienda-hero-badge" onclick="abrirVideoAyudaTienda()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; margin:0; padding:3px 10px; font-size:11px;">Clic para ver</button>
+            <span style="font-size:clamp(11px, 1.4vw, 14px);font-weight:500;opacity:.9;">¿Cómo hago el pedido?</span>
+            <button type="button" class="tienda-hero-badge" onclick="abrirVideoAyudaTienda()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit; margin:0; padding:3px 10px; font-size:clamp(11px, 1.4vw, 14px);">Clic para ver</button>
         </div>
     </div>
 </div>
@@ -4084,6 +4099,37 @@ function _mapearProductoExtra(cat, a) {
     };
 }
 
+// 🆕 Achica la letra de un texto de un solo renglón hasta que entre
+// completo en su contenedor, sin cortarse — se recalcula cada vez que
+// cambia el ancho disponible (pantalla horizontal/vertical) para que
+// nunca quede truncado, sea cual sea el largo del nombre del revendedor.
+function ajustarTextoAUnRenglon(el, minPx) {
+    if (!el || !el.textContent) return;
+    minPx = minPx || 8;
+    el.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    let intentos = 0;
+    while (el.scrollWidth > el.clientWidth && size > minPx && intentos < 60) {
+        size -= 0.5;
+        el.style.fontSize = size + 'px';
+        intentos++;
+    }
+}
+function _reajustarTextosHero() {
+    ajustarTextoAUnRenglon(document.getElementById('hero-saludo'), 8);
+    ajustarTextoAUnRenglon(document.getElementById('hero-whatsapp-help'), 8);
+}
+(function() {
+    let _t = null;
+    window.addEventListener('resize', function() {
+        clearTimeout(_t);
+        _t = setTimeout(_reajustarTextosHero, 120);
+    });
+    window.addEventListener('orientationchange', function() {
+        setTimeout(_reajustarTextosHero, 200);
+    });
+})();
+
 async function iniciarTienda() {
     // 🆕 Categorías creadas con "Agregar Categoría" (pedidos.html): si catParam
     // no es ninguna de las clásicas de abajo, puede ser una de éstas. Se
@@ -4219,9 +4265,8 @@ async function iniciarTienda() {
     // Hero
     const hero = document.getElementById('tienda-hero');
     hero.style.display = 'block';
-    // 🆕 Foto de perfil + saludo, arriba del título de categoría, dentro
-    // del cuadro de color (el mismo que ya se adapta al color configurado
-    // por el revendedor vía var(--primary), sin tocar nada de eso).
+    // 🆕 Foto de perfil + saludo, en su propia franja blanca entre el
+    // header y el cuadro de color (ya no comparte fondo con la categoría).
     try {
         const avatarEl = document.getElementById('hero-avatar');
         const saludoEl = document.getElementById('hero-saludo');
@@ -4232,7 +4277,8 @@ async function iniciarTienda() {
         }
         const primerNombreSaludo = (vendedor.nombre || '').trim();
         if (saludoEl) saludoEl.textContent = primerNombreSaludo ? `Hola soy ${primerNombreSaludo}, ésta es mi tienda.` : '';
-        if (filaEl) filaEl.style.display = (vendedor.fotoPerfil || primerNombreSaludo) ? 'flex' : 'none';
+        if (filaEl) filaEl.style.display = (vendedor.fotoPerfil || primerNombreSaludo) ? 'block' : 'none';
+        if (saludoEl) requestAnimationFrame(function(){ ajustarTextoAUnRenglon(saludoEl, 8); });
     } catch(_) {}
     const categoriaLabel = ETIQUETA_CATEGORIA(catalogoActual);
     document.getElementById('hero-title').textContent = categoriaLabel;
@@ -4241,6 +4287,7 @@ async function iniciarTienda() {
     // 🔧 FIX: antes mostraba nombre + apellido del revendedor
     // (nombreCompletoVendedor); ahora muestra solo el nombre.
     if (waHelp) waHelp.textContent = 'Al finalizar tu pedido envíaselo a ' + (vendedor.nombre || nombreCompletoVendedor || 'el vendedor') + ' por WhatsApp desde tu carrito.';
+    if (waHelp) requestAnimationFrame(function(){ ajustarTextoAUnRenglon(waHelp, 8); });
 
     // Ocultar loading
     document.getElementById('loading-screen').style.display = 'none';
