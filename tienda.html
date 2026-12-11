@@ -140,16 +140,9 @@
             color: white;
         }
         .tienda-hero-inner {
-            max-width: 700px;
-            margin: 0 auto; /* 🔧 FIX: antes no estaba centrado, así que en pantallas
-                                anchas (desktop/horizontal) el contenido quedaba pegado
-                                al borde izquierdo y el resto del cuadro de color vacío */
-        }
-        @media (min-width: 900px) {
-            .tienda-hero-inner { max-width: 900px; }
-        }
-        @media (min-width: 1300px) {
-            .tienda-hero-inner { max-width: 1100px; }
+            width: 100%; /* 🔧 FIX: sin tope de ancho — ocupa todo el ancho real de la
+                            pantalla (el padding de .tienda-hero/.hero-photo-strip ya
+                            da el margen lateral), sea cual sea el tamaño de pantalla */
         }
         /* ── FRANJA FOTO DE PERFIL (entre el header y el cuadro de color) ── */
         .hero-photo-strip {
