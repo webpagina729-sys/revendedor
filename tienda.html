@@ -879,7 +879,6 @@
 <!-- HEADER -->
 <header class="header">
     <div class="header-inner">
-        <img id="header-store-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:38px;height:38px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border);cursor:pointer;">
         <div class="store-brand">
             <div class="store-name" id="header-store-name">Cargando...</div>
             <div class="store-sub" id="header-store-sub"></div>
@@ -918,6 +917,10 @@
 <!-- HERO -->
 <div class="tienda-hero" id="tienda-hero">
     <div class="tienda-hero-inner">
+        <div id="hero-topbar" style="display:none;align-items:center;gap:8px;margin-bottom:10px;">
+            <img id="hero-avatar" src="" alt="" onclick="abrirFotoPerfilZoom()" style="display:none;width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid rgba(255,255,255,.6);cursor:pointer;">
+            <span id="hero-saludo" style="font-size:12px;font-weight:500;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+        </div>
         <h1 id="hero-title">Tienda</h1>
         <p id="hero-sub">Catálogo con precios personalizados</p>
         <button type="button" class="tienda-hero-badge" id="hero-badge" onclick="abrirVerTiendaDeModal()" style="border:1.5px solid var(--color-contorno, rgba(255,255,255,.6)); cursor:pointer; font:inherit;">Ver combos y descuentos</button>
@@ -4197,21 +4200,9 @@ async function iniciarTienda() {
         : '';
     const nombre = nombreTiendaConfigurado || nombreCompletoVendedor;
     document.getElementById('header-store-name').textContent = nombre;
-    // 🆕 Foto de perfil del revendedor en el header, junto al nombre.
-    try {
-        const avatarEl = document.getElementById('header-store-avatar');
-        if (avatarEl) {
-            if (vendedor.fotoPerfil) { avatarEl.src = vendedor.fotoPerfil; avatarEl.style.display = ''; }
-            else { avatarEl.style.display = 'none'; avatarEl.removeAttribute('src'); }
-        }
-    } catch(_) {}
-    // 🆕 Saludo con el nombre del revendedor, debajo del nombre de tienda
-    // (antes este renglón mostraba la categoría; se quitó porque ya se ve
-    // en la portada, debajo del banner).
-    const primerNombreSaludo = (vendedor.nombre || '').trim();
-    document.getElementById('header-store-sub').textContent = primerNombreSaludo
-        ? `Hola soy ${primerNombreSaludo}, ésta es mi tienda.`
-        : '';
+    // 🔧 Se quita el subtítulo de categoría bajo el nombre del banner — la
+    // categoría ya se muestra en la portada, debajo del banner.
+    document.getElementById('header-store-sub').textContent = '';
     // 🔧 El pie "Tienda gestionada por..." siempre muestra el nombre y
     // apellido del revendedor registrado, nunca el nombre de tienda.
     document.getElementById('footer-vendor-name').textContent = nombreCompletoVendedor;
@@ -4219,6 +4210,21 @@ async function iniciarTienda() {
     // Hero
     const hero = document.getElementById('tienda-hero');
     hero.style.display = 'block';
+    // 🆕 Foto de perfil + saludo, arriba del título de categoría, dentro
+    // del cuadro de color (el mismo que ya se adapta al color configurado
+    // por el revendedor vía var(--primary), sin tocar nada de eso).
+    try {
+        const avatarEl = document.getElementById('hero-avatar');
+        const saludoEl = document.getElementById('hero-saludo');
+        const filaEl = document.getElementById('hero-topbar');
+        if (avatarEl) {
+            if (vendedor.fotoPerfil) { avatarEl.src = vendedor.fotoPerfil; avatarEl.style.display = ''; }
+            else { avatarEl.style.display = 'none'; avatarEl.removeAttribute('src'); }
+        }
+        const primerNombreSaludo = (vendedor.nombre || '').trim();
+        if (saludoEl) saludoEl.textContent = primerNombreSaludo ? `Hola soy ${primerNombreSaludo}, ésta es mi tienda.` : '';
+        if (filaEl) filaEl.style.display = (vendedor.fotoPerfil || primerNombreSaludo) ? 'flex' : 'none';
+    } catch(_) {}
     const categoriaLabel = ETIQUETA_CATEGORIA(catalogoActual);
     document.getElementById('hero-title').textContent = categoriaLabel;
     document.getElementById('hero-sub').textContent = SUBTITULO_CATEGORIA(catalogoActual);
