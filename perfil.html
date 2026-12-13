@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mi Perfil - Revende Ways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #0066ff;
+        --primary-light: #0052cc;
+        --bg: #f9fafb;
+        --surface: #ffffff;
+        --text: #1a1a1a;
+        --text-light: #666;
+        --border: #e5e5e5;
+        --gray-light: #f3f4f6;
+        --success: #00a650;
+        --success-dark: #00753a;
+        --success-light: #5ccb8c;
+        --success-pale: #d6f3e3;
+        --radius: 8px;
+        --font-display: 'DM Sans', sans-serif;
+        --font-body: 'DM Sans', sans-serif;
+        --shadow: 0 1px 3px rgba(0,0,0,.08);
+        --shadow-lg: 0 4px 12px rgba(0,0,0,.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.6;
+        padding-bottom: 40px;
+    }
+    a { color: inherit; }
+    .topbar {
+        position: sticky; top: 0; z-index: 50;
+        background: var(--surface); border-bottom: 1px solid var(--border);
+        padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+        box-shadow: var(--shadow);
+    }
+    .topbar a.back {
+        display: flex; align-items: center; justify-content: center;
+        width: 32px; height: 32px; border-radius: 50%; background: var(--gray-light);
+        color: var(--text); text-decoration: none; flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 16px; font-weight: 800; flex: 1; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+    /* ===== HEADER DE PERFIL ===== */
+    .perfil-header {
+        background: var(--surface); border-radius: 14px; padding: 20px 16px;
+        box-shadow: var(--shadow); text-align: center; margin-bottom: 16px;
+    }
+    .perfil-foto-wrap { position: relative; width: 84px; height: 84px; margin: 0 auto 10px; }
+    .perfil-foto {
+        width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
+        border: 3px solid var(--primary); display: block; background: var(--gray-light);
+    }
+    .perfil-foto-letra {
+        width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center;
+        justify-content: center; background: linear-gradient(135deg,var(--primary),#3968f6);
+        color: #fff; font-size: 32px; font-weight: 800; border: 3px solid var(--primary);
+    }
+    .perfil-nombre { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .perfil-insignia {
+        display: inline-flex; align-items: center; gap: 5px; background: var(--success-pale);
+        color: var(--success-dark); font-weight: 700; font-size: 12.5px; padding: 5px 12px;
+        border-radius: 20px;
+    }
+    .perfil-insignia svg { width: 13px; height: 13px; }
+
+    /* ===== TABS ===== */
+    .tabs {
+        display: flex; background: var(--surface); border-radius: 12px; padding: 4px;
+        box-shadow: var(--shadow); margin-bottom: 16px; gap: 2px;
+    }
+    .tab-btn {
+        flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+        background: none; border: none; padding: 9px 4px; border-radius: 9px; cursor: pointer;
+        color: var(--text-light); font-family: var(--font-body); font-size: 11px; font-weight: 700;
+        transition: background .15s, color .15s;
+    }
+    .tab-btn svg { width: 18px; height: 18px; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== TARJETAS ===== */
+    .card {
+        background: var(--surface); border-radius: 12px; padding: 16px; box-shadow: var(--shadow);
+        margin-bottom: 14px;
+    }
+    .card-title {
+        font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+        color: var(--text-light); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+    }
+    .card-title svg { width: 14px; height: 14px; color: var(--primary); }
+
+    .datos-row {
+        display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .datos-row:last-child { border-bottom: none; }
+    .datos-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+        color: var(--text-light); min-width: 100px; flex-shrink: 0; }
+    .datos-valor { font-size: 14px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden;
+        text-overflow: ellipsis; white-space: nowrap; }
+
+    .btn-primario {
+        display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+        background: var(--primary); color: #fff; border: none; border-radius: var(--radius);
+        padding: 12px; font-size: 14px; font-weight: 700; font-family: var(--font-body); cursor: pointer;
+        text-decoration: none;
+    }
+    .btn-secundario {
+        display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+        background: none; color: var(--primary); border: 1.5px solid var(--primary); border-radius: var(--radius);
+        padding: 11px; font-size: 13.5px; font-weight: 700; font-family: var(--font-body); cursor: pointer;
+    }
+
+    /* ===== ESTADÍSTICAS ===== */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-tile {
+        background: var(--success-pale); border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .stat-tile .num { font-size: 18px; font-weight: 800; color: var(--success-dark); }
+    .stat-tile .lbl { font-size: 10.5px; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+
+    .top-producto-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .top-producto-row:last-child { border-bottom: none; }
+    .top-producto-rank {
+        width: 24px; height: 24px; border-radius: 50%; background: var(--success); color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .top-producto-info { flex: 1; min-width: 0; }
+    .top-producto-nombre { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-producto-cat { font-size: 11px; color: var(--text-light); }
+    .top-producto-ganancia { font-size: 13px; font-weight: 800; color: var(--success-dark); flex-shrink: 0; }
+
+    /* ===== TIENDAS ===== */
+    .tienda-row {
+        display: flex; align-items: center; justify-content: space-between; padding: 12px;
+        border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+    }
+    .tienda-nombre { font-size: 14px; font-weight: 700; }
+    .tienda-ventas { font-size: 12px; color: var(--success-dark); font-weight: 700; }
+    .nota-proximamente {
+        font-size: 12px; color: var(--text-light); background: var(--gray-light); border-radius: 8px;
+        padding: 10px 12px; margin-top: 8px; line-height: 1.5;
+    }
+
+    /* ===== META MENSUAL ===== */
+    .meta-barra-bg { background: var(--gray-light); border-radius: 20px; height: 14px; overflow: hidden; margin: 10px 0 6px; }
+    .meta-barra-fill { background: linear-gradient(90deg,var(--success),var(--success-light)); height: 100%; border-radius: 20px; transition: width .4s; }
+    .meta-texto { font-size: 12.5px; color: var(--text-light); display: flex; justify-content: space-between; }
+
+    /* ===== MÁS INFORMACIÓN (acordeón) ===== */
+    .acordeon-item { border-bottom: 1px solid var(--border); }
+    .acordeon-item:last-child { border-bottom: none; }
+    .acordeon-head {
+        display: flex; align-items: center; justify-content: space-between; width: 100%;
+        background: none; border: none; padding: 14px 0; cursor: pointer; font-family: var(--font-body);
+        font-size: 14px; font-weight: 700; color: var(--text); text-align: left;
+    }
+    .acordeon-head svg.chev { width: 16px; height: 16px; color: var(--text-light); transition: transform .2s; flex-shrink: 0; }
+    .acordeon-head.open svg.chev { transform: rotate(180deg); }
+    .acordeon-body { display: none; padding: 0 0 16px; }
+    .acordeon-body.open { display: block; }
+
+    .legal-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 13px; }
+    .legal-ok { color: var(--success-dark); font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+    .legal-no { color: #b91c1c; font-weight: 700; font-size: 12px; }
+
+    .estado-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+    .estado-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .estado-label { font-size: 13px; flex: 1; }
+    .estado-num { font-size: 14px; font-weight: 800; }
+
+    .chart-box { position: relative; height: 200px; margin: 10px 0; }
+
+    .eliminar-cuenta-box {
+        border: 1.5px solid #fca5a5; background: #fef2f2; border-radius: 10px; padding: 14px;
+    }
+    .eliminar-cuenta-box p { font-size: 12.5px; color: #7f1d1d; margin-bottom: 10px; line-height: 1.5; }
+    .btn-eliminar {
+        width: 100%; background: #fff; color: #dc2626; border: 1.5px solid #dc2626; border-radius: var(--radius);
+        padding: 11px; font-size: 13.5px; font-weight: 700; font-family: var(--font-body); cursor: pointer;
+    }
+
+    /* ===== MODAL EDITAR DATOS (reutiliza el mismo patrón ya usado en el resto del sitio) ===== */
+    .modal-overlay {
+        display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000;
+        align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+        background: #fff; border-radius: 14px; padding: 20px; max-width: 420px; width: 100%;
+        max-height: 88vh; overflow-y: auto;
+    }
+    .modal-content h2 { font-size: 17px; font-weight: 800; margin-bottom: 14px; }
+    .campo { margin-bottom: 12px; }
+    .campo label { font-size: 11.5px; font-weight: 700; color: var(--text-light); display: block; margin-bottom: 4px; }
+    .campo input {
+        width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+        outline: none; font-size: 13.5px; font-family: var(--font-body); box-sizing: border-box;
+    }
+    .campo input:disabled { background: var(--gray-light); color: var(--text-light); }
+    .aviso-chico { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+    .modal-error { display: none; background: #fef2f2; color: #b91c1c; font-size: 12.5px; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; }
+    .modal-acciones { display: flex; gap: 8px; margin-top: 14px; }
+
+    .toast {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+        background: var(--text); color: #fff; padding: 11px 20px; border-radius: 30px; font-size: 13.5px;
+        font-weight: 600; z-index: 2000; transition: transform .25s; box-shadow: var(--shadow-lg);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <a href="index.html" class="back" aria-label="Volver">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1>Mi Perfil</h1>
+</div>
+
+<div class="wrap">
+
+    <!-- ===== HEADER DE PERFIL ===== -->
+    <div class="perfil-header">
+        <div class="perfil-foto-wrap">
+            <img id="pfFoto" class="perfil-foto" src="" alt="" style="display:none;">
+            <div id="pfFotoLetra" class="perfil-foto-letra">R</div>
+        </div>
+        <div class="perfil-nombre" id="pfNombre">—</div>
+        <div class="perfil-insignia" id="pfInsignia">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12,2 15.1,8.6 22,9.3 16.8,14 18.3,21 12,17.3 5.7,21 7.2,14 2,9.3 8.9,8.6"/></svg>
+            <span id="pfNivelTexto">Cargando nivel...</span>
+        </div>
+    </div>
+
+    <!-- ===== TABS ===== -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="info" onclick="cambiarTab('info')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
+            Mi Información
+        </button>
+        <button class="tab-btn" data-tab="tiendas" onclick="cambiarTab('tiendas')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z"/><path d="M9 21V13h6v8"/></svg>
+            Mis tiendas creadas
+        </button>
+        <button class="tab-btn" data-tab="ventas" onclick="cambiarTab('ventas')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            Mis Ventas
+        </button>
+    </div>
+
+    <!-- ===== TAB: MI INFORMACIÓN ===== -->
+    <div class="tab-panel active" id="tab-info">
+        <div class="card">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
+                Mis datos
+            </div>
+            <div class="datos-row"><span class="datos-label">Nombre</span><span class="datos-valor" id="infoNombre">—</span></div>
+            <div class="datos-row"><span class="datos-label">Email</span><span class="datos-valor" id="infoEmail">—</span></div>
+            <div class="datos-row"><span class="datos-label">WhatsApp</span><span class="datos-valor" id="infoWhatsapp">—</span></div>
+            <div class="datos-row"><span class="datos-label">CUIT</span><span class="datos-valor" id="infoCuit">—</span></div>
+            <div class="datos-row"><span class="datos-label">Provincia</span><span class="datos-valor" id="infoProvincia">—</span></div>
+            <div class="datos-row"><span class="datos-label">Ciudad</span><span class="datos-valor" id="infoCiudad">—</span></div>
+            <div class="datos-row"><span class="datos-label">Dirección</span><span class="datos-valor" id="infoDireccion">—</span></div>
+            <div style="margin-top:14px;">
+                <button class="btn-secundario" onclick="abrirEditarDatosPerfilModal()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                    Editar Datos
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                Estadísticas principales
+            </div>
+            <div class="stats-grid">
+                <div class="stat-tile"><div class="num" id="statFacturacion">$0</div><div class="lbl">Facturación total</div></div>
+                <div class="stat-tile"><div class="num" id="statGanancia">$0</div><div class="lbl">Ganancia total</div></div>
+                <div class="stat-tile"><div class="num" id="statPedidos">0</div><div class="lbl">Pedidos pagados</div></div>
+                <div class="stat-tile"><div class="num" id="statUltimaVenta">—</div><div class="lbl">Última venta</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TAB: MIS TIENDAS CREADAS ===== -->
+    <div class="tab-panel" id="tab-tiendas">
+        <div class="card">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z"/><path d="M9 21V13h6v8"/></svg>
+                Tiendas guardadas
+            </div>
+            <div id="listaTiendas"><div class="aviso-chico">Cargando...</div></div>
+            <div class="nota-proximamente">
+                📦 El conteo de <strong>visitas</strong> (totales, con pedido pendiente y con pedido confirmado) y el listado de <strong>promociones y combos creados</strong> todavía no están disponibles — se suman en una próxima actualización.
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TAB: MIS VENTAS ===== -->
+    <div class="tab-panel" id="tab-ventas">
+        <div class="card">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                Resumen
+            </div>
+            <div class="stats-grid">
+                <div class="stat-tile"><div class="num" id="statFacturacion2">$0</div><div class="lbl">Facturación total</div></div>
+                <div class="stat-tile"><div class="num" id="statGanancia2">$0</div><div class="lbl">Ganancia total</div></div>
+            </div>
+            <div class="datos-row" style="margin-top:8px;"><span class="datos-label">Última venta</span><span class="datos-valor" id="statUltimaVenta2">—</span></div>
+        </div>
+        <div class="card">
+            <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2 15.1,8.6 22,9.3 16.8,14 18.3,21 12,17.3 5.7,21 7.2,14 2,9.3 8.9,8.6"/></svg>
+                Top 3 productos más vendidos
+            </div>
+            <div id="topProductos"><div class="aviso-chico">Cargando...</div></div>
+        </div>
+    </div>
+
+    <!-- ===== MÁS INFORMACIÓN (acordeón, siempre visible) ===== -->
+    <div class="card" style="margin-top:4px;">
+        <div class="card-title" style="margin-bottom:4px;">Más información</div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Mis documentos legales
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="legal-row"><span>Términos y Condiciones</span><span id="legalTerminos">—</span></div>
+                <div class="legal-row"><span>Política de Privacidad</span><span id="legalPolitica">—</span></div>
+                <div class="legal-row"><span>Política de Devoluciones</span><span id="legalDevoluciones">—</span></div>
+                <div class="aviso-chico" id="legalFechaVersion" style="margin-top:4px;"></div>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Ventas por mes
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="chart-box"><canvas id="chartVentasMes"></canvas></div>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Reparto de ventas por categoría
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="chart-box"><canvas id="chartCategorias"></canvas></div>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Progreso hacia el próximo nivel
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="meta-barra-bg"><div class="meta-barra-fill" id="nivelBarraFill" style="width:0%;background:linear-gradient(90deg,var(--primary),#3968f6);"></div></div>
+                <div class="meta-texto"><span id="nivelBarraTexto">—</span><span id="nivelBarraPct">0%</span></div>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Pedidos por estado
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="estado-row"><div class="estado-dot" style="background:#f59e0b;"></div><span class="estado-label">Pendiente</span><span class="estado-num" id="estadoPendiente">0</span></div>
+                <div class="estado-row"><div class="estado-dot" style="background:var(--success);"></div><span class="estado-label">Pagado / Enviado</span><span class="estado-num" id="estadoEnviado">0</span></div>
+                <div class="estado-row"><div class="estado-dot" style="background:var(--success-dark);"></div><span class="estado-label">Entregado</span><span class="estado-num" id="estadoEntregado">0</span></div>
+                <div class="aviso-chico">El detalle fino de "enviado" vs. "entregado" (seguimiento de envío) se suma en una próxima actualización — por ahora se agrupan como pedidos ya pagados.</div>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Meta mensual
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="meta-barra-bg"><div class="meta-barra-fill" id="metaBarraFill" style="width:0%;"></div></div>
+                <div class="meta-texto"><span id="metaTextoActual">Llevás $0</span><span id="metaTextoObjetivo">Meta: sin definir</span></div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                    <input type="number" id="metaInput" placeholder="Nueva meta ($)" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:var(--font-body);">
+                    <button class="btn-primario" style="width:auto;padding:9px 16px;" onclick="guardarMetaMensual()">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Soporte y ayuda
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <p style="font-size:13px;color:var(--text-light);margin-bottom:12px;">¿Tenés una consulta sobre tu cuenta, un pedido o cómo usar Revende Ways? Nuestro equipo de soporte te ayuda directamente.</p>
+                <a class="btn-primario" href="https://servi.revendeways.shop/" target="_blank" rel="noopener">Soporte a Revende Ways</a>
+            </div>
+        </div>
+
+        <div class="acordeon-item">
+            <button class="acordeon-head" onclick="toggleAcordeon(this)">
+                Eliminar cuenta
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="acordeon-body">
+                <div class="eliminar-cuenta-box">
+                    <p>Eliminar tu cuenta borra tu acceso a Revende Ways de forma permanente, junto con tus tiendas, pedidos e historial. Esta acción la gestiona nuestro equipo de soporte para confirmar con vos antes de borrar algo.</p>
+                    <button class="btn-eliminar" onclick="solicitarEliminarCuenta()">Solicitar eliminación de cuenta</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===== MODAL EDITAR DATOS ===== -->
+<div class="modal-overlay" id="editarDatosModal">
+    <div class="modal-content">
+        <h2>Editar Datos</h2>
+        <div class="modal-error" id="editarError"></div>
+        <div class="campo"><label>Nombre</label><input type="text" id="edNombre"></div>
+        <div class="campo"><label>Apellido</label><input type="text" id="edApellido"></div>
+        <div class="aviso-chico" id="edNombreAviso" style="margin-bottom:10px;"></div>
+        <div class="campo"><label>WhatsApp (solo número, sin 0 ni 15)</label><input type="text" id="edWhatsapp"></div>
+        <div class="campo"><label>CUIT</label><input type="text" id="edCuit"></div>
+        <div class="campo"><label>Provincia</label><input type="text" id="edProvincia"></div>
+        <div class="campo"><label>Ciudad</label><input type="text" id="edCiudad"></div>
+        <div class="campo"><label>Código Postal</label><input type="text" id="edCp"></div>
+        <div class="campo"><label>Dirección (calle y número)</label><input type="text" id="edDireccion"></div>
+        <div class="campo"><label>Contraseña de seguridad</label><input type="password" id="edClave"></div>
+        <div class="modal-acciones">
+            <button class="btn-secundario" onclick="cerrarEditarDatosModal()">Cancelar</button>
+            <button class="btn-primario" id="btnGuardarEditarDatos" onclick="guardarEditarDatos()">Guardar</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyBRzd3HXbY6xIBIBNkzATo70kredodhKwc",
+    authDomain: "revende-weys.firebaseapp.com",
+    projectId: "revende-weys",
+    storageBucket: "revende-weys.firebasestorage.app",
+    messagingSenderId: "606182275212",
+    appId: "1:606182275212:web:69089eb56f10b8a02063a9",
+    measurementId: "G-MBX4GSRCBL"
+};
+firebase.initializeApp(firebaseConfig);
+
+const WORKER_DATOS = 'https://datosderevendedor.tuweb.workers.dev';
+const WORKER_CLIENTE = 'https://workerwebcliente.tuweb.workers.dev';
+const WORKER_AFILIADOS = 'https://afiliados.tuweb.workers.dev';
+const NICHO_LABEL = { perfumes:'Perfumería', belleza:'Belleza y Cuidado Personal', calzados:'Calzados Importados', bazar:'Bazar', jugueteria:'Juguetería', libreria:'Librería', lenceria:'Conjuntos/Lencería', indumentaria:'Remeras Premium', suplementos:'Salud/Suplementos', multishop:'Multishop', maquillaje:'Maquillaje' };
+const LEVEL_THRESHOLDS = [0, 100, 200, 350, 500, 750];
+
+let perfilData = null;
+let pedidosNormalizados = [];
+let codigoVendedorActual = '';
+let uidActual = '';
+
+function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function cambiarTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function toggleAcordeon(btn) {
+    const body = btn.nextElementSibling;
+    const abierto = body.classList.contains('open');
+    btn.classList.toggle('open', !abierto);
+    body.classList.toggle('open', !abierto);
+}
+
+function fmtMoney(n) {
+    n = Number(n) || 0;
+    return '$' + Math.round(n).toLocaleString('es-AR');
+}
+
+function levelInfoFromCount(n) {
+    n = Number(n) || 0;
+    let stars = 0;
+    for (let i = 1; i < LEVEL_THRESHOLDS.length; i++) if (n >= LEVEL_THRESHOLDS[i]) stars = i;
+    const prev = LEVEL_THRESHOLDS[stars] || 0;
+    const next = LEVEL_THRESHOLDS[stars + 1] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1];
+    const max = stars >= 5;
+    const inLevel = n - prev;
+    const need = max ? 1 : (next - prev);
+    const floorPct = (stars > 0 && !max) ? 50 : 0;
+    const pct = max ? 100 : Math.min(100, Math.round(floorPct + (100 - floorPct) * (inLevel / need)));
+    return { stars, prev, next, max, pct, count: n };
+}
+
+// ═══════════════════ RESTAURAR SESIÓN (mismo patrón que el resto del sitio) ═══════════════════
+function _getUidLocal() {
+    return localStorage.getItem('uidVendedorLocal') || '';
+}
+function _getCodigoLocal() {
+    return localStorage.getItem('codigoVendedorLocal') || localStorage.getItem('codigoRevendedorValidado') || '';
+}
+
+firebase.auth().onAuthStateChanged(function(user) {
+    uidActual = (user && user.uid) || _getUidLocal();
+    codigoVendedorActual = _getCodigoLocal();
+    if (!uidActual && !codigoVendedorActual) {
+        toast('No encontramos tu sesión. Iniciá sesión desde la tienda.');
+        return;
+    }
+    cargarPerfil();
+    cargarNivel();
+    cargarPedidosYStats();
+});
+// Si Firebase tarda, igual se intenta con lo que haya en localStorage (código de revendedor)
+setTimeout(function() {
+    if (!uidActual && !codigoVendedorActual) {
+        uidActual = _getUidLocal();
+        codigoVendedorActual = _getCodigoLocal();
+        if (uidActual || codigoVendedorActual) { cargarPerfil(); cargarNivel(); cargarPedidosYStats(); }
+    }
+}, 1500);
+
+// ═══════════════════ MI INFORMACIÓN ═══════════════════
+async function cargarPerfil() {
+    if (!uidActual) return;
+    try {
+        const url = WORKER_DATOS + '/api/perfil?uid=' + encodeURIComponent(uidActual) +
+            (codigoVendedorActual ? '&codigoVendedor=' + encodeURIComponent(codigoVendedorActual) : '');
+        const fbUser = firebase.auth().currentUser;
+        const headers = {};
+        if (fbUser) { try { headers['Authorization'] = 'Bearer ' + (await fbUser.getIdToken()); } catch(_) {} }
+        const res = await fetch(url, { headers });
+        if (!res.ok) return;
+        const j = await res.json();
+        if (!j.ok || !j.perfil) return;
+        perfilData = j.perfil;
+        pintarPerfil();
+    } catch (e) { console.error('Error cargando perfil:', e); }
+}
+
+function pintarPerfil() {
+    const d = perfilData || {};
+    const nombreCompleto = [d.nombre, d.apellido].filter(Boolean).join(' ') || 'Revendedor';
+    document.getElementById('pfNombre').textContent = nombreCompleto;
+
+    // Foto de perfil (misma que "Configurar mi tienda")
+    if (d.fotoPerfil) {
+        document.getElementById('pfFoto').src = d.fotoPerfil;
+        document.getElementById('pfFoto').style.display = 'block';
+        document.getElementById('pfFotoLetra').style.display = 'none';
+    } else {
+        document.getElementById('pfFotoLetra').textContent = (d.nombre || codigoVendedorActual || 'R').charAt(0).toUpperCase();
+    }
+
+    document.getElementById('infoNombre').textContent = nombreCompleto;
+    document.getElementById('infoEmail').textContent = (firebase.auth().currentUser && firebase.auth().currentUser.email) || d.email || '—';
+    document.getElementById('infoWhatsapp').textContent = d.whatsappRevendedor || '—';
+    document.getElementById('infoCuit').textContent = d.cuitRevendedor || '—';
+    document.getElementById('infoProvincia').textContent = d.provincia || '—';
+    document.getElementById('infoCiudad').textContent = d.ciudad || '—';
+    document.getElementById('infoDireccion').textContent = d.direccion || '—';
+
+    // Documentos legales
+    const okIcon = '<span class="legal-ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Aceptado</span>';
+    document.getElementById('legalTerminos').innerHTML = d.terminosCondicionesAceptado ? okIcon : '<span class="legal-no">No consta</span>';
+    document.getElementById('legalPolitica').innerHTML = d.politicaPrivacidadAceptado ? okIcon : '<span class="legal-no">No consta</span>';
+    document.getElementById('legalDevoluciones').innerHTML = d.devolucionesAceptado ? okIcon : '<span class="legal-no">No consta</span>';
+    let fechaTxt = '';
+    if (d.fechaAceptacionLegales) {
+        try { fechaTxt += 'Aceptado el ' + new Date(d.fechaAceptacionLegales).toLocaleDateString('es-AR') + '. '; } catch(_) {}
+    }
+    if (d.versionLegales) fechaTxt += 'Versión: ' + d.versionLegales + '. ';
+    if (d.legalAceptacionId) fechaTxt += 'Comprobante: ' + d.legalAceptacionId;
+    document.getElementById('legalFechaVersion').textContent = fechaTxt || 'Sin datos de aceptación registrados todavía.';
+
+    // Meta mensual
+    const mesActual = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+    const metaVigente = (d.metaMensualMes === mesActual) ? (Number(d.metaMensualObjetivo) || 0) : 0;
+    window._metaMensualObjetivo = metaVigente;
+    actualizarBarraMeta();
+}
+
+function actualizarBarraMeta() {
+    const objetivo = window._metaMensualObjetivo || 0;
+    const actual = window._facturacionMesActual || 0;
+    const pct = objetivo > 0 ? Math.min(100, Math.round(actual / objetivo * 100)) : 0;
+    document.getElementById('metaBarraFill').style.width = pct + '%';
+    document.getElementById('metaTextoActual').textContent = 'Llevás ' + fmtMoney(actual);
+    document.getElementById('metaTextoObjetivo').textContent = objetivo > 0 ? ('Meta: ' + fmtMoney(objetivo)) : 'Meta: sin definir este mes';
+}
+
+async function guardarMetaMensual() {
+    const monto = Number(document.getElementById('metaInput').value);
+    if (!monto || monto <= 0) { toast('Ingresá un monto válido.'); return; }
+    try {
+        const res = await fetch(WORKER_DATOS + '/api/meta-mensual', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid: uidActual, codigoVendedor: codigoVendedorActual, monto })
+        });
+        const j = await res.json();
+        if (j.ok) {
+            window._metaMensualObjetivo = monto;
+            actualizarBarraMeta();
+            document.getElementById('metaInput').value = '';
+            toast('Meta mensual guardada.');
+        } else {
+            toast(j.error || 'No se pudo guardar la meta.');
+        }
+    } catch (e) { toast('Error de conexión al guardar la meta.'); }
+}
+
+function solicitarEliminarCuenta() {
+    if (!confirm('¿Seguro que querés solicitar la eliminación de tu cuenta? Te vamos a contactar por soporte para confirmarlo antes de borrar nada.')) return;
+    window.open('https://servi.revendeways.shop/', '_blank');
+    toast('Te redirigimos a soporte para confirmar la eliminación.');
+}
+
+// ═══════════════════ NIVEL / INSIGNIA ═══════════════════
+async function cargarNivel() {
+    let total = pedidosNormalizados.filter(p => p.estado === 'pagado').length;
+    try {
+        const fbUser = firebase.auth().currentUser;
+        if (fbUser) {
+            const idToken = await fbUser.getIdToken();
+            const r = await fetch(WORKER_AFILIADOS + '/api/nivel', { headers: { 'Authorization': 'Bearer ' + idToken } });
+            if (r.ok) {
+                const d = await r.json();
+                if (d && d.ok && typeof d.total === 'number') total = d.total;
+            }
+        }
+    } catch (_) {}
+    const info = levelInfoFromCount(total);
+    document.getElementById('pfNivelTexto').textContent = info.stars > 0 ? ('Nivel ' + info.stars + ' de 5') : 'Primeros pasos';
+    document.getElementById('nivelBarraFill').style.width = info.pct + '%';
+    document.getElementById('nivelBarraPct').textContent = info.pct + '%';
+    document.getElementById('nivelBarraTexto').textContent = info.max
+        ? 'Nivel máximo alcanzado'
+        : ('Faltan ' + Math.max(0, info.next - info.count) + ' pedidos pagados para el próximo nivel');
+}
+
+// ═══════════════════ PEDIDOS / ESTADÍSTICAS DE VENTAS ═══════════════════
+// Normalización simplificada de los mismos pedidos que usa el panel de
+// gestión (fuente principal: workerwebcliente/logistica). No incluye el
+// complemento de precio mayorista ni los pedidos guardados aparte en
+// Firestore (usuarios/{uid}/pedidos) — para las estadísticas de este
+// resumen alcanza con la fuente principal, que ya trae la gran mayoría.
+function normalizarPedido(raw) {
+    const id = raw.pedidoId || raw.id || raw._id;
+    if (!id) return null;
+    const ep = (raw.estadoAprobacion || raw.estadoPago || raw.estado || '').toLowerCase();
+    const estado = (ep.includes('aprobad') || ep.includes('pagado') || ep === 'entregado') ? 'pagado'
+                 : (ep.includes('rechazad') || ep.includes('no_aprobad') || ep.includes('cancelad')) ? 'cancelado'
+                 : 'pendiente';
+    const productos = raw.productos || raw.items || [];
+    const cantidades = raw.cantidades || [];
+    const preciosIndividuales = raw.preciosIndividuales || raw.precios || [];
+    const costoIndividuales = raw.costoIndividuales || [];
+    let items = [];
+    if (productos.length && typeof productos[0] === 'string') {
+        items = productos.map((nombre, i) => ({
+            nombre, cantidad: Number(cantidades[i]) || 1,
+            precio: Number(preciosIndividuales[i]) || 0,
+            precioCosto: Number(costoIndividuales[i]) || 0
+        }));
+    } else {
+        items = (Array.isArray(productos) ? productos : []).map((it, i) => ({
+            nombre: it.nombre || it.name || '—',
+            cantidad: Number(it.cantidad || it.qty || 1),
+            precio: Number(it.precioFinal ?? it.precioCliente ?? it.precio ?? preciosIndividuales[i] ?? 0),
+            precioCosto: Number(it.precioCosto || costoIndividuales[i] || 0)
+        }));
+    }
+    let fechaSecs = 0;
+    if (raw.fechaCreacion && raw.fechaCreacion.seconds) fechaSecs = raw.fechaCreacion.seconds;
+    else fechaSecs = Math.floor(Date.now() / 1000);
+    return { id, estado, items, nicho: raw.nicho || raw.categoria || null, fechaCreacion: { seconds: fechaSecs } };
+}
+
+async function cargarPedidosYStats() {
+    if (!codigoVendedorActual) return;
+    try {
+        const url = WORKER_CLIENTE + '/logistica?codigo=' + encodeURIComponent(codigoVendedorActual);
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 9000);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        let raw = [];
+        if (res.ok) {
+            const data = await res.json().catch(() => null);
+            raw = Array.isArray(data) ? data : (data && Array.isArray(data.pedidos) ? data.pedidos : (data && Array.isArray(data.items) ? data.items : []));
+        }
+        pedidosNormalizados = raw.map(normalizarPedido).filter(Boolean);
+        calcularYPintarStats();
+        cargarNivel(); // recalcula con el total real de pedidos ya cargado, por si /api/nivel no respondió
+    } catch (e) { console.error('Error cargando pedidos:', e); }
+}
+
+function calcularYPintarStats() {
+    const pagados = pedidosNormalizados.filter(p => p.estado === 'pagado');
+    let facturacion = 0, ganancia = 0, ultimaFecha = 0;
+    const porProducto = {};
+    const porCategoria = {};
+    const porMes = {};
+    let facturacionMesActual = 0;
+    const mesActualStr = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+
+    pagados.forEach(p => {
+        if (p.fechaCreacion.seconds > ultimaFecha) ultimaFecha = p.fechaCreacion.seconds;
+        const fecha = new Date(p.fechaCreacion.seconds * 1000);
+        const mesKey = fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0');
+        let totalPedido = 0;
+        (p.items || []).forEach(it => {
+            const sub = it.precio * it.cantidad;
+            const subGanancia = (it.precio - it.precioCosto) * it.cantidad;
+            facturacion += sub;
+            ganancia += subGanancia;
+            totalPedido += sub;
+            const key = it.nombre;
+            if (!porProducto[key]) porProducto[key] = { nombre: it.nombre, cantidad: 0, ganancia: 0, categoria: p.nicho };
+            porProducto[key].cantidad += it.cantidad;
+            porProducto[key].ganancia += subGanancia;
+        });
+        const catKey = p.nicho || 'otros';
+        porCategoria[catKey] = (porCategoria[catKey] || 0) + totalPedido;
+        porMes[mesKey] = (porMes[mesKey] || 0) + totalPedido;
+        if (mesKey === mesActualStr) facturacionMesActual += totalPedido;
+    });
+
+    window._facturacionMesActual = facturacionMesActual;
+    actualizarBarraMeta();
+
+    document.getElementById('statFacturacion').textContent = fmtMoney(facturacion);
+    document.getElementById('statFacturacion2').textContent = fmtMoney(facturacion);
+    document.getElementById('statGanancia').textContent = fmtMoney(ganancia);
+    document.getElementById('statGanancia2').textContent = fmtMoney(ganancia);
+    document.getElementById('statPedidos').textContent = pagados.length;
+    const ultimaTxt = ultimaFecha ? new Date(ultimaFecha * 1000).toLocaleDateString('es-AR') : 'Sin ventas todavía';
+    document.getElementById('statUltimaVenta').textContent = ultimaTxt;
+    document.getElementById('statUltimaVenta2').textContent = ultimaTxt;
+
+    // Pedidos por estado
+    document.getElementById('estadoPendiente').textContent = pedidosNormalizados.filter(p => p.estado === 'pendiente').length;
+    document.getElementById('estadoEnviado').textContent = pagados.length;
+    document.getElementById('estadoEntregado').textContent = pagados.length; // sin seguimiento fino todavía (ver nota en la pantalla)
+
+    // Top 3 productos (desempate por ganancia si empatan en ventas)
+    const listaProductos = Object.values(porProducto).sort((a, b) => (b.cantidad - a.cantidad) || (b.ganancia - a.ganancia));
+    const top3 = listaProductos.slice(0, 3);
+    const topEl = document.getElementById('topProductos');
+    if (!top3.length) {
+        topEl.innerHTML = '<div class="aviso-chico">Todavía no hay ventas registradas.</div>';
+    } else {
+        topEl.innerHTML = top3.map((p, i) => `
+            <div class="top-producto-row">
+                <div class="top-producto-rank">${i+1}</div>
+                <div class="top-producto-info">
+                    <div class="top-producto-nombre">${escHtml(p.nombre)}</div>
+                    <div class="top-producto-cat">${escHtml(NICHO_LABEL[p.categoria] || p.categoria || 'Sin categoría')} · ${p.cantidad} vendidos</div>
+                </div>
+                <div class="top-producto-ganancia">${fmtMoney(p.ganancia)}</div>
+            </div>
+        `).join('');
+    }
+
+    // Tiendas creadas (desde configTiendaAll del perfil)
+    pintarTiendas(porCategoria);
+
+    // Gráficos
+    pintarGraficoVentasMes(porMes);
+    pintarGraficoCategorias(porCategoria);
+}
+
+function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function pintarTiendas(ventasPorCategoria) {
+    const cont = document.getElementById('listaTiendas');
+    const config = (perfilData && perfilData.configTiendaAll) || {};
+    const categorias = Object.keys(config);
+    if (!categorias.length) {
+        cont.innerHTML = '<div class="aviso-chico">Todavía no tenés tiendas configuradas.</div>';
+        return;
+    }
+    cont.innerHTML = categorias.map(cat => `
+        <div class="tienda-row">
+            <span class="tienda-nombre">${escHtml(NICHO_LABEL[cat] || cat)}</span>
+            <span class="tienda-ventas">${fmtMoney(ventasPorCategoria[cat] || 0)} en ventas</span>
+        </div>
+    `).join('');
+}
+
+let chartVentasMesInstance = null;
+let chartCategoriasInstance = null;
+
+function pintarGraficoVentasMes(porMes) {
+    const meses = [];
+    const hoy = new Date();
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+        meses.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+    }
+    const labels = meses.map(m => {
+        const [y, mm] = m.split('-');
+        return ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][Number(mm)-1] + ' ' + y.slice(2);
+    });
+    const valores = meses.map(m => porMes[m] || 0);
+    const ctx = document.getElementById('chartVentasMes');
+    if (chartVentasMesInstance) chartVentasMesInstance.destroy();
+    chartVentasMesInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Ventas', data: valores, backgroundColor: '#00a650', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => '$' + v.toLocaleString('es-AR') } } } }
+    });
+}
+
+function tonosDeVerde(n) {
+    // Interpola entre un verde oscuro y uno claro, usando el verde de marca
+    // (#00a650) como base/predeterminado para la primera porción.
+    const base = ['#00a650', '#5ccb8c', '#00753a', '#8fe0b3', '#004d26', '#b6edcf'];
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(base[i % base.length]);
+    return out;
+}
+
+function pintarGraficoCategorias(porCategoria) {
+    const entries = Object.entries(porCategoria).filter(([,v]) => v > 0);
+    const ctx = document.getElementById('chartCategorias');
+    if (chartCategoriasInstance) chartCategoriasInstance.destroy();
+    if (!entries.length) {
+        ctx.getContext('2d').font = '13px DM Sans';
+        return;
+    }
+    const labels = entries.map(([k]) => NICHO_LABEL[k] || k);
+    const data = entries.map(([,v]) => v);
+    chartCategoriasInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data, backgroundColor: tonosDeVerde(entries.length), borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } } } }
+    });
+}
+
+// ═══════════════════ EDITAR DATOS ═══════════════════
+function abrirEditarDatosPerfilModal() {
+    const d = perfilData || {};
+    document.getElementById('edNombre').value = d.nombre || '';
+    document.getElementById('edApellido').value = d.apellido || '';
+    document.getElementById('edWhatsapp').value = (d.whatsappRevendedor || '').replace(/\D/g,'').replace(/^549?/, '');
+    document.getElementById('edCuit').value = d.cuitRevendedor || '';
+    document.getElementById('edProvincia').value = d.provincia || '';
+    document.getElementById('edCiudad').value = d.ciudad || '';
+    document.getElementById('edCp').value = d.codigoPostal || '';
+    document.getElementById('edDireccion').value = d.direccion || '';
+    document.getElementById('edClave').value = '';
+    document.getElementById('editarError').style.display = 'none';
+
+    // Aviso de la regla "1 vez y luego cada 30 días"
+    const avisoEl = document.getElementById('edNombreAviso');
+    if (d.fechaUltimoCambioNombre) {
+        const dias = Math.floor((Date.now() - new Date(d.fechaUltimoCambioNombre).getTime()) / 86400000);
+        if (dias < 30) {
+            avisoEl.textContent = `Ya cambiaste tu nombre/apellido hace ${dias} día(s). Podés volver a cambiarlo en ${30 - dias} día(s).`;
+        } else {
+            avisoEl.textContent = 'Podés cambiar tu nombre y apellido (próximo cambio disponible recién dentro de 30 días).';
+        }
+    } else {
+        avisoEl.textContent = 'Podés cambiar tu nombre y apellido una vez; el siguiente cambio estará disponible recién a los 30 días.';
+    }
+
+    document.getElementById('editarDatosModal').classList.add('active');
+}
+function cerrarEditarDatosModal() {
+    document.getElementById('editarDatosModal').classList.remove('active');
+}
+async function guardarEditarDatos() {
+    const errEl = document.getElementById('editarError');
+    errEl.style.display = 'none';
+    const clave = document.getElementById('edClave').value.trim();
+    if (!clave || clave.length < 4) {
+        errEl.textContent = 'Ingresá tu contraseña de seguridad (mínimo 4 caracteres).';
+        errEl.style.display = 'block';
+        return;
+    }
+    const btn = document.getElementById('btnGuardarEditarDatos');
+    const textoOriginal = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Guardando...';
+    try {
+        const body = {
+            uid: uidActual,
+            codigoVendedor: codigoVendedorActual,
+            contraseñaSeguridad: clave,
+            nombre: document.getElementById('edNombre').value.trim(),
+            apellido: document.getElementById('edApellido').value.trim(),
+            whatsappRevendedor: document.getElementById('edWhatsapp').value.trim(),
+            cuit: document.getElementById('edCuit').value.trim(),
+            provincia: document.getElementById('edProvincia').value.trim(),
+            ciudad: document.getElementById('edCiudad').value.trim(),
+            codigoPostal: document.getElementById('edCp').value.trim(),
+            direccion: document.getElementById('edDireccion').value.trim(),
+        };
+        const res = await fetch(WORKER_DATOS + '/api/actualizar-datos-vendedor', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            errEl.textContent = data.error || 'No se pudo guardar. Probá de nuevo.';
+            errEl.style.display = 'block';
+            btn.disabled = false; btn.textContent = textoOriginal;
+            return;
+        }
+        toast('Datos guardados correctamente.');
+        cerrarEditarDatosModal();
+        cargarPerfil();
+    } catch (e) {
+        errEl.textContent = 'Error de conexión. Probá de nuevo.';
+        errEl.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = textoOriginal;
+    }
+}
+</script>
+</body>
+</html>
