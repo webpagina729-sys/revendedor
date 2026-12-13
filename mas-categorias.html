@@ -3566,7 +3566,7 @@ function avisoModal(mensaje, titulo) {
     <!-- CINTA NEGRA SUPERIOR - SOLO VISIBLE DESPUÉS DEL LOGIN -->
     <div class="top-ribbon" id="topRibbon">
         <div class="ribbon-content">
-            <button class="ribbon-option" onclick="mostrarInicio()">Inicio</button>
+            <button class="ribbon-option" onclick="window.location.href='index.html'" style="display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>Volver</button>
             <span class="ribbon-divider">•</span>
             <button class="ribbon-option" onclick="openProfileModal()" style="display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>Perfil</button>
             <span class="ribbon-divider">•</span>
@@ -3781,6 +3781,7 @@ function avisoModal(mensaje, titulo) {
                 <a href="javascript:void(0)" class="final-footer-link" onclick="abrirModalDevoluciones()">Devoluciones</a>
                 <a href="javascript:void(0)" class="final-footer-link" onclick="toastWa('Más opciones de reventa - próximamente')">Más opciones de reventa</a>
             </div>
+            <div style="text-align:center;margin-top:18px;font-size:11px;font-weight:400;color:#9ca3af;">© 2026 Revende Ways | Todos los derechos reservados.</div>
         </div>
     </footer>
 
@@ -8950,8 +8951,20 @@ function catalogoEfectivoMultishop(p) {
         }
 
         function actualizarDotsStockModal(enStock) {
-            const dotSi = document.getElementById('modal-stock-dot-si');
-            const dotNo = document.getElementById('modal-stock-dot-no');
+            // 🔧 FIX: el modal de Calzados (#modal-details-shoes) inyecta sus
+            // propios botones/puntitos de stock con otro juego de ids (sufijo
+            // "-shoes") para no repetir los del modal genérico #modal-details
+            // (usado por bazar/juguetería/librería/multishop/etc.) — antes
+            // compartían el MISMO id y esta función siempre actualizaba los
+            // del modal genérico (el primero en el documento), aunque el
+            // revendedor estuviera viendo el de Calzados. Ahora resuelve el
+            // sufijo según el catálogo actual para apuntar siempre al modal
+            // realmente abierto.
+            const catalogo = window.currentProductCatalog || window.currentCatalog;
+            const producto = window.currentProduct || currentProduct;
+            const sufijo = (catalogo === 'calzados') ? '-shoes' : '';
+            const dotSi = document.getElementById('modal-stock-dot-si' + sufijo);
+            const dotNo = document.getElementById('modal-stock-dot-no' + sufijo);
             if (dotSi) dotSi.style.cssText = enStock
                 ? 'width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px 2px rgba(34,197,94,.7);display:inline-block;'
                 : 'width:12px;height:12px;border-radius:50%;background:#d1d5db;display:inline-block;';
@@ -8961,15 +8974,13 @@ function catalogoEfectivoMultishop(p) {
 
             // 🔧 NUEVO: si el producto fue quitado por el stock global de
             // la plataforma, el revendedor no puede gestionarlo.
-            const catalogo = window.currentProductCatalog || window.currentCatalog;
-            const producto = window.currentProduct || currentProduct;
-            const btnSi = document.getElementById('modal-stock-btn-si');
-            const btnNo = document.getElementById('modal-stock-btn-no');
-            let avisoGlobal = document.getElementById('modal-stock-aviso-global');
+            const btnSi = document.getElementById('modal-stock-btn-si' + sufijo);
+            const btnNo = document.getElementById('modal-stock-btn-no' + sufijo);
+            let avisoGlobal = document.getElementById('modal-stock-aviso-global' + sufijo);
             const contenedor = btnNo ? btnNo.parentElement : null;
             if (!avisoGlobal && contenedor && contenedor.parentElement) {
                 avisoGlobal = document.createElement('div');
-                avisoGlobal.id = 'modal-stock-aviso-global';
+                avisoGlobal.id = 'modal-stock-aviso-global' + sufijo;
                 avisoGlobal.style.cssText = 'font-size:11.5px;color:#b45309;margin-top:8px;display:none;';
                 contenedor.parentElement.appendChild(avisoGlobal);
             }
@@ -10534,12 +10545,12 @@ function catalogoEfectivoMultishop(p) {
                         <div class="modal-details-section" style="margin-bottom: 25px; width: 100%; text-align: left;">
                             <div class="modal-details-section-title" style="font-weight: 600; margin-bottom: 10px; color: var(--text);">Disponibilidad</div>
                             <div style="display:flex; gap:22px; align-items:center;">
-                                <button type="button" onclick="pedirConfirmacionStock(true)" id="modal-stock-btn-si" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
-                                    <span id="modal-stock-dot-si" style="width:12px;height:12px;border-radius:50%;background:${getStockProducto('calzados', product.id) ? '#22c55e' : '#d1d5db'};${getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(34,197,94,.7);' : ''}display:inline-block;"></span>
+                                <button type="button" onclick="pedirConfirmacionStock(true)" id="modal-stock-btn-si-shoes" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
+                                    <span id="modal-stock-dot-si-shoes" style="width:12px;height:12px;border-radius:50%;background:${getStockProducto('calzados', product.id) ? '#22c55e' : '#d1d5db'};${getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(34,197,94,.7);' : ''}display:inline-block;"></span>
                                     En stock
                                 </button>
-                                <button type="button" onclick="pedirConfirmacionStock(false)" id="modal-stock-btn-no" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
-                                    <span id="modal-stock-dot-no" style="width:12px;height:12px;border-radius:50%;background:${!getStockProducto('calzados', product.id) ? '#ef4444' : '#d1d5db'};${!getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(239,68,68,.7);' : ''}display:inline-block;"></span>
+                                <button type="button" onclick="pedirConfirmacionStock(false)" id="modal-stock-btn-no-shoes" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
+                                    <span id="modal-stock-dot-no-shoes" style="width:12px;height:12px;border-radius:50%;background:${!getStockProducto('calzados', product.id) ? '#ef4444' : '#d1d5db'};${!getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(239,68,68,.7);' : ''}display:inline-block;"></span>
                                     Sin stock
                                 </button>
                             </div>
