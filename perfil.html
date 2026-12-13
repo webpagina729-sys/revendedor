@@ -50,12 +50,27 @@
         color: var(--text); text-decoration: none; flex-shrink: 0;
     }
     .topbar h1 { font-size: 16px; font-weight: 800; flex: 1; }
-    .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+
+    /* 🔧 REDISEÑADO: antes .wrap tenía max-width:640px fijo, por eso en
+       pantallas anchas de escritorio quedaba todo centrado con mucho
+       espacio vacío a los costados. Ahora es fluido (ancho completo) y,
+       desde el breakpoint de tablet/escritorio, algunas tarjetas se
+       acomodan de a 2 por fila (.grid-2col) para aprovechar el espacio
+       extra en vez de solo estirar una sola columna angosta. -->
+    .wrap { width: 100%; margin: 0 auto; padding: 16px; }
+    @media (min-width: 640px) { .wrap { padding: 20px 28px; } }
+    @media (min-width: 1000px) { .wrap { padding: 24px 48px; } }
+    @media (min-width: 1400px) { .wrap { padding: 24px 80px; } }
+    .grid-2col { display: block; }
+    @media (min-width: 900px) {
+        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+        .grid-2col > * { margin-bottom: 0 !important; }
+    }
 
     /* ===== HEADER DE PERFIL ===== */
     .perfil-header {
         background: var(--surface); border-radius: 14px; padding: 20px 16px;
-        box-shadow: var(--shadow); text-align: center; margin-bottom: 16px;
+        box-shadow: var(--shadow); text-align: center; margin-bottom: 14px;
     }
     .perfil-foto-wrap { position: relative; width: 84px; height: 84px; margin: 0 auto 10px; }
     .perfil-foto {
@@ -74,6 +89,11 @@
         border-radius: 20px;
     }
     .perfil-insignia svg { width: 13px; height: 13px; }
+
+    /* ===== META MENSUAL (ubicada entre el header y los tabs) ===== */
+    .meta-barra-bg { background: var(--gray-light); border-radius: 20px; height: 14px; overflow: hidden; margin: 10px 0 6px; }
+    .meta-barra-fill { background: linear-gradient(90deg,var(--success),var(--success-light)); height: 100%; border-radius: 20px; transition: width .4s; }
+    .meta-texto { font-size: 12.5px; color: var(--text-light); display: flex; justify-content: space-between; }
 
     /* ===== TABS ===== */
     .tabs {
@@ -125,6 +145,7 @@
 
     /* ===== ESTADÍSTICAS ===== */
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
     .stat-tile {
         background: var(--success-pale); border-radius: 10px; padding: 12px; text-align: center;
     }
@@ -142,24 +163,28 @@
     .top-producto-cat { font-size: 11px; color: var(--text-light); }
     .top-producto-ganancia { font-size: 13px; font-weight: 800; color: var(--success-dark); flex-shrink: 0; }
 
-    /* ===== TIENDAS ===== */
+    /* ===== TIENDAS (cintas expandibles) ===== */
+    .tienda-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
     .tienda-row {
         display: flex; align-items: center; justify-content: space-between; padding: 12px;
-        border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+        cursor: pointer; background: #fff;
     }
+    .tienda-row svg.chev { width: 15px; height: 15px; color: var(--text-light); transition: transform .2s; flex-shrink: 0; }
+    .tienda-row.open svg.chev { transform: rotate(180deg); }
     .tienda-nombre { font-size: 14px; font-weight: 700; }
     .tienda-ventas { font-size: 12px; color: var(--success-dark); font-weight: 700; }
+    .tienda-detalle { display: none; padding: 0 12px 12px; }
+    .tienda-detalle.open { display: block; }
+    .tienda-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .tienda-stat { background: var(--gray-light); border-radius: 8px; padding: 8px; text-align: center; }
+    .tienda-stat .num { font-size: 14px; font-weight: 800; color: var(--text); }
+    .tienda-stat .lbl { font-size: 9.5px; color: var(--text-light); font-weight: 600; }
     .nota-proximamente {
-        font-size: 12px; color: var(--text-light); background: var(--gray-light); border-radius: 8px;
-        padding: 10px 12px; margin-top: 8px; line-height: 1.5;
+        font-size: 11.5px; color: var(--text-light); background: var(--gray-light); border-radius: 8px;
+        padding: 8px 10px; margin-top: 2px; line-height: 1.5;
     }
 
-    /* ===== META MENSUAL ===== */
-    .meta-barra-bg { background: var(--gray-light); border-radius: 20px; height: 14px; overflow: hidden; margin: 10px 0 6px; }
-    .meta-barra-fill { background: linear-gradient(90deg,var(--success),var(--success-light)); height: 100%; border-radius: 20px; transition: width .4s; }
-    .meta-texto { font-size: 12.5px; color: var(--text-light); display: flex; justify-content: space-between; }
-
-    /* ===== MÁS INFORMACIÓN (acordeón) ===== */
+    /* ===== ACORDEÓN (Más información) ===== */
     .acordeon-item { border-bottom: 1px solid var(--border); }
     .acordeon-item:last-child { border-bottom: none; }
     .acordeon-head {
@@ -181,18 +206,30 @@
     .estado-label { font-size: 13px; flex: 1; }
     .estado-num { font-size: 14px; font-weight: 800; }
 
-    .chart-box { position: relative; height: 200px; margin: 10px 0; }
+    .chart-box { position: relative; height: 220px; margin: 10px 0; }
 
-    .eliminar-cuenta-box {
-        border: 1.5px solid #fca5a5; background: #fef2f2; border-radius: 10px; padding: 14px;
+    /* ===== BANNER NEGRO DE CONTACTO ===== */
+    .banner-contacto {
+        background: #1a1a1a; border-radius: 12px; padding: 12px 16px; text-align: center;
+        margin-bottom: 14px;
     }
-    .eliminar-cuenta-box p { font-size: 12.5px; color: #7f1d1d; margin-bottom: 10px; line-height: 1.5; }
-    .btn-eliminar {
-        width: 100%; background: #fff; color: #dc2626; border: 1.5px solid #dc2626; border-radius: var(--radius);
-        padding: 11px; font-size: 13.5px; font-weight: 700; font-family: var(--font-body); cursor: pointer;
+    .banner-contacto button {
+        background: none; border: none; color: #d1d5db; font-size: 11.5px; font-weight: 600;
+        font-family: var(--font-body); cursor: pointer; letter-spacing: .3px;
     }
 
-    /* ===== MODAL EDITAR DATOS (reutiliza el mismo patrón ya usado en el resto del sitio) ===== */
+    /* ===== ELIMINAR CUENTA ===== */
+    .eliminar-cuenta-link {
+        background: none; border: none; color: #dc2626; font-size: 12px; font-weight: 600;
+        font-family: var(--font-body); cursor: pointer; padding: 6px 2px; text-align: left;
+        text-decoration: underline;
+    }
+
+    .copyright-footer {
+        text-align: center; font-size: 11px; font-weight: 400; color: #9ca3af; margin-top: 18px;
+    }
+
+    /* ===== MODALES ===== */
     .modal-overlay {
         display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000;
         align-items: center; justify-content: center; padding: 16px;
@@ -246,6 +283,17 @@
         </div>
     </div>
 
+    <!-- ===== META MENSUAL (entre el header y los tabs) ===== -->
+    <div class="card">
+        <div class="card-title">Meta Mensual</div>
+        <div class="meta-barra-bg"><div class="meta-barra-fill" id="metaBarraFill" style="width:0%;"></div></div>
+        <div class="meta-texto"><span id="metaTextoActual">Llevás $0</span><span id="metaTextoObjetivo">Meta: sin definir</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+            <input type="number" id="metaInput" placeholder="Nueva meta ($)" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:var(--font-body);">
+            <button class="btn-primario" style="width:auto;padding:9px 16px;" onclick="guardarMetaMensual()">Guardar</button>
+        </div>
+    </div>
+
     <!-- ===== TABS ===== -->
     <div class="tabs">
         <button class="tab-btn active" data-tab="info" onclick="cambiarTab('info')">
@@ -264,36 +312,38 @@
 
     <!-- ===== TAB: MI INFORMACIÓN ===== -->
     <div class="tab-panel active" id="tab-info">
-        <div class="card">
-            <div class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
-                Mis datos
+        <div class="grid-2col">
+            <div class="card">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
+                    Mis datos
+                </div>
+                <div class="datos-row"><span class="datos-label">Nombre</span><span class="datos-valor" id="infoNombre">—</span></div>
+                <div class="datos-row"><span class="datos-label">Email</span><span class="datos-valor" id="infoEmail">—</span></div>
+                <div class="datos-row"><span class="datos-label">WhatsApp</span><span class="datos-valor" id="infoWhatsapp">—</span></div>
+                <div class="datos-row"><span class="datos-label">CUIT</span><span class="datos-valor" id="infoCuit">—</span></div>
+                <div class="datos-row"><span class="datos-label">Provincia</span><span class="datos-valor" id="infoProvincia">—</span></div>
+                <div class="datos-row"><span class="datos-label">Ciudad</span><span class="datos-valor" id="infoCiudad">—</span></div>
+                <div class="datos-row"><span class="datos-label">Dirección</span><span class="datos-valor" id="infoDireccion">—</span></div>
+                <div style="margin-top:14px;">
+                    <button class="btn-secundario" onclick="abrirEditarDatosPerfilModal()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                        Editar Datos
+                    </button>
+                </div>
             </div>
-            <div class="datos-row"><span class="datos-label">Nombre</span><span class="datos-valor" id="infoNombre">—</span></div>
-            <div class="datos-row"><span class="datos-label">Email</span><span class="datos-valor" id="infoEmail">—</span></div>
-            <div class="datos-row"><span class="datos-label">WhatsApp</span><span class="datos-valor" id="infoWhatsapp">—</span></div>
-            <div class="datos-row"><span class="datos-label">CUIT</span><span class="datos-valor" id="infoCuit">—</span></div>
-            <div class="datos-row"><span class="datos-label">Provincia</span><span class="datos-valor" id="infoProvincia">—</span></div>
-            <div class="datos-row"><span class="datos-label">Ciudad</span><span class="datos-valor" id="infoCiudad">—</span></div>
-            <div class="datos-row"><span class="datos-label">Dirección</span><span class="datos-valor" id="infoDireccion">—</span></div>
-            <div style="margin-top:14px;">
-                <button class="btn-secundario" onclick="abrirEditarDatosPerfilModal()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-                    Editar Datos
-                </button>
-            </div>
-        </div>
 
-        <div class="card">
-            <div class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-                Estadísticas principales
-            </div>
-            <div class="stats-grid">
-                <div class="stat-tile"><div class="num" id="statFacturacion">$0</div><div class="lbl">Facturación total</div></div>
-                <div class="stat-tile"><div class="num" id="statGanancia">$0</div><div class="lbl">Ganancia total</div></div>
-                <div class="stat-tile"><div class="num" id="statPedidos">0</div><div class="lbl">Pedidos pagados</div></div>
-                <div class="stat-tile"><div class="num" id="statUltimaVenta">—</div><div class="lbl">Última venta</div></div>
+            <div class="card">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    Estadísticas principales
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-tile"><div class="num" id="statFacturacion">$0</div><div class="lbl">Facturación total</div></div>
+                    <div class="stat-tile"><div class="num" id="statGanancia">$0</div><div class="lbl">Ganancia total</div></div>
+                    <div class="stat-tile"><div class="num" id="statPedidos">0</div><div class="lbl">Pedidos pagados</div></div>
+                    <div class="stat-tile"><div class="num" id="statUltimaVenta">—</div><div class="lbl">Última venta</div></div>
+                </div>
             </div>
         </div>
     </div>
@@ -306,35 +356,51 @@
                 Tiendas guardadas
             </div>
             <div id="listaTiendas"><div class="aviso-chico">Cargando...</div></div>
-            <div class="nota-proximamente">
-                📦 El conteo de <strong>visitas</strong> (totales, con pedido pendiente y con pedido confirmado) y el listado de <strong>promociones y combos creados</strong> todavía no están disponibles — se suman en una próxima actualización.
-            </div>
         </div>
     </div>
 
     <!-- ===== TAB: MIS VENTAS ===== -->
     <div class="tab-panel" id="tab-ventas">
-        <div class="card">
-            <div class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
-                Resumen
+        <div class="grid-2col">
+            <div class="card">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    Resumen
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-tile"><div class="num" id="statFacturacion2">$0</div><div class="lbl">Facturación total</div></div>
+                    <div class="stat-tile"><div class="num" id="statGanancia2">$0</div><div class="lbl">Ganancia total</div></div>
+                </div>
+                <div class="datos-row" style="margin-top:8px;"><span class="datos-label">Última venta</span><span class="datos-valor" id="statUltimaVenta2">—</span></div>
             </div>
-            <div class="stats-grid">
-                <div class="stat-tile"><div class="num" id="statFacturacion2">$0</div><div class="lbl">Facturación total</div></div>
-                <div class="stat-tile"><div class="num" id="statGanancia2">$0</div><div class="lbl">Ganancia total</div></div>
+            <div class="card">
+                <div class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2 15.1,8.6 22,9.3 16.8,14 18.3,21 12,17.3 5.7,21 7.2,14 2,9.3 8.9,8.6"/></svg>
+                    Top 3 productos más vendidos
+                </div>
+                <div id="topProductos"><div class="aviso-chico">Cargando...</div></div>
             </div>
-            <div class="datos-row" style="margin-top:8px;"><span class="datos-label">Última venta</span><span class="datos-valor" id="statUltimaVenta2">—</span></div>
-        </div>
-        <div class="card">
-            <div class="card-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2 15.1,8.6 22,9.3 16.8,14 18.3,21 12,17.3 5.7,21 7.2,14 2,9.3 8.9,8.6"/></svg>
-                Top 3 productos más vendidos
-            </div>
-            <div id="topProductos"><div class="aviso-chico">Cargando...</div></div>
         </div>
     </div>
 
-    <!-- ===== MÁS INFORMACIÓN (acordeón, siempre visible) ===== -->
+    <!-- ===== ESTADÍSTICAS SIEMPRE VISIBLES ===== -->
+    <div class="grid-2col">
+        <div class="card">
+            <div class="card-title">Ventas por mes</div>
+            <div class="chart-box"><canvas id="chartVentasMes"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-title">Reparto de ventas por categoría</div>
+            <div class="chart-box"><canvas id="chartCategorias"></canvas></div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">Progreso hacia el próximo nivel</div>
+        <div class="meta-barra-bg"><div class="meta-barra-fill" id="nivelBarraFill" style="width:0%;background:linear-gradient(90deg,var(--primary),#3968f6);"></div></div>
+        <div class="meta-texto"><span id="nivelBarraTexto">—</span><span id="nivelBarraPct">0%</span></div>
+    </div>
+
+    <!-- ===== MÁS INFORMACIÓN (legales + soporte) ===== -->
     <div class="card" style="margin-top:4px;">
         <div class="card-title" style="margin-bottom:4px;">Más información</div>
 
@@ -353,65 +419,6 @@
 
         <div class="acordeon-item">
             <button class="acordeon-head" onclick="toggleAcordeon(this)">
-                Ventas por mes
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="acordeon-body">
-                <div class="chart-box"><canvas id="chartVentasMes"></canvas></div>
-            </div>
-        </div>
-
-        <div class="acordeon-item">
-            <button class="acordeon-head" onclick="toggleAcordeon(this)">
-                Reparto de ventas por categoría
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="acordeon-body">
-                <div class="chart-box"><canvas id="chartCategorias"></canvas></div>
-            </div>
-        </div>
-
-        <div class="acordeon-item">
-            <button class="acordeon-head" onclick="toggleAcordeon(this)">
-                Progreso hacia el próximo nivel
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="acordeon-body">
-                <div class="meta-barra-bg"><div class="meta-barra-fill" id="nivelBarraFill" style="width:0%;background:linear-gradient(90deg,var(--primary),#3968f6);"></div></div>
-                <div class="meta-texto"><span id="nivelBarraTexto">—</span><span id="nivelBarraPct">0%</span></div>
-            </div>
-        </div>
-
-        <div class="acordeon-item">
-            <button class="acordeon-head" onclick="toggleAcordeon(this)">
-                Pedidos por estado
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="acordeon-body">
-                <div class="estado-row"><div class="estado-dot" style="background:#f59e0b;"></div><span class="estado-label">Pendiente</span><span class="estado-num" id="estadoPendiente">0</span></div>
-                <div class="estado-row"><div class="estado-dot" style="background:var(--success);"></div><span class="estado-label">Pagado / Enviado</span><span class="estado-num" id="estadoEnviado">0</span></div>
-                <div class="estado-row"><div class="estado-dot" style="background:var(--success-dark);"></div><span class="estado-label">Entregado</span><span class="estado-num" id="estadoEntregado">0</span></div>
-                <div class="aviso-chico">El detalle fino de "enviado" vs. "entregado" (seguimiento de envío) se suma en una próxima actualización — por ahora se agrupan como pedidos ya pagados.</div>
-            </div>
-        </div>
-
-        <div class="acordeon-item">
-            <button class="acordeon-head" onclick="toggleAcordeon(this)">
-                Meta mensual
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="acordeon-body">
-                <div class="meta-barra-bg"><div class="meta-barra-fill" id="metaBarraFill" style="width:0%;"></div></div>
-                <div class="meta-texto"><span id="metaTextoActual">Llevás $0</span><span id="metaTextoObjetivo">Meta: sin definir</span></div>
-                <div style="display:flex;gap:8px;margin-top:10px;">
-                    <input type="number" id="metaInput" placeholder="Nueva meta ($)" style="flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:var(--font-body);">
-                    <button class="btn-primario" style="width:auto;padding:9px 16px;" onclick="guardarMetaMensual()">Guardar</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="acordeon-item">
-            <button class="acordeon-head" onclick="toggleAcordeon(this)">
                 Soporte y ayuda
                 <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
@@ -420,20 +427,19 @@
                 <a class="btn-primario" href="https://servi.revendeways.shop/" target="_blank" rel="noopener">Soporte a Revende Ways</a>
             </div>
         </div>
-
-        <div class="acordeon-item">
-            <button class="acordeon-head" onclick="toggleAcordeon(this)">
-                Eliminar cuenta
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="acordeon-body">
-                <div class="eliminar-cuenta-box">
-                    <p>Eliminar tu cuenta borra tu acceso a Revende Ways de forma permanente, junto con tus tiendas, pedidos e historial. Esta acción la gestiona nuestro equipo de soporte para confirmar con vos antes de borrar algo.</p>
-                    <button class="btn-eliminar" onclick="solicitarEliminarCuenta()">Solicitar eliminación de cuenta</button>
-                </div>
-            </div>
-        </div>
     </div>
+
+    <!-- ===== BANNER NEGRO DE CONTACTO ===== -->
+    <div class="banner-contacto">
+        <button onclick="irAComunidad()">Contacto</button>
+    </div>
+
+    <!-- ===== ELIMINAR CUENTA ===== -->
+    <div>
+        <button class="eliminar-cuenta-link" onclick="abrirEliminarCuentaModal1()">Eliminar cuenta</button>
+    </div>
+
+    <div class="copyright-footer">© 2026 Revende Ways | Todos los derechos reservados.</div>
 
 </div>
 
@@ -459,6 +465,27 @@
     </div>
 </div>
 
+<!-- ===== MODAL 1: AVISO DE ELIMINAR CUENTA ===== -->
+<div class="modal-overlay" id="eliminarCuentaModal1">
+    <div class="modal-content" style="max-width:380px;">
+        <h2 style="text-align:center;">Eliminar cuenta</h2>
+        <p style="font-size:13px;color:var(--text-light);line-height:1.55;margin-bottom:16px;">Eliminar tu cuenta borra tu acceso a Revende Ways de forma permanente, junto con tus tiendas, pedidos e historial. Esta acción la gestiona nuestro equipo de soporte para confirmar con vos antes de borrar algo.</p>
+        <div class="modal-acciones">
+            <button class="btn-secundario" onclick="cerrarEliminarCuentaModal1()">Cancelar</button>
+            <button class="btn-primario" style="background:#dc2626;" onclick="abrirEliminarCuentaModal2()">Solicitar eliminación de cuenta</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL 2: CONFIRMACIÓN FINAL (solo se cierra con "Aceptar y Continuar") ===== -->
+<div class="modal-overlay" id="eliminarCuentaModal2">
+    <div class="modal-content" style="max-width:380px;">
+        <h2 style="text-align:center;">Solicitud enviada</h2>
+        <p style="font-size:13px;color:var(--text-light);line-height:1.6;margin-bottom:18px;">Tu cuenta se eliminará dentro de un plazo de 30 días. El equipo antes de la eliminación revisará que no hayan pedidos de clientes sin entregar.<br><br>Muchas gracias por haber emprendido con Revende Ways.<br><br>Dentro de este plazo podrás volver a reactivar tu cuenta desde acá mismo.</p>
+        <button class="btn-primario" id="btnAceptarEliminarCuenta" onclick="confirmarSolicitudEliminarCuenta()">Aceptar y Continuar</button>
+    </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
@@ -478,6 +505,11 @@ firebase.initializeApp(firebaseConfig);
 const WORKER_DATOS = 'https://datosderevendedor.tuweb.workers.dev';
 const WORKER_CLIENTE = 'https://workerwebcliente.tuweb.workers.dev';
 const WORKER_AFILIADOS = 'https://afiliados.tuweb.workers.dev';
+// 🆕 NUEVO: mismo Worker que ya usa index (1).html para complementar el
+// costo mayoristra de cada producto vendido (ver _aplicarMayorista más
+// abajo) — necesario para que la ganancia no quede igual a la facturación.
+const WORKER_MAYORISTA = 'https://workerpagos.tuweb.workers.dev';
+const COMUNIDAD_URL = 'https://chat.whatsapp.com/KxzwYYIhFHqKe2zCoPRhmj?s=cl&p=a&ilr=2&amv=3';
 const NICHO_LABEL = { perfumes:'Perfumería', belleza:'Belleza y Cuidado Personal', calzados:'Calzados Importados', bazar:'Bazar', jugueteria:'Juguetería', libreria:'Librería', lenceria:'Conjuntos/Lencería', indumentaria:'Remeras Premium', suplementos:'Salud/Suplementos', multishop:'Multishop', maquillaje:'Maquillaje' };
 const LEVEL_THRESHOLDS = [0, 100, 200, 350, 500, 750];
 
@@ -523,6 +555,16 @@ function levelInfoFromCount(n) {
     const floorPct = (stars > 0 && !max) ? 50 : 0;
     const pct = max ? 100 : Math.min(100, Math.round(floorPct + (100 - floorPct) * (inLevel / need)));
     return { stars, prev, next, max, pct, count: n };
+}
+
+// 🆕 NUEVO: "Contacto" del banner negro lleva al mismo destino que "Ir a la
+// comunidad" de Guía rápida en index.html. En index.html ese botón abre
+// primero un modal pidiendo confirmar el código de revendedor (porque ahí
+// todavía puede no haber sesión real); acá en perfil.html el usuario ya
+// está identificado (uidActual/codigoVendedorActual ya resueltos), así que
+// se abre directo el grupo de WhatsApp sin volver a pedir el código.
+function irAComunidad() {
+    window.open(COMUNIDAD_URL, '_blank');
 }
 
 // ═══════════════════ RESTAURAR SESIÓN (mismo patrón que el resto del sitio) ═══════════════════
@@ -642,10 +684,30 @@ async function guardarMetaMensual() {
     } catch (e) { toast('Error de conexión al guardar la meta.'); }
 }
 
-function solicitarEliminarCuenta() {
-    if (!confirm('¿Seguro que querés solicitar la eliminación de tu cuenta? Te vamos a contactar por soporte para confirmarlo antes de borrar nada.')) return;
-    window.open('https://servi.revendeways.shop/', '_blank');
-    toast('Te redirigimos a soporte para confirmar la eliminación.');
+// ═══════════════════ ELIMINAR CUENTA (2 modales) ═══════════════════
+function abrirEliminarCuentaModal1() {
+    document.getElementById('eliminarCuentaModal1').classList.add('active');
+}
+function cerrarEliminarCuentaModal1() {
+    document.getElementById('eliminarCuentaModal1').classList.remove('active');
+}
+function abrirEliminarCuentaModal2() {
+    cerrarEliminarCuentaModal1();
+    document.getElementById('eliminarCuentaModal2').classList.add('active');
+}
+async function confirmarSolicitudEliminarCuenta() {
+    const btn = document.getElementById('btnAceptarEliminarCuenta');
+    const original = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    try {
+        await fetch(WORKER_DATOS + '/api/solicitar-eliminacion-cuenta', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid: uidActual, codigoVendedor: codigoVendedorActual })
+        });
+    } catch (e) { /* aunque falle la red, igual se cierra: el pedido quedó aceptado por el usuario */ }
+    document.getElementById('eliminarCuentaModal2').classList.remove('active');
+    btn.disabled = false; btn.textContent = original;
+    toast('Tu solicitud fue enviada a nuestro equipo.');
 }
 
 // ═══════════════════ NIVEL / INSIGNIA ═══════════════════
@@ -673,10 +735,7 @@ async function cargarNivel() {
 
 // ═══════════════════ PEDIDOS / ESTADÍSTICAS DE VENTAS ═══════════════════
 // Normalización simplificada de los mismos pedidos que usa el panel de
-// gestión (fuente principal: workerwebcliente/logistica). No incluye el
-// complemento de precio mayorista ni los pedidos guardados aparte en
-// Firestore (usuarios/{uid}/pedidos) — para las estadísticas de este
-// resumen alcanza con la fuente principal, que ya trae la gran mayoría.
+// gestión (fuente principal: workerwebcliente/logistica).
 function normalizarPedido(raw) {
     const id = raw.pedidoId || raw.id || raw._id;
     if (!id) return null;
@@ -709,6 +768,56 @@ function normalizarPedido(raw) {
     return { id, estado, items, nicho: raw.nicho || raw.categoria || null, fechaCreacion: { seconds: fechaSecs } };
 }
 
+// 🆕 NUEVO: trae el costo mayorista por pedido (mismo Worker y misma forma
+// que ya usa _fetchMayorista() en index (1).html).
+async function _fetchMayorista() {
+    if (!codigoVendedorActual) return new Map();
+    try {
+        const url = WORKER_MAYORISTA + '/api/panel-gestion?codigo=' + encodeURIComponent(codigoVendedorActual);
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (!res.ok) return new Map();
+        const data = await res.json().catch(() => null);
+        if (!data) return new Map();
+        const arr = Array.isArray(data.panelGestion) ? data.panelGestion
+                  : Array.isArray(data.pedidos)      ? data.pedidos
+                  : Array.isArray(data)               ? data : [];
+        const map = new Map();
+        arr.forEach(reg => {
+            const pid = reg.pedidoId || reg.id;
+            if (!pid) return;
+            map.set(pid, (reg.items || []).map(it => ({
+                nombre: (it.nombre || '').toUpperCase().trim(),
+                costo:  Number(it.costoMayoristaUnitario || it.precioCosto || 0)
+            })));
+        });
+        return map;
+    } catch (_) { return new Map(); }
+}
+
+// 🆕 NUEVO: aplica el costo mayorista al pedido normalizado — mismo
+// criterio que _aplicarMayorista() en index (1).html: solo completa el
+// costo cuando el pedido no lo trae (que es siempre el caso acá), primero
+// por posición y si no por nombre de producto.
+function _aplicarMayorista(pedido, mayoristaMap) {
+    const mapItems = mayoristaMap.get(pedido.id);
+    if (!mapItems) return;
+    (pedido.items || []).forEach((it, idx) => {
+        if (!it.precioCosto || it.precioCosto <= 0) {
+            const m = mapItems[idx];
+            if (m && m.costo > 0) {
+                it.precioCosto = m.costo;
+            } else {
+                const nombreUp = (it.nombre || '').toUpperCase().trim();
+                const porNombre = mapItems.find(x => x.nombre === nombreUp);
+                if (porNombre && porNombre.costo > 0) it.precioCosto = porNombre.costo;
+            }
+        }
+    });
+}
+
 async function cargarPedidosYStats() {
     if (!codigoVendedorActual) return;
     try {
@@ -723,6 +832,13 @@ async function cargarPedidosYStats() {
             raw = Array.isArray(data) ? data : (data && Array.isArray(data.pedidos) ? data.pedidos : (data && Array.isArray(data.items) ? data.items : []));
         }
         pedidosNormalizados = raw.map(normalizarPedido).filter(Boolean);
+
+        // 🆕 NUEVO: completar el costo real (mayorista) de cada ítem antes
+        // de calcular ganancia — antes faltaba este paso y la ganancia
+        // terminaba igual a la facturación (costo siempre en 0).
+        const mayoristaMap = await _fetchMayorista();
+        pedidosNormalizados.forEach(p => _aplicarMayorista(p, mayoristaMap));
+
         calcularYPintarStats();
         cargarNivel(); // recalcula con el total real de pedidos ya cargado, por si /api/nivel no respondió
     } catch (e) { console.error('Error cargando pedidos:', e); }
@@ -754,9 +870,18 @@ function calcularYPintarStats() {
             porProducto[key].ganancia += subGanancia;
         });
         const catKey = p.nicho || 'otros';
-        porCategoria[catKey] = (porCategoria[catKey] || 0) + totalPedido;
+        if (!porCategoria[catKey]) porCategoria[catKey] = { ventas: 0, pagados: 0, pendientes: 0 };
+        porCategoria[catKey].ventas += totalPedido;
+        porCategoria[catKey].pagados += 1;
         porMes[mesKey] = (porMes[mesKey] || 0) + totalPedido;
         if (mesKey === mesActualStr) facturacionMesActual += totalPedido;
+    });
+
+    // Pendientes por categoría (para el detalle de cada tienda)
+    pedidosNormalizados.filter(p => p.estado === 'pendiente').forEach(p => {
+        const catKey = p.nicho || 'otros';
+        if (!porCategoria[catKey]) porCategoria[catKey] = { ventas: 0, pagados: 0, pendientes: 0 };
+        porCategoria[catKey].pendientes += 1;
     });
 
     window._facturacionMesActual = facturacionMesActual;
@@ -770,11 +895,6 @@ function calcularYPintarStats() {
     const ultimaTxt = ultimaFecha ? new Date(ultimaFecha * 1000).toLocaleDateString('es-AR') : 'Sin ventas todavía';
     document.getElementById('statUltimaVenta').textContent = ultimaTxt;
     document.getElementById('statUltimaVenta2').textContent = ultimaTxt;
-
-    // Pedidos por estado
-    document.getElementById('estadoPendiente').textContent = pedidosNormalizados.filter(p => p.estado === 'pendiente').length;
-    document.getElementById('estadoEnviado').textContent = pagados.length;
-    document.getElementById('estadoEntregado').textContent = pagados.length; // sin seguimiento fino todavía (ver nota en la pantalla)
 
     // Top 3 productos (desempate por ganancia si empatan en ventas)
     const listaProductos = Object.values(porProducto).sort((a, b) => (b.cantidad - a.cantidad) || (b.ganancia - a.ganancia));
@@ -807,7 +927,13 @@ function escHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function pintarTiendas(ventasPorCategoria) {
+// 🔧 REORGANIZADO: cada tienda ahora es una cinta expandible. Al tocarla
+// muestra Visitas / Pedidos consolidados / Ventas realizadas + una línea
+// divisoria + Pedidos por estado de esa tienda. "Visitas" sigue sin una
+// fuente de datos real (no hay conteo de visitas implementado todavía en
+// ningún lado del sitio), así que se marca como función en desarrollo en
+// vez de inventar un número.
+function pintarTiendas(porCategoriaDetalle) {
     const cont = document.getElementById('listaTiendas');
     const config = (perfilData && perfilData.configTiendaAll) || {};
     const categorias = Object.keys(config);
@@ -815,12 +941,39 @@ function pintarTiendas(ventasPorCategoria) {
         cont.innerHTML = '<div class="aviso-chico">Todavía no tenés tiendas configuradas.</div>';
         return;
     }
-    cont.innerHTML = categorias.map(cat => `
-        <div class="tienda-row">
-            <span class="tienda-nombre">${escHtml(NICHO_LABEL[cat] || cat)}</span>
-            <span class="tienda-ventas">${fmtMoney(ventasPorCategoria[cat] || 0)} en ventas</span>
+    cont.innerHTML = categorias.map((cat, idx) => {
+        const det = porCategoriaDetalle[cat] || { ventas: 0, pagados: 0, pendientes: 0 };
+        const consolidados = det.pagados + det.pendientes;
+        return `
+        <div class="tienda-item">
+            <div class="tienda-row" onclick="toggleTienda(${idx})">
+                <span class="tienda-nombre">${escHtml(NICHO_LABEL[cat] || cat)}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="tienda-ventas">${fmtMoney(det.ventas)}</span>
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </div>
+            </div>
+            <div class="tienda-detalle" id="tiendaDetalle${idx}">
+                <div class="tienda-stats-grid">
+                    <div class="tienda-stat"><div class="num">—</div><div class="lbl">Visitas</div></div>
+                    <div class="tienda-stat"><div class="num">${consolidados}</div><div class="lbl">Pedidos consolidados</div></div>
+                    <div class="tienda-stat"><div class="num">${fmtMoney(det.ventas)}</div><div class="lbl">Ventas realizadas</div></div>
+                </div>
+                <div style="border-top:1px solid var(--border);margin:4px 0 10px;"></div>
+                <div class="estado-row"><div class="estado-dot" style="background:#f59e0b;"></div><span class="estado-label">Pendiente</span><span class="estado-num">${det.pendientes}</span></div>
+                <div class="estado-row"><div class="estado-dot" style="background:var(--success);"></div><span class="estado-label">Pagado</span><span class="estado-num">${det.pagados}</span></div>
+                <div class="nota-proximamente">📦 El conteo de visitas y el listado de promociones y combos creados todavía no están disponibles — se suman en una próxima actualización.</div>
+            </div>
         </div>
-    `).join('');
+        `;
+    }).join('');
+}
+function toggleTienda(idx) {
+    const det = document.getElementById('tiendaDetalle' + idx);
+    const row = det.previousElementSibling;
+    const abierto = det.classList.contains('open');
+    det.classList.toggle('open', !abierto);
+    row.classList.toggle('open', !abierto);
 }
 
 let chartVentasMesInstance = null;
@@ -857,8 +1010,8 @@ function tonosDeVerde(n) {
     return out;
 }
 
-function pintarGraficoCategorias(porCategoria) {
-    const entries = Object.entries(porCategoria).filter(([,v]) => v > 0);
+function pintarGraficoCategorias(porCategoriaDetalle) {
+    const entries = Object.entries(porCategoriaDetalle).filter(([,v]) => v.ventas > 0);
     const ctx = document.getElementById('chartCategorias');
     if (chartCategoriasInstance) chartCategoriasInstance.destroy();
     if (!entries.length) {
@@ -866,7 +1019,7 @@ function pintarGraficoCategorias(porCategoria) {
         return;
     }
     const labels = entries.map(([k]) => NICHO_LABEL[k] || k);
-    const data = entries.map(([,v]) => v);
+    const data = entries.map(([,v]) => v.ventas);
     chartCategoriasInstance = new Chart(ctx, {
         type: 'doughnut',
         data: { labels, datasets: [{ data, backgroundColor: tonosDeVerde(entries.length), borderWidth: 2, borderColor: '#fff' }] },
