@@ -790,7 +790,7 @@ async function _fetchMayorista() {
             if (!pid) return;
             map.set(pid, (reg.items || []).map(it => ({
                 nombre: (it.nombre || '').toUpperCase().trim(),
-                costo:  Number(it.costoMayoristaUnitario || it.precioCosto || 0)
+                costo:  Number(it.precioCosto || it.precioMayorista || it.costoMayoristaUnitario || it.costoUnitario || 0)
             })));
         });
         return map;
