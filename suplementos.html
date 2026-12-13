@@ -3433,7 +3433,7 @@ function avisoModal(mensaje, titulo) {
         <div class="ribbon-content">
             <button class="ribbon-option" onclick="window.location.href='index.html'">Inicio</button>
             <span class="ribbon-divider">•</span>
-            <button class="ribbon-option" onclick="openProfileModal()">Perfil</button>
+            <button class="ribbon-option" onclick="openProfileModal()" style="display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>Perfil</button>
             <span class="ribbon-divider">•</span>
             <button class="ribbon-option" onclick="openGuideModal()">Guía rápida</button>
         </div>
@@ -3443,7 +3443,6 @@ function avisoModal(mensaje, titulo) {
     <section class="banner">
         <div class="banner-inner">
 <!-- imagen de portada removida: el archivo no carga correctamente -->
-            <p class="banner-subtitle">Revende con nosotros. Te damos tu tienda lista para comenzar con hasta +500 productos.</p>
             <div class="banner-badge">📦 Pedido mínimo en la categoría- Precio solo para revendedores</div>
         </div>
     </section>
@@ -4088,21 +4087,19 @@ function avisoModal(mensaje, titulo) {
 
     <div class="modal-overlay" id="profileModal" onclick="closeProfileModal(event)">
         <div class="modal-content">
-            <div class="modal-header" style="justify-content:flex-start;align-items:center;gap:8px;">
+            <div class="modal-header" style="justify-content:flex-start;align-items:center;gap:10px;">
+                <!-- 🆕 NUEVO: foto de perfil (misma que se carga desde
+                     "Configurar mi tienda"), oculta si todavía no hay foto. -->
+                <img id="profileModalFoto" src="" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;display:none;border:1.5px solid var(--border);">
                 <h2 class="modal-title" style="margin:0;">Mi Perfil</h2>
-                <!-- 🆕 NUEVO: lápiz para abrir "Editar Datos" (nombre, apellido,
-                     cuit, whatsapp, provincia, ciudad, dirección) -->
-                <button type="button" onclick="abrirEditarDatosPerfilModal()" title="Editar datos" aria-label="Editar datos" style="background:none;border:none;cursor:pointer;padding:4px;color:var(--text-light);display:flex;flex-shrink:0;position:relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-                    <!-- 🆕 NUEVO: punto rojo pequeño — aparece solo si la cuenta
-                         tiene una contraseña de seguridad temporal pendiente
-                         de cambiar. -->
-                    <span id="lapiz-seguridad-dot" style="display:none;position:absolute;top:1px;right:1px;width:8px;height:8px;border-radius:50%;background:#e53935;border:1.5px solid #fff;box-sizing:border-box;"></span>
-                </button>
+                <!-- 🆕 NUEVO: botón "Ir" → perfil.html, en el lugar donde antes
+                     estaba el lápiz de "Editar Datos" (el lápiz se movió más
+                     abajo, junto al texto "Editar Datos"). -->
+                <a href="perfil.html" style="margin-left:auto;flex-shrink:0;background:#fff;color:var(--primary);border:1.5px solid var(--primary);border-radius:20px;padding:5px 14px;font-size:12.5px;font-weight:700;text-decoration:none;font-family:var(--font-body);">Ir</a>
             </div>
 
             <!-- Lista profesional de datos -->
-            <div style="display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;">
+            <div style="display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px;">
                 <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);background:#fafafa;">
                     <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-light);min-width:80px;flex-shrink:0;">Nombre</span>
                     <span id="profileName" style="font-size:14px;color:var(--text);font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</span>
@@ -4112,6 +4109,17 @@ function avisoModal(mensaje, titulo) {
                     <span id="profileEmail" style="font-size:14px;color:var(--text);font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</span>
                 </div>
             </div>
+
+            <!-- 🆕 NUEVO: "Editar Datos" + lápiz, reubicados acá (antes
+                 estaban junto al título "Mi Perfil"). -->
+            <button type="button" onclick="abrirEditarDatosPerfilModal()" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:20px;cursor:pointer;color:var(--primary);font-size:13px;font-weight:600;font-family:var(--font-body);position:relative;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                Editar Datos
+                <!-- 🆕 NUEVO: punto rojo pequeño — aparece solo si la cuenta
+                     tiene una contraseña de seguridad temporal pendiente
+                     de cambiar. -->
+                <span id="lapiz-seguridad-dot" style="display:none;position:absolute;top:4px;right:14px;width:8px;height:8px;border-radius:50%;background:#e53935;border:1.5px solid #fff;box-sizing:border-box;"></span>
+            </button>
 
             <div class="modal-divider"></div>
 
@@ -7304,6 +7312,15 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 ? (wUser.nombre + (wUser.apellido ? ' ' + wUser.apellido : ''))
                 : (user && user.email ? user.email.split('@')[0] : '—');
 
+            // 🆕 NUEVO: foto de perfil (misma que "Configurar mi tienda" ya
+            // guarda en _lsGet('fotoPerfil')) — se oculta si todavía no hay.
+            const fotoModalEl = document.getElementById('profileModalFoto');
+            if (fotoModalEl) {
+                const fotoGuardada = _lsGet('fotoPerfil');
+                if (fotoGuardada) { fotoModalEl.src = fotoGuardada; fotoModalEl.style.display = ''; }
+                else { fotoModalEl.style.display = 'none'; }
+            }
+
             // Intentar mostrar código en este orden: localStorage → window.currentUser → Firestore → Generar nuevo
             let codigoEncontrado = false;
             let codigoFinal = '';
@@ -10284,6 +10301,15 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
             const fbUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
             const uid = _getUidParaFirestore();
+            // 🆕 ARREGLO: respaldo por código de revendedor para que el
+            // servidor pueda confirmar que somos el dueño del perfil aunque
+            // todavía no haya sesión real de Firebase (entrada por "Mi
+            // Tienda" solo con código) — sin esto, el campo "dirección" del
+            // formulario volvía vacío aunque sí estuviera guardado.
+            const codigoParaPerfil = (window.currentUser && window.currentUser.codigoVendedor)
+                || localStorage.getItem('codigoVendedorLocal')
+                || localStorage.getItem('codigoRevendedorValidado')
+                || '';
 
             let data = null;
             let perfilCompleto = null;
@@ -10314,7 +10340,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     // El perfil completo (incluye provincia/ciudad/dirección,
                     // y email/dirección solo si el token de arriba prueba
                     // que el pedido lo hace el propio dueño de la cuenta).
-                    const res3 = await fetch('https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=' + encodeURIComponent(uid), {
+                    const res3 = await fetch('https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=' + encodeURIComponent(uid) + (codigoParaPerfil ? '&codigoVendedor=' + encodeURIComponent(codigoParaPerfil) : ''), {
                         headers: tokenFirebase ? { 'Authorization': 'Bearer ' + tokenFirebase } : {}
                     });
                     if (res3.ok) { const j3 = await res3.json(); if (j3.ok && j3.perfil) perfilCompleto = j3.perfil; }
