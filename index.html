@@ -3580,20 +3580,44 @@ function avisoModal(mensaje, titulo) {
     </div>
 
     <!-- HERO BANNER -->
-    <section class="banner">
+    <section class="banner" style="border-bottom:none;">
         <div class="banner-inner">
 <img src="revende.png" alt="Revende Ways" onerror="this.style.display='none'" style="width:100%;max-width:100%;height:auto;border-radius:14px;display:block;">
-            <!-- 🆕 NUEVO: bloque de perfil (foto + nombre + "Ir a Mi Perfil"),
-                 solo visible con sesión iniciada (ver updateUIForAuthentication). -->
-            <div style="border-top:1px solid #e5e5e5;margin:14px 0;"></div>
-            <div id="heroPerfilBlock" style="display:none;background:#fff;border-radius:10px;padding:14px 16px;flex-direction:column;align-items:center;gap:10px;">
-                <div style="display:flex;align-items:center;gap:10px;width:100%;justify-content:center;">
-                    <img id="heroPerfilFoto" src="" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;display:none;border:1.5px solid #e5e5e5;flex-shrink:0;">
-                    <span id="heroPerfilNombre" style="font-size:16px;font-weight:700;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</span>
+        </div>
+    </section>
+
+    <!-- 🔧 REDISEÑADO: antes era un bloque flotante con mucho espacio vacío
+         (gap:24px heredado de .banner-inner). Ahora es una franja de fondo
+         BLANCO a ancho completo (misma regla banner-inner!important que ya
+         usa .banner-badge para ir edge-to-edge), separada del resto por dos
+         líneas divisorias finas sobre el mismo fondo gris del banner — solo
+         visible con sesión iniciada (ver updateUIForAuthentication). -->
+    <div id="heroPerfilBlock" style="display:none;background:linear-gradient(135deg,#f9fafb 0%,#f3f4f6 100%);">
+        <div style="border-top:1px solid #e5e5e5;margin:0 16px;"></div>
+        <div style="background:#fff;padding:16px;">
+            <div class="banner-inner" style="flex-direction:row;align-items:center;gap:10px;">
+                <img id="heroPerfilFoto" src="" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover;display:none;border:1.5px solid #e5e5e5;flex-shrink:0;">
+                <span id="heroPerfilNombre" style="flex:1;min-width:0;font-size:17px;font-weight:700;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</span>
+                <span id="heroPerfilNivel" style="flex-shrink:0;font-size:11.5px;font-weight:700;color:#00753a;background:#d6f3e3;padding:4px 10px;border-radius:20px;white-space:nowrap;">—</span>
+            </div>
+            <div class="banner-inner" style="margin-top:12px;">
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#666;margin-bottom:5px;">Meta Mensual</div>
+                <div style="background:#f3f4f6;border-radius:20px;height:10px;overflow:hidden;">
+                    <div id="heroMetaBarFill" style="background:linear-gradient(90deg,#00a650,#5ccb8c);height:100%;width:0%;border-radius:20px;"></div>
                 </div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#666;margin-top:4px;">
+                    <span id="heroMetaActual">Llevás $0</span><span id="heroMetaObjetivo">Meta: sin definir</span>
+                </div>
+            </div>
+            <div class="banner-inner" style="margin-top:14px;">
                 <a href="perfil.html" style="display:flex;align-items:center;justify-content:center;width:100%;background:#0066ff;color:#fff;border-radius:10px;padding:12px;font-size:14px;font-weight:700;text-decoration:none;text-align:center;box-sizing:border-box;">Ir a Mi Perfil</a>
             </div>
-            <div style="border-top:1px solid #e5e5e5;margin:14px 0;"></div>
+        </div>
+        <div style="border-top:1px solid #e5e5e5;margin:0 16px;"></div>
+    </div>
+
+    <section class="banner">
+        <div class="banner-inner">
             <div class="banner-badge">📦 Pedido mínimo en la categoría- Precio solo para revendedores</div>
         </div>
     </section>
@@ -3851,6 +3875,7 @@ function avisoModal(mensaje, titulo) {
                 <a href="javascript:void(0)" class="final-footer-link" onclick="abrirModalDevoluciones()">Devoluciones</a>
                 <a href="javascript:void(0)" class="final-footer-link" onclick="toastWa('Más opciones de reventa - próximamente')">Más opciones de reventa</a>
             </div>
+            <div style="text-align:center;margin-top:18px;font-size:11px;font-weight:400;color:#9ca3af;">© 2026 Revende Ways | Todos los derechos reservados.</div>
         </div>
     </footer>
 
@@ -7533,8 +7558,19 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         }
 
         function actualizarDotsStockModal(enStock) {
-            const dotSi = document.getElementById('modal-stock-dot-si');
-            const dotNo = document.getElementById('modal-stock-dot-no');
+            // 🔧 FIX: el modal de Calzados (#modal-details-shoes) inyecta sus
+            // propios botones/puntitos de stock con otro juego de ids (sufijo
+            // "-shoes") para no repetir los del modal genérico #modal-details
+            // (usado por perfumes/belleza/etc.) — antes compartían el MISMO
+            // id y esta función siempre actualizaba los del modal genérico
+            // (el primero en el documento), aunque el revendedor estuviera
+            // viendo el de Calzados. Ahora resuelve el sufijo según el
+            // catálogo actual para apuntar siempre al modal realmente abierto.
+            const catalogo = window.currentProductCatalog || window.currentCatalog;
+            const producto = window.currentProduct || currentProduct;
+            const sufijo = (catalogo === 'calzados') ? '-shoes' : '';
+            const dotSi = document.getElementById('modal-stock-dot-si' + sufijo);
+            const dotNo = document.getElementById('modal-stock-dot-no' + sufijo);
             if (dotSi) dotSi.style.cssText = enStock
                 ? 'width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px 2px rgba(34,197,94,.7);display:inline-block;'
                 : 'width:12px;height:12px;border-radius:50%;background:#d1d5db;display:inline-block;';
@@ -7547,15 +7583,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             // NO debe poder gestionarlo — solo puede manejar el stock de
             // sus propios productos disponibles. Se deshabilitan los
             // botones y se avisa por qué.
-            const catalogo = window.currentProductCatalog || window.currentCatalog;
-            const producto = window.currentProduct || currentProduct;
-            const btnSi = document.getElementById('modal-stock-btn-si');
-            const btnNo = document.getElementById('modal-stock-btn-no');
-            let avisoGlobal = document.getElementById('modal-stock-aviso-global');
+            const btnSi = document.getElementById('modal-stock-btn-si' + sufijo);
+            const btnNo = document.getElementById('modal-stock-btn-no' + sufijo);
+            let avisoGlobal = document.getElementById('modal-stock-aviso-global' + sufijo);
             const contenedor = btnNo ? btnNo.parentElement : null;
             if (!avisoGlobal && contenedor && contenedor.parentElement) {
                 avisoGlobal = document.createElement('div');
-                avisoGlobal.id = 'modal-stock-aviso-global';
+                avisoGlobal.id = 'modal-stock-aviso-global' + sufijo;
                 avisoGlobal.style.cssText = 'font-size:11.5px;color:#b45309;margin-top:8px;display:none;';
                 contenedor.parentElement.appendChild(avisoGlobal);
             }
@@ -10445,6 +10479,94 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 if (fotoGuardada) { fotoEl.src = fotoGuardada; fotoEl.style.display = ''; }
                 else { fotoEl.style.display = 'none'; }
             }
+            _cargarHeroNivel();
+            _cargarHeroMetaMensual();
+        }
+
+        // 🆕 NUEVO: nivel del revendedor para la insignia del hero — mismo
+        // endpoint y misma fórmula que ya usa index (1).html (afiliados).
+        const HERO_LEVEL_THRESHOLDS = [0, 100, 200, 350, 500, 750];
+        async function _cargarHeroNivel() {
+            const nivelEl = document.getElementById('heroPerfilNivel');
+            if (!nivelEl) return;
+            try {
+                const fbUser = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+                if (!fbUser) { nivelEl.textContent = 'Primeros pasos'; return; }
+                const idToken = await fbUser.getIdToken();
+                const r = await fetch('https://afiliados.tuweb.workers.dev/api/nivel', { headers: { 'Authorization': 'Bearer ' + idToken } });
+                if (!r.ok) { nivelEl.textContent = 'Primeros pasos'; return; }
+                const d = await r.json();
+                const total = (d && d.ok && typeof d.total === 'number') ? d.total : 0;
+                let stars = 0;
+                for (let i = 1; i < HERO_LEVEL_THRESHOLDS.length; i++) if (total >= HERO_LEVEL_THRESHOLDS[i]) stars = i;
+                nivelEl.textContent = stars > 0 ? ('Nivel ' + stars + ' de 5') : 'Primeros pasos';
+            } catch (e) { nivelEl.textContent = 'Primeros pasos'; }
+        }
+
+        // 🆕 NUEVO: meta mensual para el hero — mismos campos que ya guarda
+        // /api/meta-mensual y ya muestra perfil.html, acá solo lectura.
+        async function _cargarHeroMetaMensual() {
+            const barEl = document.getElementById('heroMetaBarFill');
+            const actualEl = document.getElementById('heroMetaActual');
+            const objEl = document.getElementById('heroMetaObjetivo');
+            if (!barEl || !actualEl || !objEl) return;
+            try {
+                const uid = _getUidParaFirestore ? _getUidParaFirestore() : (window.currentUser && window.currentUser.uid);
+                const codigo = localStorage.getItem('codigoVendedorLocal') || (window.currentUser && window.currentUser.codigoVendedor) || '';
+                if (!uid) return;
+                const url = 'https://datosderevendedor.tuweb.workers.dev/api/perfil?uid=' + encodeURIComponent(uid) +
+                    (codigo ? '&codigoVendedor=' + encodeURIComponent(codigo) : '');
+                const res = await fetch(url);
+                let objetivo = 0;
+                if (res.ok) {
+                    const j = await res.json();
+                    if (j.ok && j.perfil) {
+                        const mesActual = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+                        objetivo = (j.perfil.metaMensualMes === mesActual) ? (Number(j.perfil.metaMensualObjetivo) || 0) : 0;
+                    }
+                }
+                objEl.textContent = objetivo > 0 ? ('Meta: $' + Math.round(objetivo).toLocaleString('es-AR')) : 'Meta: sin definir';
+
+                // 🆕 Facturación del mes actual — misma fuente principal que ya
+                // usa perfil.html (workerwebcliente/logistica), solo para sumar
+                // ingresos del mes en curso; no calcula ganancia acá.
+                let facturacionMes = 0;
+                if (codigo) {
+                    try {
+                        const ctrl = new AbortController();
+                        const t = setTimeout(() => ctrl.abort(), 7000);
+                        const resPed = await fetch('https://workerwebcliente.tuweb.workers.dev/logistica?codigo=' + encodeURIComponent(codigo), { signal: ctrl.signal });
+                        clearTimeout(t);
+                        if (resPed.ok) {
+                            const dataPed = await resPed.json().catch(() => null);
+                            const raw = Array.isArray(dataPed) ? dataPed : (dataPed && Array.isArray(dataPed.pedidos) ? dataPed.pedidos : (dataPed && Array.isArray(dataPed.items) ? dataPed.items : []));
+                            const mesActual = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
+                            raw.forEach(p => {
+                                const ep = (p.estadoAprobacion || p.estadoPago || p.estado || '').toLowerCase();
+                                const pagado = ep.includes('aprobad') || ep.includes('pagado') || ep === 'entregado';
+                                if (!pagado) return;
+                                const secs = (p.fechaCreacion && p.fechaCreacion.seconds) || 0;
+                                if (!secs) return;
+                                const fecha = new Date(secs * 1000);
+                                const mesKey = fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0');
+                                if (mesKey !== mesActual) return;
+                                const productos = p.productos || p.items || [];
+                                const cantidades = p.cantidades || [];
+                                const precios = p.preciosIndividuales || p.precios || [];
+                                if (productos.length && typeof productos[0] === 'string') {
+                                    productos.forEach((_, i) => { facturacionMes += (Number(precios[i]) || 0) * (Number(cantidades[i]) || 1); });
+                                } else {
+                                    (Array.isArray(productos) ? productos : []).forEach((it, i) => {
+                                        facturacionMes += (Number(it.precioFinal ?? it.precioCliente ?? it.precio ?? precios[i] ?? 0)) * (Number(it.cantidad || it.qty || 1));
+                                    });
+                                }
+                            });
+                        }
+                    } catch (e) {}
+                }
+                actualEl.textContent = 'Llevás $' + Math.round(facturacionMes).toLocaleString('es-AR');
+                barEl.style.width = (objetivo > 0 ? Math.min(100, Math.round(facturacionMes / objetivo * 100)) : 0) + '%';
+            } catch (e) {}
         }
 
         function updateUIForAuthentication(isLoggedIn) {
@@ -10457,7 +10579,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 ribbon.classList.add('show');
                 if (loginBtn) loginBtn.style.display = 'none';
                 if (btnConfigHeader) btnConfigHeader.style.display = 'inline-flex';
-                if (heroPerfilBlock) { heroPerfilBlock.style.display = 'flex'; _actualizarHeroPerfilBlock(); }
+                if (heroPerfilBlock) { heroPerfilBlock.style.display = 'block'; _actualizarHeroPerfilBlock(); }
             } else {
                 ribbon.classList.remove('show');
                 if (loginBtn) loginBtn.style.display = 'block';
@@ -11026,12 +11148,12 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                         <div class="modal-details-section" style="margin-bottom: 25px; width: 100%; text-align: left;">
                             <div class="modal-details-section-title" style="font-weight: 600; margin-bottom: 10px; color: var(--text);">Disponibilidad</div>
                             <div style="display:flex; gap:22px; align-items:center;">
-                                <button type="button" onclick="pedirConfirmacionStock(true)" id="modal-stock-btn-si" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
-                                    <span id="modal-stock-dot-si" style="width:12px;height:12px;border-radius:50%;background:${getStockProducto('calzados', product.id) ? '#22c55e' : '#d1d5db'};${getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(34,197,94,.7);' : ''}display:inline-block;"></span>
+                                <button type="button" onclick="pedirConfirmacionStock(true)" id="modal-stock-btn-si-shoes" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
+                                    <span id="modal-stock-dot-si-shoes" style="width:12px;height:12px;border-radius:50%;background:${getStockProducto('calzados', product.id) ? '#22c55e' : '#d1d5db'};${getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(34,197,94,.7);' : ''}display:inline-block;"></span>
                                     En stock
                                 </button>
-                                <button type="button" onclick="pedirConfirmacionStock(false)" id="modal-stock-btn-no" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
-                                    <span id="modal-stock-dot-no" style="width:12px;height:12px;border-radius:50%;background:${!getStockProducto('calzados', product.id) ? '#ef4444' : '#d1d5db'};${!getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(239,68,68,.7);' : ''}display:inline-block;"></span>
+                                <button type="button" onclick="pedirConfirmacionStock(false)" id="modal-stock-btn-no-shoes" style="display:flex; align-items:center; gap:8px; background:none; border:none; cursor:pointer; padding:4px 0; font-size:14px; color: var(--text);">
+                                    <span id="modal-stock-dot-no-shoes" style="width:12px;height:12px;border-radius:50%;background:${!getStockProducto('calzados', product.id) ? '#ef4444' : '#d1d5db'};${!getStockProducto('calzados', product.id) ? 'box-shadow:0 0 8px 2px rgba(239,68,68,.7);' : ''}display:inline-block;"></span>
                                     Sin stock
                                 </button>
                             </div>
