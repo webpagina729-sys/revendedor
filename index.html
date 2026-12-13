@@ -10611,9 +10611,9 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                                 const ep = (p.estadoAprobacion || p.estadoPago || p.estado || '').toLowerCase();
                                 const pagado = ep.includes('aprobad') || ep.includes('pagado') || ep === 'entregado';
                                 if (!pagado) return;
-                                const secs = (p.fechaCreacion && p.fechaCreacion.seconds) || 0;
-                                if (!secs) return;
-                                const fecha = new Date(secs * 1000);
+                                const ms = Number(p.creadoEn) || 0;
+                                if (!ms) return;
+                                const fecha = new Date(ms);
                                 const mesKey = fecha.getFullYear() + '-' + String(fecha.getMonth() + 1).padStart(2, '0');
                                 if (mesKey !== mesActual) return;
                                 const productos = p.productos || p.items || [];
