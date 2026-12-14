@@ -84,9 +84,7 @@
     }
     .perfil-nombre { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
     .perfil-insignia {
-        display: inline-flex; align-items: center; gap: 5px; background: var(--success-pale);
-        color: var(--success-dark); font-weight: 700; font-size: 12.5px; padding: 5px 12px;
-        border-radius: 20px;
+        display: inline-flex; align-items: center; gap: 4px; font-weight: 400; font-size: 14px; color: #1a1a1a;
     }
     .perfil-insignia svg { width: 13px; height: 13px; }
 
@@ -278,8 +276,7 @@
         </div>
         <div class="perfil-nombre" id="pfNombre">—</div>
         <div class="perfil-insignia" id="pfInsignia">
-            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12,2 15.1,8.6 22,9.3 16.8,14 18.3,21 12,17.3 5.7,21 7.2,14 2,9.3 8.9,8.6"/></svg>
-            <span id="pfNivelTexto">Cargando nivel...</span>
+            Nivel: <span id="pfNivelEstrellas" style="display:inline-flex;gap:1px;"></span>
         </div>
     </div>
 
@@ -711,6 +708,16 @@ async function confirmarSolicitudEliminarCuenta() {
 }
 
 // ═══════════════════ NIVEL / INSIGNIA ═══════════════════
+function _pintarPerfilEstrellas(stars) {
+    const el = document.getElementById('pfNivelEstrellas');
+    if (!el) return;
+    const filled = Math.max(1, stars);
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+        html += '<span style="font-size:14px;line-height:1;color:' + (i <= filled ? '#f5b301' : '#d8dbe0') + ';">★</span>';
+    }
+    el.innerHTML = html;
+}
 async function cargarNivel() {
     let total = pedidosNormalizados.filter(p => p.estado === 'pagado').length;
     try {
@@ -725,7 +732,7 @@ async function cargarNivel() {
         }
     } catch (_) {}
     const info = levelInfoFromCount(total);
-    document.getElementById('pfNivelTexto').textContent = info.stars > 0 ? ('Nivel ' + info.stars + ' de 5') : 'Primeros pasos';
+    _pintarPerfilEstrellas(info.stars);
     document.getElementById('nivelBarraFill').style.width = info.pct + '%';
     document.getElementById('nivelBarraPct').textContent = info.pct + '%';
     document.getElementById('nivelBarraTexto').textContent = info.max
@@ -764,6 +771,7 @@ function normalizarPedido(raw) {
     }
     let fechaSecs = 0;
     if (raw.fechaCreacion && raw.fechaCreacion.seconds) fechaSecs = raw.fechaCreacion.seconds;
+    else if (raw.creadoEn) fechaSecs = Math.floor(Number(raw.creadoEn) / 1000);
     else fechaSecs = Math.floor(Date.now() / 1000);
     return { id, estado, items, nicho: raw.nicho || raw.categoria || null, fechaCreacion: { seconds: fechaSecs } };
 }
