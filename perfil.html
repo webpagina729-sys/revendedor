@@ -665,8 +665,11 @@ async function guardarMetaMensual() {
     const monto = Number(document.getElementById('metaInput').value);
     if (!monto || monto <= 0) { toast('Ingresá un monto válido.'); return; }
     try {
+        const headers = { 'Content-Type': 'application/json' };
+        const fbUser = firebase.auth().currentUser;
+        if (fbUser) { try { headers['Authorization'] = 'Bearer ' + (await fbUser.getIdToken()); } catch(_) {} }
         const res = await fetch(WORKER_DATOS + '/api/meta-mensual', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers,
             body: JSON.stringify({ uid: uidActual, codigoVendedor: codigoVendedorActual, monto })
         });
         const j = await res.json();
@@ -697,8 +700,11 @@ async function confirmarSolicitudEliminarCuenta() {
     const original = btn.textContent;
     btn.disabled = true; btn.textContent = 'Enviando...';
     try {
+        const headers = { 'Content-Type': 'application/json' };
+        const fbUser = firebase.auth().currentUser;
+        if (fbUser) { try { headers['Authorization'] = 'Bearer ' + (await fbUser.getIdToken()); } catch(_) {} }
         await fetch(WORKER_DATOS + '/api/solicitar-eliminacion-cuenta', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            method: 'POST', headers,
             body: JSON.stringify({ uid: uidActual, codigoVendedor: codigoVendedorActual })
         });
     } catch (e) { /* aunque falle la red, igual se cierra: el pedido quedó aceptado por el usuario */ }
@@ -1093,8 +1099,11 @@ async function guardarEditarDatos() {
             codigoPostal: document.getElementById('edCp').value.trim(),
             direccion: document.getElementById('edDireccion').value.trim(),
         };
+        const headers = { 'Content-Type': 'application/json' };
+        const fbUser = firebase.auth().currentUser;
+        if (fbUser) { try { headers['Authorization'] = 'Bearer ' + (await fbUser.getIdToken()); } catch(_) {} }
         const res = await fetch(WORKER_DATOS + '/api/actualizar-datos-vendedor', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+            method: 'POST', headers, body: JSON.stringify(body)
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
