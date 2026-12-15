@@ -4688,12 +4688,12 @@ function renderizarProductos() {
         <div class="product-card" onclick="abrirModal(${p.id})">
             <div class="product-img-wrap" style="position:relative;">
                 ${badgeDescuentoHtml(p)}
-                <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}"
+                <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}"
                      onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23f5f5f5%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-family=%22Arial%22 font-size=%2214%22 fill=%22%23999%22%3EFoto%3C/text%3E%3C/svg%3E'">
             </div>
             <div class="product-info">
-                <div class="product-category">${p.categoria}</div>
-                <div class="product-name">${p.nombre}</div>
+                <div class="product-category">${esc(p.categoria)}</div>
+                <div class="product-name">${esc(p.nombre)}</div>
                 <div class="product-price">${precioHtmlConPromo(p)}</div>
                 <button class="add-btn" onclick="event.stopPropagation();abrirModal(${p.id})">Ver más</button>
             </div>
@@ -4769,6 +4769,15 @@ function _catalogKeyDeProductoModal(p) {
     return catalogoActual;
 }
 
+// 🔒 Escape usado por el modal de producto (más abajo): características,
+// talles, variantes y colores vienen de datos cargados por el proveedor/
+// admin y se insertan vía innerHTML — sin esto, un valor malicioso ahí
+// ejecutaría código en el navegador de cualquier cliente que abra el modal.
+function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function escJsAttr(s) { return esc(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
+
 function abrirModal(id) {
     productoModal = todosProductos.find(p => p.id === id);
     if (!productoModal) return;
@@ -4799,7 +4808,7 @@ function abrirModal(id) {
     document.getElementById('modal-momento').textContent = productoModal.momento || '';
 
     const chars = document.getElementById('modal-chars');
-    chars.innerHTML = (productoModal.caracteristicas || []).map(c => `<li>${c}</li>`).join('');
+    chars.innerHTML = (productoModal.caracteristicas || []).map(c => `<li>${esc(c)}</li>`).join('');
 
     // 🆕 Moldería (Hombre/Mujer) — solo Indumentaria (Remeras Premium brn):
     // define qué lista de talles corresponde, abajo. Por defecto "Hombre".
@@ -4823,7 +4832,7 @@ function abrirModal(id) {
     if (tallesActivos.length > 0) {
         talleSection.style.display = 'block';
         document.getElementById('talles-container').innerHTML = tallesActivos.map(t =>
-            `<button class="talle-btn" onclick="seleccionarTalle('${t}', this)">${t}</button>`
+            `<button class="talle-btn" onclick="seleccionarTalle('${escJsAttr(t)}', this)">${esc(t)}</button>`
         ).join('');
     } else {
         talleSection.style.display = 'none';
@@ -4840,7 +4849,7 @@ function abrirModal(id) {
             `<div style="width:100%;margin-bottom:8px"><div style="font-size:12px;font-weight:600;margin-bottom:5px">${String(l.nombre).replace(/</g, '&lt;')}</div><div class="talles">${l.opciones.map(o =>
                 `<button class="talle-btn" data-l="${li}" data-n="${String(l.nombre).replace(/"/g, '&quot;')}" data-v="${String(o).replace(/"/g, '&quot;')}" onclick="seleccionarLineaTienda(this)">${String(o).replace(/</g, '&lt;')}</button>`).join('')}</div></div>`
         ).join('') : variantesActivas.map(v =>
-            `<button class="talle-btn" onclick="seleccionarVariante('${v.replace(/'/g, "\\'")}', this)">${v}</button>`
+            `<button class="talle-btn" onclick="seleccionarVariante('${escJsAttr(v)}', this)">${esc(v)}</button>`
         ).join('');
     } else {
         varianteSection.style.display = 'none';
@@ -4852,7 +4861,7 @@ function abrirModal(id) {
     if (coloresActivos.length > 0) {
         colorSection.style.display = 'block';
         document.getElementById('colores-container').innerHTML = coloresActivos.map(c =>
-            `<button class="talle-btn" onclick="seleccionarColor('${c.replace(/'/g, "\\'")}', this)">${c}</button>`
+            `<button class="talle-btn" onclick="seleccionarColor('${escJsAttr(c)}', this)">${esc(c)}</button>`
         ).join('');
     } else {
         colorSection.style.display = 'none';
@@ -5706,7 +5715,12 @@ async function enviarPedidoConDatos() {
         color:       i.color || null,
         molderia:    i.molderia || null, // 🆕 Hombre/Mujer — Indumentaria (Remeras Premium brn)
         catalogo:    _catalogoRealDe(i),
-        precioCosto: 0 // el costo mayorista real lo calcula index.html/mas-categorias.html contra el Worker preciosmayoristasrevendedores al aprobar el pedido
+        precioCosto: 0, // el costo mayorista real lo calcula index.html/mas-categorias.html contra el Worker preciosmayoristasrevendedores al aprobar el pedido
+        // 🔒 NUEVO: id REAL del combo en Firestore (combosydescuentos), si este
+        // ítem viene de un combo — permite al backend validar su precio contra
+        // el combo guardado en vez de contra el costo mayorista de cada
+        // producto por separado (ver workerwebcliente_worker_CORREGIDO.js).
+        comboRealId: i.comboRealId || null
     }));
 
     // Se mantienen los arrays paralelos "productos"/"cantidades"/
@@ -6247,9 +6261,9 @@ function abrirCatalogoEnPromocion() {
             return `
             <div class="product-card" onclick="abrirModal(${p.id})" style="position:relative;cursor:pointer;">
                 ${badgeDescuentoHtml(p)}
-                <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;">
+                <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;">
                 <div style="padding:6px 2px;">
-                    <div style="font-size:12.5px;font-weight:600;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${p.nombre}</div>
+                    <div style="font-size:12.5px;font-weight:600;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(p.nombre)}</div>
                     <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
                         <span style="font-size:12px;color:var(--text-light);text-decoration:line-through;">${formatPrice(precioAntes)}</span>
                         <span style="font-size:14px;font-weight:800;color:var(--color-precio, var(--primary));">${formatPrice(p.precioFinal)}</span>
@@ -6278,9 +6292,9 @@ function abrirRegalosModal() {
         grid.innerHTML = regalos.map(p => `
             <div class="product-card" style="position:relative;">
                 <div style="position:absolute;top:6px;left:6px;background:#16a34a;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;z-index:3;box-shadow:0 1px 4px rgba(0,0,0,.25);">Gratis</div>
-                <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">
+                <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">
                 <div style="padding:6px 2px;">
-                    <div style="font-size:12.5px;font-weight:600;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${p.nombre}</div>
+                    <div style="font-size:12.5px;font-weight:600;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(p.nombre)}</div>
                     <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
                         <span style="font-size:12px;color:var(--text-light);text-decoration:line-through;">${formatPrice(p.precioFinal)}</span>
                         <span style="font-size:14px;font-weight:800;color:#16a34a;">Gratis</span>
@@ -6441,7 +6455,7 @@ function enviarComboAlCarrito(index) {
         acumulado += precio;
         const producto = Object.assign({}, it.base, { precioFinal: precio });
         carrito.push({ key: comboId + '-' + it.base.id, producto, qty: 1, talle: (_selCombo[it.base.id] || {}).talle || null, variante: (_selCombo[it.base.id] || {}).variante || null, color: (_selCombo[it.base.id] || {}).color || null, molderia: (_selCombo[it.base.id] || {}).molderia || null,
-            comboId, comboNombre: (c.productos || []).map(x => x.nombre).join(' + '), precioAntes: it.antes });
+            comboId, comboRealId: c.id || null, comboNombre: (c.productos || []).map(x => x.nombre).join(' + '), precioAntes: it.antes });
     });
     actualizarContadorCarrito();
     cerrarComboDetalle();
@@ -6500,7 +6514,7 @@ function verComboDetalle(index) {
         const precio = _precioVentaProductoCombo(p);
         return `<div style="border:1px solid var(--border);border-radius:10px;padding:8px;display:flex;flex-direction:column;background:var(--surface);">
             <img src="${resolveImgUrl(p.imagen)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;">
-            <div style="font-size:12px;font-weight:600;line-height:1.3;margin:6px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${p.nombre}</div>
+            <div style="font-size:12px;font-weight:600;line-height:1.3;margin:6px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(p.nombre)}</div>
             ${precio > 0 ? `<div style="font-size:11.5px;color:var(--text-light);text-decoration:line-through;">${formatPrice(precio)}</div>` : ''}
             ${necesita ? `<div style="font-size:10.5px;margin-top:3px;color:${eleg ? '#16a34a' : 'var(--text-light)'};">${eleg ? '✓ ' + String(eleg).replace(/</g, '&lt;') : 'Falta elegir'}</div>` : ''}
             ${real ? `<button type="button" class="add-btn" style="width:100%;margin-top:auto;" onclick="abrirModalCombo(${p.id})">Ver más</button>` : ''}
@@ -6696,8 +6710,8 @@ function abrirPromoDetail() {
             : precioHtmlConPromo(p);
         return `<div class="pd-card">
             ${etiqueta}
-            <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="this.style.display='none'">
-            <div class="pd-card-name">${p.nombre}</div>
+            <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" onerror="this.style.display='none'">
+            <div class="pd-card-name">${esc(p.nombre)}</div>
             <div class="pd-card-price">${precio}</div>
         </div>`;
     };
@@ -6785,9 +6799,9 @@ function mostrarGiftModal(g) {
     document.getElementById('giftSub').textContent = `Elegí 1 producto de regalo dentro del rango configurado.`;
     grid.innerHTML = elegibles.map(p => `
         <div class="gift-card" onclick="elegirRegalo(${p.id})">
-            <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}"
+            <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}"
                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect fill=%22%23f5f5f5%22 width=%22100%22 height=%22100%22/%3E%3C/svg%3E'">
-            <div class="gift-card-name">${p.nombre}</div>
+            <div class="gift-card-name">${esc(p.nombre)}</div>
             <div class="gift-card-price">Valor: ${formatPrice(p.precioFinal)}</div>
         </div>
     `).join('');
