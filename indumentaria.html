@@ -5152,7 +5152,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                         item.variante ? 'Variante: ' + item.variante : null,
                         item.color ? 'Color: ' + item.color : null
                     ].filter(Boolean).join(' · ');
-                    const talleText = detalle ? ` · ${detalle}` : '';
+                    const talleText = detalle ? ` · ${esc(detalle)}` : '';
                     const precioVenta = item.precio || 0;
                     const desdeCatalogo = buscarPrecioMayoristaCatalogo(item);
                     const precioCosto = (desdeCatalogo !== null && desdeCatalogo !== undefined)
@@ -5166,10 +5166,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     htmlGrupo += `
                     <div class="cart-item" style="position:relative;">
                         <div class="cart-item-image">
-                            <img src="${resolveImgUrl(item.imagen)}" alt="${item.nombre}" onerror="fallbackProductImage(this, '${item.imagen}')">
+                            <img src="${resolveImgUrl(item.imagen)}" alt="${esc(item.nombre)}" onerror="fallbackProductImage(this, '${item.imagen}')">
                         </div>
                         <div class="cart-item-details">
-                            <div class="cart-item-name">${item.nombre}${talleText}</div>
+                            <div class="cart-item-name">${esc(item.nombre)}${talleText}</div>
                             <div style="font-size:12px;color:var(--text-light);margin:2px 0;">Cantidad: <b style="color:var(--text);">${item.cantidad}</b></div>
                             <div style="font-size:12px;color:var(--text-light);margin:1px 0;">Precio de costo: <b style="color:var(--primary);">$${precioCosto.toLocaleString('es-AR')}</b></div>
                             <div style="font-size:12px;color:var(--text-light);margin:1px 0;">Precio venta: <b style="color:var(--text);">$${precioVenta.toLocaleString('es-AR')}</b></div>
@@ -6001,7 +6001,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
         function _etiquetaVariante(c) {
             const nombreProducto = c.productNombre || 'este producto';
-            return `${c.valor || ''} de "${nombreProducto}"`.trim();
+            return `${esc(c.valor || '')} de "${esc(nombreProducto)}"`.trim();
         }
 
         function _carruselAvisoCambioStockHtml(items) {
@@ -6297,10 +6297,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     <div class="product-image" onclick="openZoom('${p.imagen}')" style="position:relative;">
                         ${stockOverlayHtml(catEf, p.id)}
                         <div class="zoom-icon">🔍</div>
-                        <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="fallbackProductImage(this, '${p.imagen}')">
+                        <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${p.imagen}')">
                     </div>
                     <div class="product-info">
-                        <div class="product-name">${p.nombre}</div>
+                        <div class="product-name">${esc(p.nombre)}</div>
                         <div class="product-price">
                             <div class="price-current">$${precioMostrado.toLocaleString()}</div>
                         </div>
@@ -6354,7 +6354,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             return productos.slice(0, 8).map((p, i) => {
                 const esMedio = i === medio;
                 const tam = esMedio ? '76px' : '54px';
-                return `<img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="fallbackProductImage(this, '${p.imagen}')"
+                return `<img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${p.imagen}')"
                     style="width:${tam};height:${tam};object-fit:cover;border-radius:10px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:all .2s;${esMedio ? 'z-index:2;transform:translateY(-4px);' : 'opacity:.85;'}">`;
             }).join('');
         }
@@ -6393,8 +6393,8 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             titulo.textContent = seAgregaron ? 'Productos disponibles de nuevo' : 'Productos quitados del stock';
             lista.innerHTML = productos.map(p => `
                 <div style="display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--gray-light);">
-                    <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="fallbackProductImage(this, '${p.imagen}')" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;">
-                    <span style="font-size:12.5px;color:var(--text);line-height:1.3;">${p.nombre}</span>
+                    <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${p.imagen}')" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+                    <span style="font-size:12.5px;color:var(--text);line-height:1.3;">${esc(p.nombre)}</span>
                 </div>`).join('');
             modal.classList.add('active');
         }
@@ -8482,7 +8482,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     const pUnit = Number(i.precio || i.precioFinal || 0);
                     const detalle = [i.talle ? 'T.'+i.talle : null, i.variante ? 'Var: '+i.variante : null].filter(Boolean).join(' · ');
                     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0;">${window._pedImg ? window._pedImg(i) : ''}
-                        <span style="font-size:13px;color:var(--text);flex:1;min-width:0;padding-right:10px;line-height:1.3;">${Number(i.cantidad||1)} × ${i.nombre||''}${detalle ? ' · '+detalle : ''}</span>
+                        <span style="font-size:13px;color:var(--text);flex:1;min-width:0;padding-right:10px;line-height:1.3;">${Number(i.cantidad||1)} × ${esc(i.nombre||'')}${detalle ? ' · '+esc(detalle) : ''}</span>
                         <span style="font-size:13px;font-weight:700;color:var(--primary);white-space:nowrap;">${fmt(pUnit)}</span>
                     </div>`;
                 }).join('');
@@ -8501,7 +8501,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     <div onclick="(function(btn){var card=btn.parentElement;var body=card.querySelector('.pr-body');var arrow=btn.querySelector('.pr-arrow');var open=body.style.display!=='none';body.style.display=open?'none':'block';arrow.style.transform=open?'':'rotate(180deg)';btn.style.borderBottom=open?'1px solid transparent':'1px solid var(--border)';})(this)"
                          style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;user-select:none;gap:8px;background:#fafafa;border-bottom:1px solid transparent;">
                         <div style="min-width:0;flex:1;overflow:hidden;">
-                            <div style="font-weight:700;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${nombre}</div>
+                            <div style="font-weight:700;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(nombre)}</div>
                             ${fechaStr ? `<div style="font-size:11px;color:var(--text-light);margin-top:1px;">${fechaStr}</div>` : ''}
                         </div>
                         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -11539,7 +11539,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             modal.innerHTML = `
                 <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
                     <div class="modal-header"><h2 class="modal-title">Modificar precio</h2></div>
-                    <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:8px;">${producto.nombre}</p>
+                    <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:8px;">${esc(producto.nombre)}</p>
                     <div style="background:var(--gray-light);border-radius:var(--radius);padding:12px;margin-bottom:12px;font-size:13px;color:var(--text-light);line-height:1.8;">
                         <div style="display:flex;align-items:center;gap:6px;">Precio base: <strong style="color:var(--text);">$${producto.precio.toLocaleString()}</strong>
                             <button type="button" onclick="openConfigTiendaModal && openConfigTiendaModal()" title="Configurar precios" style="margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer;color:var(--text-light);">
@@ -14167,7 +14167,7 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             cont.innerHTML = `
                 <div style="display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-behavior:smooth;">
                     ${seleccionados.map(p => `
-                        <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" title="${p.nombre}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:48px;height:48px;flex:0 0 auto;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f5f5f5;">
+                        <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" title="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:48px;height:48px;flex:0 0 auto;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f5f5f5;">
                     `).join('')}
                 </div>
                 <button type="button" onclick="abrirVerCombo()" style="width:100%;background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;padding:4px;text-align:center;">Ver combo (${seleccionados.length})</button>`;
@@ -14184,7 +14184,7 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             if (!cont) return;
             if (!productos.length) { cont.innerHTML = ''; return; }
             cont.innerHTML = productos.map(p => `
-                <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" title="${p.nombre}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:44px;height:44px;flex:0 0 auto;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f5f5f5;">
+                <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" title="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:44px;height:44px;flex:0 0 auto;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#f5f5f5;">
             `).join('');
         }
 
@@ -14198,8 +14198,8 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
                         ${marcado ? '<span style="color:#fff;font-size:13px;line-height:1;">✓</span>' : ''}
                     </div>
                     <input type="checkbox" ${marcado ? 'checked' : ''} onchange="toggleComboProducto(${p.id}, this.checked)" style="position:absolute;inset:0;opacity:0;cursor:pointer;z-index:3;">
-                    <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f5f5f5;">
-                    <div style="padding:6px 8px;font-size:11.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${p.nombre}</div>
+                    <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f5f5f5;">
+                    <div style="padding:6px 8px;font-size:11.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${esc(p.nombre)}</div>
                 </label>`;
         }
 
@@ -14357,8 +14357,8 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             grid.innerHTML = seleccionados.map(p => `
                 <div style="position:relative;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">
                     <button type="button" onclick="quitarProductoDelCombo(${p.id})" aria-label="Quitar del combo" style="position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#fef2f2;color:#b91c1c;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;">${_COMBO_ICO_ELIMINAR}</button>
-                    <img src="${resolveImgUrl(p.imagen)}" alt="${p.nombre}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f5f5f5;">
-                    <div style="padding:6px 8px;font-size:11px;line-height:1.3;word-wrap:break-word;overflow-wrap:break-word;">${p.nombre}</div>
+                    <img src="${resolveImgUrl(p.imagen)}" alt="${esc(p.nombre)}" onerror="fallbackProductImage(this, '${(p.imagen||'').replace(/'/g,"\\'")}')" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f5f5f5;">
+                    <div style="padding:6px 8px;font-size:11px;line-height:1.3;word-wrap:break-word;overflow-wrap:break-word;">${esc(p.nombre)}</div>
                 </div>`).join('');
         }
 
@@ -14540,7 +14540,7 @@ async function _copiarEnlaceItem(url) {
                 html += combos.map(c => `
                     <div class="cpl-item" data-tipo="combo">
                         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;">
-                            <div style="flex:1;min-width:0;">${c.productos.map(p => `<div style="font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${p.nombre}">${p.nombre}</div>`).join('')}</div>
+                            <div style="flex:1;min-width:0;">${c.productos.map(p => `<div style="font-size:10.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${esc(p.nombre)}">${esc(p.nombre)}</div>`).join('')}</div>
                             ${itemOnOffToggleHtml('combo', c.id, c.activo, cat)}
                         </div>
                         <div style="color:var(--text-light);margin-bottom:6px;">Precio final: <strong style="color:var(--primary);">$${c.precioFinal.toLocaleString()}</strong> · Ganancia: $${c.ganancia.toLocaleString()}</div>
@@ -14926,12 +14926,12 @@ async function _copiarEnlaceItem(url) {
             card.style.cssText = 'flex:0 0 140px;scroll-snap-align:start;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;';
             card.innerHTML = `
                 <div style="width:140px;height:120px;background:#f1f5f9;overflow:hidden;display:flex;align-items:center;justify-content:center;">
-                    <img src="${imgSrc}" alt="${p.nombre}" loading="lazy"
+                    <img src="${imgSrc}" alt="${esc(p.nombre)}" loading="lazy"
                         style="width:100%;height:100%;object-fit:cover;display:block;"
                         onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\\'font-size:28px;\\'>🧴</span>'">
                 </div>
                 <div style="padding:8px 10px 10px;">
-                    <div style="font-size:11px;font-weight:600;color:#1e293b;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${p.nombre}</div>
+                    <div style="font-size:11px;font-weight:600;color:#1e293b;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">${esc(p.nombre)}</div>
                     <div style="font-size:13px;font-weight:800;color:#0066ff;margin-top:5px;">${precioFmt}</div>
                 </div>
             `;
