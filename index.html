@@ -3514,7 +3514,7 @@ function avisoModal(mensaje, titulo) {
     // (antes cualquiera que supiera el codigoVendedor público + un pedidoId
     // podía marcar pedidos ajenos como aprobados/entregados sin credencial).
     'workerwebcliente.tuweb.workers.dev': { ruta: /^\/(slug|logistica\/estado)$/, soloPost: true },
-    'combosydescuentos.tuweb.workers.dev': { ruta: /^\/(combo|combo\/toggle|combo\/eliminar|promocion|promocion\/toggle|promocion\/eliminar|slug)$/, soloPost: true },
+    'combosydescuentos.tuweb.workers.dev': { ruta: /^\/(combo|combo\/toggle|combo\/eliminar|combos|promocion|promocion\/toggle|promocion\/eliminar|promociones|slug)$/, soloPost: false },
     // 🔒 NUEVO: preciomanual ahora exige sesión del propio revendedor en el
     // POST (antes cualquiera podía pisar el precio/promo de OTRO revendedor
     // sin ninguna credencial). Esta regla hace que el token se adjunte solo,
