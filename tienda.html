@@ -4503,7 +4503,11 @@ async function iniciarTienda() {
     // revendedor, sin importar lo que el revendedor haya configurado.
     let _stockGlobalPlataforma = {};
     try {
-        const resStockGlobal = await fetch('https://panelgestionestados.tuweb.workers.dev/api/stock-global');
+        // 🔒 FIX: mismo problema ya corregido en otros fetch de esta función —
+        // sin "no-store" quedaba cacheado (sobre todo en navegadores internos de
+        // WhatsApp/Instagram) y un producto que el dueño de la plataforma dio de
+        // baja seguía mostrándose y pudiéndose pedir indefinidamente para ese cliente.
+        const resStockGlobal = await fetch('https://panelgestionestados.tuweb.workers.dev/api/stock-global?_t=' + Date.now(), { cache: 'no-store' });
         const dataStockGlobal = await resStockGlobal.json();
         if (dataStockGlobal && dataStockGlobal.ok) _stockGlobalPlataforma = dataStockGlobal.stock || {};
     } catch(_e) { /* si falla, se sigue solo con el stock del revendedor */ }
