@@ -7897,8 +7897,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
         async function _chequearAntesDeIrA(nicho, url) {
             if (await _nichoEstaBloqueado(nicho)) {
                 if (await _yaActivoEnCategoria(nicho)) {
+                    // 🔒 FIX: antes se navegaba en el mismo tick que se mostraba
+                    // el modal, así que el aviso "no bloqueante" nunca llegaba a
+                    // pintarse (el navegador ya estaba abandonando la página).
+                    // Ahora se espera un momento para que el aviso se vea antes
+                    // de continuar — sigue sin bloquear la navegación.
                     mostrarCategoriaPausadaActivoModal(nicho);
-                    window.location.href = url;
+                    setTimeout(() => { window.location.href = url; }, 1800);
                     return;
                 }
                 mostrarCategoriaPausadaModal(nicho);
@@ -9860,6 +9865,14 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                     if (typeof turnstile !== 'undefined' && document.getElementById('turnstile-login-auth')) {
                         clearInterval(esperarLibreria);
                         window._turnstileLoginAuthResolve = resolve;
+                        // 🔒 FIX: mismo fix que ya tiene obtenerTokenTurnstile() —
+                        // si el widget ya se había ejecutado antes (intento previo
+                        // fallido), volver a ejecutarlo sin resetear podía no
+                        // devolver un token válido nuevo, y el login por
+                        // código+contraseña fallaba en el segundo intento.
+                        try {
+                            turnstile.reset('#turnstile-login-auth');
+                        } catch (_e) {}
                         try {
                             turnstile.execute('#turnstile-login-auth');
                         } catch (_e) { resolve(null); }
@@ -11131,8 +11144,16 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             document.querySelectorAll('#shoes-category-section .category-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
-            event.target.classList.add('active');
-            
+            // 🔒 FIX: event.target no siempre es el botón de categoría real —
+            // cuando esta función se llama desde el modal "Próximamente" de
+            // Zapatillas para Niños (botón "Volver a Adultos" o click en el
+            // fondo), event.target es ESE botón/fondo, no la pestaña
+            // "Importadas"/"Importadas G5", y ninguna pestaña quedaba marcada
+            // como activa. Ahora se busca el botón correcto por su categoría.
+            const btnActivo = document.querySelector(`#shoes-category-section .category-btn[onclick*="'${categoria}'"]`);
+            if (btnActivo) btnActivo.classList.add('active');
+            else if (typeof event !== 'undefined' && event.target && event.target.classList.contains('category-btn')) event.target.classList.add('active');
+
             // Sincronizar filter-btns: poner activo el que corresponde (Todo)
             document.querySelectorAll('.filter-btn').forEach((btn, idx) => {
                 btn.classList.toggle('active', idx === 0);
@@ -14993,7 +15014,8 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             document.querySelectorAll('.rango-config-row').forEach(row => {
                 const de   = Number(row.querySelector('.rango-de').value) || 0;
                 const hasta = Number(row.querySelector('.rango-hasta').value);
-                const pct   = Number(row.querySelector('.rango-pct').value);
+                const pctRaw = row.querySelector('.rango-pct').value;
+                const pct   = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -15001,7 +15023,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen sin
+                // que el revendedor lo haya pedido. Ahora se exige que el
+                // campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             rangos.sort((a, b) => a.hasta - b.hasta);
             // Color de tienda (por categoría)
@@ -15417,7 +15445,8 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             document.querySelectorAll('.rango-config-row').forEach(row => {
                 const de = Number(row.querySelector('.rango-de')?.value) || 0;
                 const hasta = Number(row.querySelector('.rango-hasta')?.value) || 0;
-                const pct = Number(row.querySelector('.rango-pct')?.value);
+                const pctRaw = row.querySelector('.rango-pct')?.value || '';
+                const pct = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -15425,7 +15454,13 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen sin
+                // que el revendedor lo haya pedido. Ahora se exige que el
+                // campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             let totalGanancia = 0;
             productosConfig.forEach(p => {
@@ -18181,7 +18216,8 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             document.querySelectorAll('#promoRangosContainer .promo-row').forEach(row => {
                 const de = Number(row.querySelector('.pr-de').value) || 0;
                 const hasta = Number(row.querySelector('.pr-hasta').value);
-                const pct = Number(row.querySelector('.pr-pct').value);
+                const pctRaw = row.querySelector('.pr-pct').value;
+                const pct = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -18189,7 +18225,15 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen/
+                // descuento sin que el revendedor lo haya pedido, y además
+                // esto hacía que guardarPromocion() nunca detectara un
+                // formulario realmente vacío (rangos.length nunca daba 0).
+                // Ahora se exige que el campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             rangos.sort((a, b) => a.hasta - b.hasta);
             let promos = {};
@@ -18938,7 +18982,8 @@ async function _copiarEnlaceItem(url) {
             document.querySelectorAll('#promoRangosContainer .promo-row').forEach(row => {
                 const de = Number(row.querySelector('.pr-de').value) || 0;
                 const hasta = Number(row.querySelector('.pr-hasta').value);
-                const pct = Number(row.querySelector('.pr-pct').value);
+                const pctRaw = row.querySelector('.pr-pct').value;
+                const pct = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -18946,7 +18991,15 @@ async function _copiarEnlaceItem(url) {
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen/
+                // descuento sin que el revendedor lo haya pedido, y además
+                // esto hacía que guardarPromocion() nunca detectara un
+                // formulario realmente vacío (rangos.length nunca daba 0).
+                // Ahora se exige que el campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             rangos.sort((a, b) => a.hasta - b.hasta);
             if (rangos.length === 0 && !_promoGiftDraft) {
