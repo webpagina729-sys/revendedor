@@ -8517,6 +8517,14 @@ function catalogoEfectivoMultishop(p) {
         // lado del servidor los "agregados" que YA le mostró a este código (ver
         // run() más abajo) — antes esto dependía 100% del localStorage del
         // navegador, que iOS/Safari puede borrar solo y hacía reaparecer avisos viejos.
+        // 🔒 FIX: esc() estaba declarada con "const" dentro de un bloque interno
+        // (if (!window.__naInit) {...} dentro de este .then()), por lo que no era
+        // visible para renderGridGenerico/updateCartDisplay/renderPedidosRecibidos/etc,
+        // que están definidas fuera de ese bloque — toda llamada a esc(...) desde esas
+        // funciones tiraba "ReferenceError: esc is not defined". Se agrega acá, a nivel
+        // superior del script, para que esas funciones ya existentes puedan encontrarla
+        // (mismo criterio que index.html ya usa en _escPedidosRecibidos, línea ~11670).
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
         fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/catalogo?categoria=todas&codigo=' + encodeURIComponent(localStorage.getItem('codigoVendedorLocal') || localStorage.getItem('codigoRevendedorValidado') || ''))
             .then(r => r.json())
             .then(data => {
@@ -12982,6 +12990,13 @@ function catalogoEfectivoMultishop(p) {
         function closeWhatsappConfirmModal(e) {
             if (e && e.target.id !== 'whatsappConfirmModal') return;
             document.getElementById('whatsappConfirmModal').classList.remove('active');
+            // 🔒 FIX: si el usuario cancela sin guardar el WhatsApp, había que
+            // limpiar las acciones pendientes — si no, quedaban "pegadas" y se
+            // disparaban solas más adelante si el WhatsApp terminaba guardándose
+            // por otra vía (ej. "Aplicar" en Configurar mi tienda).
+            window._pendingCopiarEnlaceTiendaGuardada = null;
+            window._pendingAbrirCompartirTiendaGuardada = null;
+            window._pendingAbrirVerTiendaCat = undefined;
         }
         function toggleSexoDrawer() {
             const drawer = document.getElementById('sexo-drawer');
@@ -13074,6 +13089,13 @@ function catalogoEfectivoMultishop(p) {
                 const pendiente = window._pendingCopiarEnlaceTiendaGuardada;
                 window._pendingCopiarEnlaceTiendaGuardada = null;
                 setTimeout(() => window.copiarEnlaceTiendaGuardada(pendiente.cat, pendiente.btn), 150);
+            }
+            // 🔒 FIX: retomar la acción correcta cuando el modal se abrió desde
+            // el ícono de "Compartir" (popup), no solo desde "Copiar enlace".
+            if (window._pendingAbrirCompartirTiendaGuardada) {
+                const pendiente = window._pendingAbrirCompartirTiendaGuardada;
+                window._pendingAbrirCompartirTiendaGuardada = null;
+                setTimeout(() => window.abrirCompartirTiendaGuardada(pendiente.cat, pendiente.btn), 150);
             }
         }
 
@@ -14130,7 +14152,8 @@ function catalogoEfectivoMultishop(p) {
             document.querySelectorAll('.rango-config-row').forEach(row => {
                 const de   = Number(row.querySelector('.rango-de').value) || 0;
                 const hasta = Number(row.querySelector('.rango-hasta').value);
-                const pct   = Number(row.querySelector('.rango-pct').value);
+                const pctRaw = row.querySelector('.rango-pct').value;
+                const pct   = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -14138,7 +14161,13 @@ function catalogoEfectivoMultishop(p) {
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen sin
+                // que el revendedor lo haya pedido. Ahora se exige que el
+                // campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             rangos.sort((a, b) => a.hasta - b.hasta);
             // Color de tienda (por categoría)
@@ -14522,7 +14551,8 @@ function catalogoEfectivoMultishop(p) {
             document.querySelectorAll('.rango-config-row').forEach(row => {
                 const de = Number(row.querySelector('.rango-de')?.value) || 0;
                 const hasta = Number(row.querySelector('.rango-hasta')?.value) || 0;
-                const pct = Number(row.querySelector('.rango-pct')?.value);
+                const pctRaw = row.querySelector('.rango-pct')?.value || '';
+                const pct = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -14530,7 +14560,13 @@ function catalogoEfectivoMultishop(p) {
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen sin
+                // que el revendedor lo haya pedido. Ahora se exige que el
+                // campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             let totalGanancia = 0;
             productosConfig.forEach(p => {
@@ -14751,7 +14787,13 @@ function catalogoEfectivoMultishop(p) {
             // esto, el flag quedaba "pegado" y contaminaba el próximo guardado
             // de margen de una categoría completa.
             if (typeof restaurarCatalogTrasSubBelleza === 'function') restaurarCatalogTrasSubBelleza();
-            renderProducts();
+            // 🔒 FIX: usaba renderProducts() a secas, que solo redibuja el catálogo
+            // "general" (perfumes). Para calzados/bazar/jugueteria/libreria/multishop
+            // la grilla quedaba con precios/márgenes viejos en pantalla hasta cambiar
+            // de catálogo o recargar, aunque la config ya se había borrado bien.
+            // _refrescarGridActual() (mismo criterio que _guardarPrecioTiendaGeneral)
+            // elige el render correcto según window.currentCatalog.
+            _refrescarGridActual();
             if (typeof window.refrescarMisTiendasFab === 'function') window.refrescarMisTiendasFab();
 
             // Toast de confirmación con estética de la web, en vez de toastWa() nativo
@@ -16429,7 +16471,13 @@ window.abrirCompartirTiendaGuardada = function(cat, btn, ev) {
     let waGuardado = (_lsGet('whatsappRevendedor') || '').replace(/\D/g, '');
     if (!waGuardado || waGuardado.length < 10) {
         if (typeof window.openWhatsappConfirmModal === 'function') {
-            window._pendingCopiarEnlaceTiendaGuardada = { cat, btn };
+            // 🔒 FIX: antes usaba la MISMA variable que copiarEnlaceTiendaGuardada
+            // (_pendingCopiarEnlaceTiendaGuardada), así que al guardar el WhatsApp
+            // el código de abajo siempre retomaba la acción "copiar enlace" aunque
+            // el usuario hubiera tocado el ícono de "Compartir" (popup con
+            // Copiar/WhatsApp/otras redes). Variable propia para distinguir cuál
+            // acción retomar.
+            window._pendingAbrirCompartirTiendaGuardada = { cat, btn };
             window.openWhatsappConfirmModal();
             return;
         }
@@ -17133,7 +17181,8 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             document.querySelectorAll('#promoRangosContainer .promo-row').forEach(row => {
                 const de = Number(row.querySelector('.pr-de').value) || 0;
                 const hasta = Number(row.querySelector('.pr-hasta').value);
-                const pct = Number(row.querySelector('.pr-pct').value);
+                const pctRaw = row.querySelector('.pr-pct').value;
+                const pct = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -17141,7 +17190,15 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen/
+                // descuento sin que el revendedor lo haya pedido, y además
+                // esto hacía que guardarPromocion() nunca detectara un
+                // formulario realmente vacío (rangos.length nunca daba 0).
+                // Ahora se exige que el campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             rangos.sort((a, b) => a.hasta - b.hasta);
             let promos = {};
@@ -17889,7 +17946,8 @@ async function _copiarEnlaceItem(url) {
             document.querySelectorAll('#promoRangosContainer .promo-row').forEach(row => {
                 const de = Number(row.querySelector('.pr-de').value) || 0;
                 const hasta = Number(row.querySelector('.pr-hasta').value);
-                const pct = Number(row.querySelector('.pr-pct').value);
+                const pctRaw = row.querySelector('.pr-pct').value;
+                const pct = Number(pctRaw);
                 // 🔧 FIX: si el revendedor deja "Hasta $" vacío pensando que
                 // significa "sin límite", antes la fila se descartaba en
                 // silencio (hasta quedaba en 0, que no pasaba "hasta > 0") y
@@ -17897,7 +17955,15 @@ async function _copiarEnlaceItem(url) {
                 // compartido terminaba siendo el de costo. Ahora un "Hasta"
                 // vacío/0 se guarda como "sin límite superior" en vez de
                 // perderse.
-                if (pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
+                // 🔒 FIX: Number('') es 0, así que "pct >= 0" daba true
+                // incluso con el campo de % vacío — la fila en blanco que se
+                // inserta por defecto al abrir el modal se guardaba como
+                // "0% para todo el rango de precios", anulando el margen/
+                // descuento sin que el revendedor lo haya pedido, y además
+                // esto hacía que guardarPromocion() nunca detectara un
+                // formulario realmente vacío (rangos.length nunca daba 0).
+                // Ahora se exige que el campo tenga contenido real.
+                if (pctRaw.trim() !== '' && pct >= 0) rangos.push({ de, hasta: hasta > 0 ? hasta : 999999999, porcentaje: pct });
             });
             rangos.sort((a, b) => a.hasta - b.hasta);
             if (rangos.length === 0 && !_promoGiftDraft) {
