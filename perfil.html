@@ -328,6 +328,12 @@
                         Editar Datos
                     </button>
                 </div>
+                <!-- 🆕 Publicar en la red social: este script se arma solo (crea sus propios
+                     botones acá adentro) usando la sesión de Firebase que ya está abierta en
+                     esta página. No depende de nada más de perfil.html. -->
+                <div id="rwPublicarAqui" style="margin-top:14px;"></div>
+                <script src="https://redsocialworker.tuweb.workers.dev/publicador.js" charset="utf-8"
+                    data-api="https://redsocialworker.tuweb.workers.dev" data-lugar="#rwPublicarAqui" defer></script>
             </div>
 
             <div class="card">
@@ -742,6 +748,7 @@ async function guardarMetaMensual() {
             actualizarBarraMeta();
             document.getElementById('metaInput').value = '';
             toast('Meta mensual guardada.');
+            window.RWPublicador?.sincronizar();
         } else {
             toast(j.error || 'No se pudo guardar la meta.');
         }
@@ -1179,6 +1186,7 @@ async function guardarEditarDatos() {
         toast('Datos guardados correctamente.');
         cerrarEditarDatosModal();
         cargarPerfil();
+        window.RWPublicador?.sincronizar();
     } catch (e) {
         errEl.textContent = 'Error de conexión. Probá de nuevo.';
         errEl.style.display = 'block';
