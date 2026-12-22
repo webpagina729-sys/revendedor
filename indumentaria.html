@@ -8226,7 +8226,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 totalFinal: Number(raw.total || raw.totalFinal || items.reduce((s,i)=>s+i.precio*i.cantidad,0)),
                 costoTotal:    Number(raw.costoTotal || 0),
                 gananciaTotal: Number(raw.gananciaTotal || 0),
-                estadoAprobacion: raw.estadoAprobacion || raw.estado || 'pendiente',
+                estadoAprobacion: raw.estadoAprobacion || (/aprobad|pagado|entregado/i.test(String(raw.estado || '')) ? 'aprobado' : (raw.estado || 'pendiente')),
                 fechaCreacion: raw.fecha ? { toDate: () => new Date(raw.fecha + ' ' + (raw.hora||'')) } : null,
                 nicho: nichoPedido,
                 // 🔑 NUEVO: elección de entrega del cliente en tienda.html.
