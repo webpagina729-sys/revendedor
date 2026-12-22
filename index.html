@@ -11483,7 +11483,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 // worker, no se recalculan en ningún punto del flujo.
                 costoTotal:    Number(raw.costoTotal || 0),
                 gananciaTotal: Number(raw.gananciaTotal || 0),
-                estadoAprobacion: raw.estadoAprobacion || raw.estado || 'pendiente',
+                estadoAprobacion: raw.estadoAprobacion || (/aprobad|pagado|entregado/i.test(String(raw.estado || '')) ? 'aprobado' : (raw.estado || 'pendiente')),
                 fechaCreacion: raw.fecha ? { toDate: () => new Date(raw.fecha + ' ' + (raw.hora||'')) } : null,
                 // 🔑 Categoría real del pedido — viene de tienda.html a nivel
                 // de pedido completo (raw.nicho), NO por producto. Antes esto
