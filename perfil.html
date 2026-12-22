@@ -462,6 +462,20 @@
     </div>
 </div>
 
+<!-- ===== MODAL: VER DATOS PRIVADOS (email/CUIT/dirección) SIN SESIÓN DE FIREBASE ===== -->
+<div class="modal-overlay" id="verDatosPrivadosModal">
+    <div class="modal-content" style="max-width:380px;">
+        <h2>Ver email, CUIT y dirección</h2>
+        <p style="font-size:13px;color:var(--text-light);line-height:1.55;margin-bottom:14px;">Por seguridad, para mostrar estos datos necesitamos confirmar tu contraseña de seguridad.</p>
+        <div class="modal-error" id="vdpError"></div>
+        <div class="campo"><label>Contraseña de seguridad</label><input type="password" id="vdpClave"></div>
+        <div class="modal-acciones">
+            <button class="btn-secundario" onclick="cerrarVerDatosPrivadosModal(true)">Ahora no</button>
+            <button class="btn-primario" id="btnVerDatosPrivados" onclick="confirmarVerDatosPrivados()">Ver mis datos</button>
+        </div>
+    </div>
+</div>
+
 <!-- ===== MODAL 1: AVISO DE ELIMINAR CUENTA ===== -->
 <div class="modal-overlay" id="eliminarCuentaModal1">
     <div class="modal-content" style="max-width:380px;">
@@ -601,13 +615,63 @@ async function cargarPerfil() {
         const fbUser = firebase.auth().currentUser;
         const headers = {};
         if (fbUser) { try { headers['Authorization'] = 'Bearer ' + (await fbUser.getIdToken()); } catch(_) {} }
+        // 🆕 Sin sesión de Firebase (p. ej. "recordarme" por código), si ya
+        // se verificó la contraseña de seguridad antes en esta pestaña, se
+        // reusa para no volver a pedirla en cada carga.
+        const claveGuardada = sessionStorage.getItem('rwClaveSeguridadSesion');
+        if (!fbUser && claveGuardada) headers['X-Clave-Seguridad'] = claveGuardada;
         const res = await fetch(url, { headers });
         if (!res.ok) return;
         const j = await res.json();
         if (!j.ok || !j.perfil) return;
         perfilData = j.perfil;
         pintarPerfil();
+        // 🆕 Si el Worker avisa que ocultó email/CUIT/dirección y todavía no
+        // se pidió ni se descartó la contraseña en esta pestaña, se ofrece
+        // verlos (opcional — "Ahora no" no insiste más en esta pestaña).
+        if (j.datosPrivadosOcultos && !claveGuardada && !sessionStorage.getItem('rwClaveSeguridadOmitida')) {
+            abrirVerDatosPrivadosModal();
+        }
     } catch (e) { console.error('Error cargando perfil:', e); }
+}
+
+function cerrarVerDatosPrivadosModal(omitir) {
+    document.getElementById('verDatosPrivadosModal').classList.remove('active');
+    if (omitir) sessionStorage.setItem('rwClaveSeguridadOmitida', '1');
+}
+function abrirVerDatosPrivadosModal() {
+    document.getElementById('vdpClave').value = '';
+    document.getElementById('vdpError').style.display = 'none';
+    document.getElementById('verDatosPrivadosModal').classList.add('active');
+}
+async function confirmarVerDatosPrivados() {
+    const errEl = document.getElementById('vdpError');
+    errEl.style.display = 'none';
+    const clave = document.getElementById('vdpClave').value.trim();
+    if (!clave) { errEl.textContent = 'Ingresá tu contraseña de seguridad.'; errEl.style.display = 'block'; return; }
+    const btn = document.getElementById('btnVerDatosPrivados');
+    const textoOriginal = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Verificando...';
+    try {
+        const url = WORKER_DATOS + '/api/perfil?uid=' + encodeURIComponent(uidActual) +
+            (codigoVendedorActual ? '&codigoVendedor=' + encodeURIComponent(codigoVendedorActual) : '');
+        const res = await fetch(url, { headers: { 'X-Clave-Seguridad': clave } });
+        const j = await res.json().catch(() => null);
+        if (j && j.ok && j.perfil && !j.datosPrivadosOcultos) {
+            sessionStorage.setItem('rwClaveSeguridadSesion', clave);
+            perfilData = j.perfil;
+            pintarPerfil();
+            document.getElementById('verDatosPrivadosModal').classList.remove('active');
+        } else {
+            errEl.textContent = 'Contraseña incorrecta.';
+            errEl.style.display = 'block';
+        }
+    } catch (e) {
+        errEl.textContent = 'No se pudo verificar. Probá de nuevo.';
+        errEl.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = textoOriginal;
+    }
 }
 
 function pintarPerfil() {
