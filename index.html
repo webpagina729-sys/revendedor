@@ -4312,11 +4312,14 @@ function avisoModal(mensaje, titulo) {
                     <div class="cf-turnstile" id="turnstile-login-auth" data-sitekey="0x4AAAAAAEuP7UTtW1odDnHM" data-size="normal" data-execution="execute" data-callback="onTurnstileLoginAuthOk"></div>
                     <button type="submit" class="auth-btn">Ingresar</button>
                 </form>
+                <div class="auth-switch" style="margin-top:4px">
+                    <a href="javascript:void(0)" onclick="olvideContrasenaIndex()">¿Olvidaste tu contraseña?</a>
+                </div>
                 <div class="auth-switch">
                     ¿No tienes cuenta? <a href="javascript:void(0)" onclick="switchToRegister()">Registrarse aquí</a>
                 </div>
             </div>
-            
+
             <!-- FORMULARIO REGISTRO -->
             <div id="register-form-container" class="auth-form-container" style="display: none;">
                 <h2>Crear Cuenta</h2>
@@ -9991,6 +9994,35 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             } catch (error) {
                 showLoginError(error);
             }
+        }
+
+        // 🆕 "¿Olvidaste tu contraseña?" — hoy no existía ninguna forma de
+        // recuperarla. Este login es por código, no por correo, así que
+        // primero se resuelve el email del vendedor a partir del código
+        // (mismo endpoint que ya usa loginUser más arriba) y recién
+        // entonces se dispara el reseteo estándar de Firebase. No toca ni
+        // reemplaza el login de siempre.
+        async function olvideContrasenaIndex() {
+            const codigo = document.getElementById('login-codigo').value.trim().replace(/\s+/g, '').toUpperCase();
+            if (!codigo) {
+                toastWa('Escribí tu código de revendedor arriba y volvé a tocar "¿Olvidaste tu contraseña?".');
+                return;
+            }
+            try {
+                const turnstileToken = await obtenerTokenTurnstileLoginAuth();
+                const res = await fetch('https://datosderevendedor.tuweb.workers.dev/api/login-vendedor', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ codigo: codigo, turnstileToken })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success && data.vendedor && data.vendedor.email) {
+                        await firebase.auth().sendPasswordResetEmail(data.vendedor.email).catch(() => {});
+                    }
+                }
+            } catch (_e) { /* se sigue igual al mensaje genérico de abajo */ }
+            toastWa('Si el código es correcto, te enviamos un enlace a tu correo para crear una contraseña nueva.');
         }
 
         // FUNCIONES PARA MODALES DE CONFIRMACIÓN Y ERROR
