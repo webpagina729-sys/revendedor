@@ -10761,6 +10761,8 @@ function catalogoEfectivoMultishop(p) {
                 nicho: nichoPedido,
                 // 🔑 NUEVO: elección de entrega del cliente en tienda.html.
                 tipoEntrega: raw.tipoEntrega || '',
+                // 🆕 NUEVO: de dónde vino el pedido, para la etiqueta Wayshop/Tu tienda en Pedidos Recibidos.
+                origen: raw.origen === 'redsocial' ? 'redsocial' : 'tienda',
                 _origenWorker: true,
                 _raw: raw
             };
@@ -11042,6 +11044,9 @@ function catalogoEfectivoMultishop(p) {
 
                 return `
                 <div style="background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05);">
+                    <div style="padding:6px 14px 0;">
+                        <span style="font-size:9.5px;font-weight:500;letter-spacing:.2px;color:${p.origen === 'redsocial' ? '#1b7f3d' : '#0052cc'};white-space:nowrap;">${p.origen === 'redsocial' ? 'Wayshop' : 'Tu tienda'}</span>
+                    </div>
                     <div onclick="(function(btn){var card=btn.parentElement;var body=card.querySelector('.pr-body');var arrow=btn.querySelector('.pr-arrow');var open=body.style.display!=='none';body.style.display=open?'none':'block';arrow.style.transform=open?'':'rotate(180deg)';btn.style.borderBottom=open?'1px solid transparent':'1px solid var(--border)';})(this)"
                          style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;user-select:none;gap:8px;background:#fafafa;border-bottom:1px solid transparent;">
                         <div style="min-width:0;flex:1;overflow:hidden;">
