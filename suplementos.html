@@ -3728,6 +3728,18 @@ function avisoModal(mensaje, titulo) {
 
     <!-- MODAL CARRITO - LISTA DE PEDIDOS ENVIADOS AL PANEL DE VENTAS -->
 
+    <!-- MODAL CONFIRMAR "NO APROBADO" (Pedidos Recibidos) -->
+    <div class="modal-overlay" id="prNoAprobarConfirmModal" style="z-index:10012;" onclick="if(event.target.id==='prNoAprobarConfirmModal') document.getElementById('prNoAprobarConfirmModal').classList.remove('active')">
+        <div class="modal-content" style="max-width:360px;text-align:center;">
+            <h2 class="modal-title" style="text-align:center;font-size:15.5px;margin-bottom:10px;">¿Eliminar este pedido?</h2>
+            <p style="font-size:12.5px;color:var(--text-light,#666);line-height:1.5;margin:0 0 18px;">Esta acción no se puede deshacer.</p>
+            <div class="confirmation-buttons">
+                <button type="button" class="confirmation-button" style="background:#f5f5f5;color:var(--text);" onclick="document.getElementById('prNoAprobarConfirmModal').classList.remove('active')">Cancelar</button>
+                <button type="button" class="confirmation-button confirmation-button-primary" id="prNoAprobarConfirmBtn">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL PEDIDOS RECIBIDOS (ADMIN) -->
     <div class="modal-overlay" id="pedidosRecibidosModal" onclick="if(event.target.id==='pedidosRecibidosModal') closePedidosRecibidos()" style="z-index:10010;">
         <div class="modal-content" style="max-width:720px;max-height:90vh;display:flex;flex-direction:column;">
@@ -8428,12 +8440,12 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 }).join('');
 
                 const botonesAprobacion = estado === 'aprobado'
-                    ? `<button onclick="cambiarEstadoPedido('${p.id}','no_aprobado')" style="flex:1;padding:11px 8px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer;">No aprobado</button>
+                    ? `<button onclick="pedirConfirmacionNoAprobarPedido('${p.id}')" style="flex:1;padding:11px 8px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer;">No aprobado</button>
                        <button disabled style="flex:1;padding:11px 8px;border-radius:8px;border:none;background:linear-gradient(135deg,#1B7F3D,#2BA84F);color:#fff;font-weight:700;font-size:13px;opacity:.7;">✓ Aprobado</button>`
                     : estado === 'no_aprobado'
                     ? `<button disabled style="flex:1;padding:11px 8px;border-radius:8px;border:none;background:#c33;color:#fff;font-weight:700;font-size:13px;opacity:.7;">✕ No aprobado</button>
                        <button onclick="cambiarEstadoPedido('${p.id}','aprobado')" style="flex:1;padding:11px 8px;border-radius:8px;border:1px solid #1B7F3D;background:#fff;color:#1B7F3D;font-weight:700;font-size:13px;cursor:pointer;">Aprobar</button>`
-                    : `<button onclick="cambiarEstadoPedido('${p.id}','no_aprobado')" style="flex:1;padding:11px 8px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer;">No aprobado</button>
+                    : `<button onclick="pedirConfirmacionNoAprobarPedido('${p.id}')" style="flex:1;padding:11px 8px;border-radius:8px;border:1px solid #c33;background:#fff;color:#c33;font-weight:700;font-size:13px;cursor:pointer;">No aprobado</button>
                        <button onclick="cambiarEstadoPedido('${p.id}','aprobado')" style="flex:1;padding:11px 8px;border-radius:8px;border:1px solid #1B7F3D;background:#fff;color:#1B7F3D;font-weight:700;font-size:13px;cursor:pointer;">Aprobar</button>`;
 
                 return `
@@ -8553,6 +8565,19 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             try { if (typeof saveCartToFirebase === 'function') saveCartToFirebase(window.cart); } catch(_) {}
         }
 
+        // 🔧 NUEVO: pide confirmación antes de "No aprobado" — al confirmar,
+        // ejecuta exactamente lo mismo que ya pasaba antes (cambiarEstadoPedido
+        // con 'no_aprobado'), sin cambiar nada del flujo existente.
+        function pedirConfirmacionNoAprobarPedido(pedidoId) {
+            const modal = document.getElementById('prNoAprobarConfirmModal');
+            const btn = document.getElementById('prNoAprobarConfirmBtn');
+            if (!modal || !btn) { cambiarEstadoPedido(pedidoId, 'no_aprobado'); return; }
+            btn.onclick = function() {
+                modal.classList.remove('active');
+                cambiarEstadoPedido(pedidoId, 'no_aprobado');
+            };
+            modal.classList.add('active');
+        }
         // 🔧 NUEVO: mismo feedback visual inmediato que ya usa index.html —
         // antes no pasaba nada hasta que el pedido desaparecía de la
         // lista, parecía que el botón no hacía nada.
