@@ -3966,6 +3966,15 @@ function avisoModal(mensaje, titulo) {
     <!-- MODAL CARRITO - LISTA DE PEDIDOS ENVIADOS AL PANEL DE VENTAS -->
 
     <!-- MODAL CONFIRMAR "NO APROBADO" (Pedidos Recibidos) -->
+    <!-- MODAL AVISO "SESIÓN REQUERIDA" (Pedidos Recibidos) -->
+    <div class="modal-overlay" id="prSesionRequeridaModal" style="z-index:10012;" onclick="if(event.target.id==='prSesionRequeridaModal') document.getElementById('prSesionRequeridaModal').classList.remove('active')">
+        <div class="modal-content" style="max-width:360px;text-align:center;">
+            <h2 class="modal-title" style="text-align:center;font-size:15.5px;margin-bottom:10px;">Iniciá sesión completa para continuar</h2>
+            <p style="font-size:12.5px;color:var(--text-light,#666);line-height:1.5;margin:0 0 18px;text-align:left;">Para aprobar o rechazar pedidos necesitás una sesión completa. Cerrá sesión y volvé a entrar con "Iniciar sesión" usando tu código de revendedor + tu contraseña de seguridad (o con Google) — no alcanza con el acceso rápido solo por código.</p>
+            <button type="button" class="confirmation-button confirmation-button-primary" style="width:100%;" onclick="document.getElementById('prSesionRequeridaModal').classList.remove('active')">Entendido</button>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="prNoAprobarConfirmModal" style="z-index:10012;" onclick="if(event.target.id==='prNoAprobarConfirmModal') document.getElementById('prNoAprobarConfirmModal').classList.remove('active')">
         <div class="modal-content" style="max-width:360px;text-align:center;">
             <h2 class="modal-title" style="text-align:center;font-size:15.5px;margin-bottom:10px;">¿Eliminar este pedido?</h2>
@@ -11200,6 +11209,17 @@ function catalogoEfectivoMultishop(p) {
         // antes no pasaba nada hasta que el pedido desaparecía de la
         // lista, parecía que el botón no hacía nada.
         async function cambiarEstadoPedido(pedidoId, nuevoEstado) {
+            // 🔧 NUEVO: si no hay sesión real de Firebase (se entró con el
+            // acceso rápido solo por código, sin contraseña), el guardado
+            // real siempre fallaba en silencio — el backend exige sesión
+            // real y antes no se avisaba nada, parecía que "no pasaba
+            // nada" o que el pedido "volvía a aparecer". Ahora se avisa
+            // claro en vez de intentar guardar y fallar callado.
+            const _sesionReal = await _esperarSesionFirebaseSiHaceFalta();
+            if (!_sesionReal) {
+                const _modalSesion = document.getElementById('prSesionRequeridaModal');
+                if (_modalSesion) { _modalSesion.classList.add('active'); return; }
+            }
             const _loadingOverlay = document.getElementById('aprobar-loading-overlay');
             if (_loadingOverlay) _loadingOverlay.style.display = 'flex';
             try {
