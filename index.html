@@ -17774,26 +17774,32 @@ function mostrarToastOk(msg) {
         '.gpt-modal-box .gpt-modal-row button{flex:1;border-radius:10px;padding:10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:0}' +
         '.gpt-modal-box .gpt-continuar{background:var(--primary,#0066ff);color:#fff}' +
         '.gpt-modal-box .gpt-terminar{background:#f5f5f5;color:#1a1a1a;border:1px solid #e5e5e5 !important}' +
-        '.btn-guia-practica-tienda{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 32px);margin:10px 16px 0;background:#fff;color:var(--primary,#0066ff);border:1.3px solid var(--primary,#0066ff);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center;box-sizing:border-box;}' +
+        '.btn-guia-practica-tienda{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:#fff;color:var(--primary,#0066ff);border:1.3px solid var(--primary,#0066ff);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center;box-sizing:border-box;}' +
         '@keyframes gptPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}';
     document.head.appendChild(st);
 
     var heroBlock = document.getElementById('heroPerfilBlock');
     var btnGP = null;
-    if (heroBlock && heroBlock.parentNode) {
+    if (heroBlock) {
         btnGP = document.createElement('button');
         btnGP.type = 'button';
         btnGP.id = 'btn-guia-practica-tienda';
         btnGP.className = 'btn-guia-practica-tienda';
         btnGP.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Guía práctica';
-        btnGP.style.display = 'none';
         btnGP.addEventListener('click', function () { window._gpIniciarTienda && window._gpIniciarTienda(); });
-        heroBlock.parentNode.insertBefore(btnGP, heroBlock);
-        var sincronizarVisibilidad = function () {
-            btnGP.style.display = (heroBlock.style.display === 'none' || !heroBlock.style.display) ? 'none' : 'flex';
-        };
-        new MutationObserver(sincronizarVisibilidad).observe(heroBlock, { attributes: true, attributeFilter: ['style'] });
-        sincronizarVisibilidad();
+
+        var filaGP = document.createElement('div');
+        filaGP.className = 'banner-inner';
+        filaGP.style.marginTop = '10px';
+        filaGP.appendChild(btnGP);
+
+        var btnPerfilRow = heroBlock.querySelector('.hero-btn-perfil');
+        var filaPerfil = btnPerfilRow ? btnPerfilRow.closest('.banner-inner') : null;
+        if (filaPerfil && filaPerfil.parentNode) {
+            filaPerfil.parentNode.insertBefore(filaGP, filaPerfil.nextSibling);
+        } else {
+            heroBlock.appendChild(filaGP);
+        }
     }
 
     function _gptMarcarVista() { try { localStorage.setItem(LS_VISTA, '1'); } catch (_) {} }
@@ -17808,6 +17814,18 @@ function mostrarToastOk(msg) {
         _gptLimpiar();
         if (i >= pasos.length) { if (typeof alTerminar === 'function') alTerminar(); return; }
         var paso = pasos[i];
+        function _gptEsperarEstable(el, cb) {
+            var anterior = null, intentos = 0;
+            function tick() {
+                intentos++;
+                var r = el.getBoundingClientRect();
+                var actual = r.top + ',' + r.left + ',' + r.width + ',' + r.height;
+                if (actual === anterior || intentos > 60) { cb(r); return; }
+                anterior = actual;
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
         var ejecutarResto = function () {
             setTimeout(function () {
                 var el = document.querySelector(paso.sel);
@@ -17815,12 +17833,11 @@ function mostrarToastOk(msg) {
                 var r0 = el.getBoundingClientRect();
                 if (r0.width === 0 && r0.height === 0) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setTimeout(function () {
+                _gptEsperarEstable(el, function (r) {
                     var radioReal = getComputedStyle(el).borderRadius || '10px';
                     el.style.setProperty('--gpt-radius', radioReal);
                     el.classList.add('gpt-highlight');
-                    var r = el.getBoundingClientRect();
-                    var arribaDisponible = r.top > 160;
+                    r = el.getBoundingClientRect();
 
                     var pad = 6;
                     var sp = document.createElement('div');
@@ -17836,10 +17853,16 @@ function mostrarToastOk(msg) {
                     var b = document.createElement('div');
                     b.id = 'gpt-bubble';
                     b.className = 'gpt-bubble';
-                    b.innerHTML = '<div class="gpt-arrow ' + (arribaDisponible ? 'gpt-arrow-bottom' : 'gpt-arrow-top') + '"></div>' +
-                        '<div class="gpt-text">' + paso.texto + '</div>' +
+                    b.innerHTML = '<div class="gpt-text">' + paso.texto + '</div>' +
                         '<div class="gpt-actions"><button type="button" id="gpt-btn-siguiente">' + (paso.boton || 'Siguiente') + '</button></div>';
                     document.body.appendChild(b);
+                    var espacioArriba = r.top;
+                    var espacioAbajo = window.innerHeight - r.bottom;
+                    var arribaDisponible = (espacioArriba >= b.offsetHeight + 24) && (espacioArriba >= espacioAbajo);
+                    var arrowDiv = document.createElement('div');
+                    arrowDiv.className = 'gpt-arrow ' + (arribaDisponible ? 'gpt-arrow-bottom' : 'gpt-arrow-top');
+                    b.insertBefore(arrowDiv, b.firstChild);
+
                     var top = arribaDisponible ? (r.top - b.offsetHeight - 14) : (r.bottom + 14);
                     top = Math.max(10, Math.min(top, window.innerHeight - b.offsetHeight - 10));
                     var left = Math.min(Math.max(10, r.left), window.innerWidth - b.offsetWidth - 10);
@@ -17847,13 +17870,12 @@ function mostrarToastOk(msg) {
                     b.style.left = left + 'px';
                     var centroBoton = r.left + r.width / 2;
                     var arrowLeft = Math.max(16, Math.min(centroBoton - left, b.offsetWidth - 16));
-                    var arrowEl = b.querySelector('.gpt-arrow');
-                    if (arrowEl) arrowEl.style.left = arrowLeft + 'px';
+                    arrowDiv.style.left = arrowLeft + 'px';
                     document.getElementById('gpt-btn-siguiente').onclick = function () {
                         if (typeof paso.accionSiguiente === 'function') { paso.accionSiguiente(); return; }
                         _gptMostrarPaso(pasos, i + 1, alTerminar);
                     };
-                }, 380);
+                });
             }, 60);
         };
         if (typeof paso.accionAntes === 'function') {
