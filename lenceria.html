@@ -14078,6 +14078,18 @@ function mostrarToastOk(msg) {
         _gptLimpiar();
         if (i >= pasos.length) { if (typeof alTerminar === 'function') alTerminar(); return; }
         var paso = pasos[i];
+        function _gptEsperarEstable(el, cb) {
+            var anterior = null, intentos = 0;
+            function tick() {
+                intentos++;
+                var r = el.getBoundingClientRect();
+                var actual = r.top + ',' + r.left + ',' + r.width + ',' + r.height;
+                if (actual === anterior || intentos > 60) { cb(r); return; }
+                anterior = actual;
+                requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
         var ejecutarResto = function () {
             setTimeout(function () {
                 var el = typeof paso.sel === 'function' ? paso.sel() : document.querySelector(paso.sel);
@@ -14085,12 +14097,11 @@ function mostrarToastOk(msg) {
                 var r0 = el.getBoundingClientRect();
                 if (r0.width === 0 && r0.height === 0) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setTimeout(function () {
+                _gptEsperarEstable(el, function (r) {
                     var radioReal = getComputedStyle(el).borderRadius || '10px';
                     el.style.setProperty('--gpt-radius', radioReal);
                     el.classList.add('gpt-highlight');
-                    var r = el.getBoundingClientRect();
-                    var arribaDisponible = r.top > 160;
+                    r = el.getBoundingClientRect();
 
                     var pad = 6;
                     var sp = document.createElement('div');
@@ -14106,10 +14117,16 @@ function mostrarToastOk(msg) {
                     var b = document.createElement('div');
                     b.id = 'gpt-bubble';
                     b.className = 'gpt-bubble';
-                    b.innerHTML = '<div class="gpt-arrow ' + (arribaDisponible ? 'gpt-arrow-bottom' : 'gpt-arrow-top') + '"></div>' +
-                        '<div class="gpt-text">' + paso.texto + '</div>' +
+                    b.innerHTML = '<div class="gpt-text">' + paso.texto + '</div>' +
                         '<div class="gpt-actions"><button type="button" id="gpt-btn-siguiente">' + (paso.boton || 'Siguiente') + '</button></div>';
                     document.body.appendChild(b);
+                    var espacioArriba = r.top;
+                    var espacioAbajo = window.innerHeight - r.bottom;
+                    var arribaDisponible = (espacioArriba >= b.offsetHeight + 24) && (espacioArriba >= espacioAbajo);
+                    var arrowDiv = document.createElement('div');
+                    arrowDiv.className = 'gpt-arrow ' + (arribaDisponible ? 'gpt-arrow-bottom' : 'gpt-arrow-top');
+                    b.insertBefore(arrowDiv, b.firstChild);
+
                     var top = arribaDisponible ? (r.top - b.offsetHeight - 14) : (r.bottom + 14);
                     top = Math.max(10, Math.min(top, window.innerHeight - b.offsetHeight - 10));
                     var left = Math.min(Math.max(10, r.left), window.innerWidth - b.offsetWidth - 10);
@@ -14117,13 +14134,12 @@ function mostrarToastOk(msg) {
                     b.style.left = left + 'px';
                     var centroBoton = r.left + r.width / 2;
                     var arrowLeft = Math.max(16, Math.min(centroBoton - left, b.offsetWidth - 16));
-                    var arrowEl = b.querySelector('.gpt-arrow');
-                    if (arrowEl) arrowEl.style.left = arrowLeft + 'px';
+                    arrowDiv.style.left = arrowLeft + 'px';
                     document.getElementById('gpt-btn-siguiente').onclick = function () {
                         if (typeof paso.accionSiguiente === 'function') { paso.accionSiguiente(); return; }
                         _gptMostrarPaso(pasos, i + 1, alTerminar);
                     };
-                }, 380);
+                });
             }, 60);
         };
         if (typeof paso.accionAntes === 'function') {
@@ -14215,15 +14231,18 @@ function mostrarToastOk(msg) {
             texto: 'Acá ves más detalles del producto.'
         },
         {
-            sel: function () {
-                var candidatos = document.querySelectorAll('span[style*="22c55e"], span[style*="ef4444"]');
-                for (var i = 0; i < candidatos.length; i++) {
-                    var r = candidatos[i].getBoundingClientRect();
-                    if (r.width > 0 || r.height > 0) return candidatos[i];
-                }
-                return null;
+            accionAntes: function () {
+                if (_datosProductoDemo) { try { openDetailsLenceria(_datosProductoDemo.productId); } catch (_) {} }
             },
-            texto: 'Acá se ve si el producto está En stock o Sin stock.',
+            sel: function () {
+                var btnSi = document.getElementById('modal-stock-btn-si');
+                return btnSi ? btnSi.parentElement : null;
+            },
+            texto: 'Acá podés quitar o agregar el producto del stock para modificar tu catálogo.'
+        },
+        {
+            sel: 'button.add-to-cart-modal[onclick="compartirProductoDesdeModal()"]',
+            texto: 'De acá podés compartir solo este producto. Pero asegúrate de tener tus márgenes de ganancias aplicados con anterioridad.',
             boton: 'Finalizar'
         }
     ];
