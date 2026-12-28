@@ -14028,3 +14028,234 @@ function mostrarToastOk(msg) {
     setInterval(sincronizar, 300000);
 })();
 </script>
+
+<!-- ══ GUÍA PRÁCTICA GUIADA — CONTINUACIÓN EN EL CATÁLOGO (Parte B) ══
+     🆕 Bloque nuevo, autocontenido. NO hace nada por sí solo: solo actúa si
+     sessionStorage trae la posta que dejó la Guía Práctica de index.html al
+     saltar acá (ver bloque equivalente al final de index.html). No toca
+     ningún handler, estilo ni función existente de lenceria.html. -->
+<script>
+(function () {
+    'use strict';
+    var LS_RESUME_CATALOGO = 'rw_gpTiendaResumeCatalogo';
+    var LS_VISTA = 'rw_guiaPracticaVistaTienda';
+
+    var debeResumir = false;
+    try { debeResumir = sessionStorage.getItem(LS_RESUME_CATALOGO) === '1'; } catch (_) {}
+    if (!debeResumir) return;
+    try { sessionStorage.removeItem(LS_RESUME_CATALOGO); } catch (_) {}
+
+    var st = document.createElement('style');
+    st.textContent =
+        '.gpt-bubble{position:fixed;z-index:99999;width:min(280px,calc(100vw - 24px));background:var(--primary,#0066ff);color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);animation:gptPop .25s ease-out;font-family:inherit}' +
+        '.gpt-bubble .gpt-arrow{position:absolute;width:0;height:0;border:9px solid transparent}' +
+        '.gpt-bubble .gpt-arrow.gpt-arrow-top{top:-9px;border-bottom-color:var(--primary,#0066ff);border-top:0}' +
+        '.gpt-bubble .gpt-arrow.gpt-arrow-bottom{bottom:-9px;border-top-color:var(--primary,#0066ff);border-bottom:0}' +
+        '.gpt-bubble .gpt-text{font-size:12.5px;line-height:1.45;margin-bottom:10px}' +
+        '.gpt-bubble .gpt-actions{display:flex;justify-content:flex-end}' +
+        '.gpt-bubble button{background:#fff;color:var(--primary,#0066ff);border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}' +
+        '.gpt-highlight{position:relative;z-index:99998;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--primary,#0066ff) !important;border-radius:var(--gpt-radius,10px) !important}' +
+        '.gpt-spotlight{position:fixed;z-index:99997;pointer-events:none;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.62)}' +
+        '.gpt-modal-ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px}' +
+        '.gpt-modal-box{background:#fff;color:#1a1a1a;border:1px solid #e5e5e5;border-radius:16px;padding:20px;max-width:300px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.45);text-align:center}' +
+        '.gpt-modal-box p{font-size:13px;font-weight:700;margin-bottom:16px}' +
+        '.gpt-modal-box .gpt-modal-row{display:flex;gap:10px}' +
+        '.gpt-modal-box .gpt-modal-row button{flex:1;border-radius:10px;padding:10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:0}' +
+        '.gpt-modal-box .gpt-continuar{background:var(--primary,#0066ff);color:#fff}' +
+        '.gpt-modal-box .gpt-terminar{background:#f5f5f5;color:#1a1a1a;border:1px solid #e5e5e5 !important}' +
+        '@keyframes gptPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}';
+    document.head.appendChild(st);
+
+    function _gptMarcarVista() { try { localStorage.setItem(LS_VISTA, '1'); } catch (_) {} }
+
+    function _gptLimpiar() {
+        var b = document.getElementById('gpt-bubble'); if (b) b.remove();
+        var sp = document.getElementById('gpt-spotlight'); if (sp) sp.remove();
+        document.querySelectorAll('.gpt-highlight').forEach(function (e) { e.classList.remove('gpt-highlight'); e.style.removeProperty('--gpt-radius'); });
+    }
+
+    function _gptMostrarPaso(pasos, i, alTerminar) {
+        _gptLimpiar();
+        if (i >= pasos.length) { if (typeof alTerminar === 'function') alTerminar(); return; }
+        var paso = pasos[i];
+        var ejecutarResto = function () {
+            setTimeout(function () {
+                var el = typeof paso.sel === 'function' ? paso.sel() : document.querySelector(paso.sel);
+                if (!el) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
+                var r0 = el.getBoundingClientRect();
+                if (r0.width === 0 && r0.height === 0) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(function () {
+                    var radioReal = getComputedStyle(el).borderRadius || '10px';
+                    el.style.setProperty('--gpt-radius', radioReal);
+                    el.classList.add('gpt-highlight');
+                    var r = el.getBoundingClientRect();
+                    var arribaDisponible = r.top > 160;
+
+                    var pad = 6;
+                    var sp = document.createElement('div');
+                    sp.id = 'gpt-spotlight';
+                    sp.className = 'gpt-spotlight';
+                    sp.style.borderRadius = radioReal;
+                    sp.style.top = (r.top - pad) + 'px';
+                    sp.style.left = (r.left - pad) + 'px';
+                    sp.style.width = (r.width + pad * 2) + 'px';
+                    sp.style.height = (r.height + pad * 2) + 'px';
+                    document.body.appendChild(sp);
+
+                    var b = document.createElement('div');
+                    b.id = 'gpt-bubble';
+                    b.className = 'gpt-bubble';
+                    b.innerHTML = '<div class="gpt-arrow ' + (arribaDisponible ? 'gpt-arrow-bottom' : 'gpt-arrow-top') + '"></div>' +
+                        '<div class="gpt-text">' + paso.texto + '</div>' +
+                        '<div class="gpt-actions"><button type="button" id="gpt-btn-siguiente">' + (paso.boton || 'Siguiente') + '</button></div>';
+                    document.body.appendChild(b);
+                    var top = arribaDisponible ? (r.top - b.offsetHeight - 14) : (r.bottom + 14);
+                    top = Math.max(10, Math.min(top, window.innerHeight - b.offsetHeight - 10));
+                    var left = Math.min(Math.max(10, r.left), window.innerWidth - b.offsetWidth - 10);
+                    b.style.top = top + 'px';
+                    b.style.left = left + 'px';
+                    var centroBoton = r.left + r.width / 2;
+                    var arrowLeft = Math.max(16, Math.min(centroBoton - left, b.offsetWidth - 16));
+                    var arrowEl = b.querySelector('.gpt-arrow');
+                    if (arrowEl) arrowEl.style.left = arrowLeft + 'px';
+                    document.getElementById('gpt-btn-siguiente').onclick = function () {
+                        if (typeof paso.accionSiguiente === 'function') { paso.accionSiguiente(); return; }
+                        _gptMostrarPaso(pasos, i + 1, alTerminar);
+                    };
+                }, 380);
+            }, 60);
+        };
+        if (typeof paso.accionAntes === 'function') {
+            try {
+                var res = paso.accionAntes();
+                if (res && typeof res.then === 'function') { res.then(ejecutarResto, function () { _gptMostrarPaso(pasos, i + 1, alTerminar); }); return; }
+            } catch (_) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
+        }
+        ejecutarResto();
+    }
+
+    var _snapshotRangos = null;
+
+    var GP_PASOS_CONFIG_TIENDA = [
+        {
+            accionAntes: function () {
+                try { openConfigTiendaModal(); } catch (_) {}
+                var cont = document.getElementById('config-rangos-container');
+                _snapshotRangos = cont ? cont.innerHTML : null;
+                if (cont) {
+                    cont.innerHTML = '';
+                    var demo = [[0, 10000, 100], [10001, 20000, 89], [20001, 30000, 78], [30001, 40000, 68], [40001, 50000, 57], [50001, 60000, 46], [60001, 70000, 35]];
+                    demo.forEach(function (r) { try { agregarRangoConfig(r[0], r[1], r[2]); } catch (_) {} });
+                    try { calcularPromedioGanancia(); } catch (_) {}
+                }
+            },
+            sel: '#config-rangos-container',
+            texto: 'Así configurás tus márgenes de ganancia: definís rangos de precio y qué % de ganancia querés en cada uno. Por ejemplo: de $0 a $10.000 con 100%, y vas bajando de a poco hasta terminar en 35% de $60.001 a $70.000. Siempre arrancá el próximo campo con $1 más que el anterior (si uno termina en $10.000, el que sigue empieza en $10.001) para que ningún rango se pise con otro.'
+        },
+        {
+            accionAntes: function () {
+                var cont = document.getElementById('config-rangos-container');
+                if (cont && _snapshotRangos !== null) { cont.innerHTML = _snapshotRangos; try { calcularPromedioGanancia(); } catch (_) {} }
+            },
+            sel: '#cp-wrap',
+            texto: 'Acá configurás el Color Principal de tu tienda.'
+        },
+        {
+            accionAntes: function () {
+                var panel = document.getElementById('estetica-extra-panel');
+                if (panel && panel.style.display === 'none' && panel.previousElementSibling) { try { panel.previousElementSibling.click(); } catch (_) {} }
+            },
+            sel: '#estetica-extra-panel',
+            texto: 'Acá podrás seleccionar el color de los demás detalles de tu Tienda, y si te gusta alguno para tu Color Principal, solo copiás el código del color y lo pegás en Color Principal.'
+        },
+        { sel: '#foto-perfil-drop', texto: 'Acá subís tu foto de perfil: se ve en tu tienda junto a tu nombre.' },
+        {
+            accionAntes: function () { try { closeConfigTiendaModal(); } catch (_) {} },
+            sel: '.cpl-btn-compartir',
+            texto: 'Estos son los botones de compartir: desde acá compartís el enlace de tu tienda o de la categoría con tus clientes.'
+        }
+    ];
+
+    function _datosGearProducto() {
+        var gear = document.querySelector('[aria-label="Modificar precio"]');
+        if (!gear) return null;
+        var m = /abrirEditarPrecioProducto\('([^']+)',\s*(\d+)\)/.exec(gear.getAttribute('onclick') || '');
+        if (!m) return null;
+        return { catalogo: m[1], productId: Number(m[2]) };
+    }
+    var _datosProductoDemo = null;
+
+    var GP_PASOS_CATALOGO_PRODUCTO = [
+        {
+            accionAntes: function () {
+                _datosProductoDemo = _datosGearProducto();
+                if (_datosProductoDemo) { try { abrirEditarPrecioProducto(_datosProductoDemo.catalogo, _datosProductoDemo.productId); } catch (_) {} }
+            },
+            sel: '#editarPrecioProductoModal button[title="Configurar precios"]',
+            texto: 'Desde la ficha de cada producto también entrás directo a "Configurar mi tienda".'
+        },
+        { sel: '#editar-precio-manual-input', texto: 'Acá podés poner un Precio manual para este producto en particular.' },
+        {
+            accionAntes: function () {
+                if (!_datosProductoDemo) return;
+                var input = document.getElementById('editar-precio-manual-input');
+                var precio = (input && Number(input.value)) || 0;
+                try { abrirModalDestinoPrecio(_datosProductoDemo.catalogo, _datosProductoDemo.productId, Math.round(precio)); } catch (_) {}
+            },
+            sel: '#destinoPrecioModal button[onclick="_confirmarDestinoPrecio(\'individual\')"]',
+            texto: 'Si compartís con Enlace Individual, el precio de la Tienda general no cambia.'
+        },
+        {
+            accionAntes: function () {
+                var m1 = document.getElementById('destinoPrecioModal'); if (m1) m1.classList.remove('active');
+                var m2 = document.getElementById('editarPrecioProductoModal'); if (m2) m2.classList.remove('active');
+            },
+            sel: '.btn-more',
+            texto: 'Acá ves más detalles del producto.'
+        },
+        {
+            sel: function () {
+                var candidatos = document.querySelectorAll('span[style*="22c55e"], span[style*="ef4444"]');
+                for (var i = 0; i < candidatos.length; i++) {
+                    var r = candidatos[i].getBoundingClientRect();
+                    if (r.width > 0 || r.height > 0) return candidatos[i];
+                }
+                return null;
+            },
+            texto: 'Acá se ve si el producto está En stock o Sin stock.',
+            boton: 'Finalizar'
+        }
+    ];
+
+    function _gptMostrarModalContinuar(pasosSiguientes) {
+        var ovl = document.createElement('div');
+        ovl.className = 'gpt-modal-ovl';
+        ovl.innerHTML = '<div class="gpt-modal-box"><p>¿Continuar con la Guía práctica?</p>' +
+            '<div class="gpt-modal-row">' +
+            '<button type="button" class="gpt-terminar" id="gpt-btn-terminar">Terminar</button>' +
+            '<button type="button" class="gpt-continuar" id="gpt-btn-continuar">Continuar</button>' +
+            '</div></div>';
+        document.body.appendChild(ovl);
+        document.getElementById('gpt-btn-continuar').onclick = function () { ovl.remove(); _gptMostrarPaso(pasosSiguientes, 0, _gptMarcarVista); };
+        document.getElementById('gpt-btn-terminar').onclick = function () { ovl.remove(); _gptMarcarVista(); };
+    }
+
+    function _gptEsperarListo(cb, intentos) {
+        intentos = intentos || 0;
+        var user = (window.firebase && firebase.auth && firebase.auth().currentUser) || window.currentUser;
+        var hayGear = document.querySelector('[aria-label="Modificar precio"]');
+        if (user && hayGear) { cb(); return; }
+        if (intentos > 40) return;
+        setTimeout(function () { _gptEsperarListo(cb, intentos + 1); }, 500);
+    }
+
+    function _arrancar() {
+        _gptEsperarListo(function () {
+            _gptMostrarPaso(GP_PASOS_CONFIG_TIENDA, 0, function () { _gptMostrarModalContinuar(GP_PASOS_CATALOGO_PRODUCTO); });
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _arrancar);
+    else _arrancar();
+})();
+</script>
