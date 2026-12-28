@@ -8354,6 +8354,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             body: JSON.stringify({
                                 pedidoId,
                                 codigoVendedor,
+                                uid: (user && user.uid) || _getUidParaFirestore() || '',
                                 estado: nuevoEstado === 'aprobado' ? 'entregado'
                                       : nuevoEstado === 'no_aprobado' ? 'pendiente'
                                       : nuevoEstado
