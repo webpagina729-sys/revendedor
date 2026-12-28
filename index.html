@@ -10094,6 +10094,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 if (loginBtn) loginBtn.style.display = 'none';
                 if (btnConfigHeader) btnConfigHeader.style.display = 'inline-flex';
                 if (heroPerfilBlock) { heroPerfilBlock.style.display = 'block'; _actualizarHeroPerfilBlock(); }
+                if (typeof window._dispararGuiaPracticaTiendaConDelay === 'function') window._dispararGuiaPracticaTiendaConDelay();
             } else {
                 ribbon.classList.remove('show');
                 if (loginBtn) loginBtn.style.display = 'block';
@@ -17442,9 +17443,9 @@ function mostrarToastOk(msg) {
         ocupado = true;
         try {
             var fbUser = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
-            if (!fbUser) { mostrarCantidad(0); return; }
             var codigo = '';
             try { codigo = await getCodigoVendedorActual() || ''; } catch (_e) {}
+            if (!codigo && !fbUser) { mostrarCantidad(0); return; }
             var all = [], seen = {};
             if (codigo) {
                 try {
@@ -17458,11 +17459,13 @@ function mostrarToastOk(msg) {
                     }
                 } catch (_e) {}
             }
-            try {
-                var r2 = await fetch('https://datosderevendedor.tuweb.workers.dev/api/pedidos-personales?uid=' + encodeURIComponent(fbUser.uid));
-                var d2 = r2.ok ? await r2.json() : null;
-                ((d2 && d2.ok && Array.isArray(d2.pedidos)) ? d2.pedidos : []).forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; all.push(p); } });
-            } catch (_e) {}
+            if (fbUser) {
+                try {
+                    var r2 = await fetch('https://datosderevendedor.tuweb.workers.dev/api/pedidos-personales?uid=' + encodeURIComponent(fbUser.uid));
+                    var d2 = r2.ok ? await r2.json() : null;
+                    ((d2 && d2.ok && Array.isArray(d2.pedidos)) ? d2.pedidos : []).forEach(function (p) { if (!seen[p.id]) { seen[p.id] = 1; all.push(p); } });
+                } catch (_e) {}
+            }
             var cache = window.pedidosRecibidosCache || [];
             var estadoLocal = {};
             cache.forEach(function (p) { estadoLocal[p.id] = p.estadoAprobacion || 'pendiente'; });
@@ -17729,5 +17732,190 @@ function mostrarToastOk(msg) {
         cargarCategoriasExtraIndex();
         ocultarCategoriasOriginalesSegunConfig();
     });
+})();
+</script>
+
+<!-- ══ GUÍA PRÁCTICA GUIADA DE LA TIENDA (burbujas paso a paso) ══
+     🆕 Bloque nuevo, autocontenido — no toca ningún handler, estilo ni
+     función existente de index.html (solo agrega, al final de
+     updateUIForAuthentication, una llamada defensiva a
+     window._dispararGuiaPracticaTiendaConDelay si existe).
+     Mismo motor visual que la Guía Práctica de index(1).html (burbuja +
+     spotlight + resaltado), ya con las 2 correcciones de ese archivo
+     aplicadas desde el día uno: la flechita toca el borde del globo (sin
+     hueco ni superposición) y el resaltado usa el border-radius REAL del
+     botón en vez de un valor fijo.
+     Paso a paso explicado en el diagnóstico aprobado: Perfil → Pedidos
+     Recibidos → cuadro de pedidos → botón de panel ($) → (¿Continuar?) →
+     Meta mensual → Ir a Mi Perfil → catálogo mayorista → salto a
+     lenceria.html, donde continúa (ver bloque equivalente al final de
+     lenceria.html). -->
+<script>
+(function () {
+    'use strict';
+    var LS_VISTA = 'rw_guiaPracticaVistaTienda';
+    var LS_RESUME_CATALOGO = 'rw_gpTiendaResumeCatalogo';
+
+    var st = document.createElement('style');
+    st.textContent =
+        '.gpt-bubble{position:fixed;z-index:99999;width:min(280px,calc(100vw - 24px));background:var(--primary,#0066ff);color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);animation:gptPop .25s ease-out;font-family:inherit}' +
+        '.gpt-bubble .gpt-arrow{position:absolute;width:0;height:0;border:9px solid transparent}' +
+        '.gpt-bubble .gpt-arrow.gpt-arrow-top{top:-9px;border-bottom-color:var(--primary,#0066ff);border-top:0}' +
+        '.gpt-bubble .gpt-arrow.gpt-arrow-bottom{bottom:-9px;border-top-color:var(--primary,#0066ff);border-bottom:0}' +
+        '.gpt-bubble .gpt-text{font-size:12.5px;line-height:1.45;margin-bottom:10px}' +
+        '.gpt-bubble .gpt-actions{display:flex;justify-content:flex-end}' +
+        '.gpt-bubble button{background:#fff;color:var(--primary,#0066ff);border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}' +
+        '.gpt-highlight{position:relative;z-index:99998;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--primary,#0066ff) !important;border-radius:var(--gpt-radius,10px) !important}' +
+        '.gpt-spotlight{position:fixed;z-index:99997;pointer-events:none;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.62)}' +
+        '.gpt-modal-ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px}' +
+        '.gpt-modal-box{background:#fff;color:#1a1a1a;border:1px solid #e5e5e5;border-radius:16px;padding:20px;max-width:300px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.45);text-align:center}' +
+        '.gpt-modal-box p{font-size:13px;font-weight:700;margin-bottom:16px}' +
+        '.gpt-modal-box .gpt-modal-row{display:flex;gap:10px}' +
+        '.gpt-modal-box .gpt-modal-row button{flex:1;border-radius:10px;padding:10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:0}' +
+        '.gpt-modal-box .gpt-continuar{background:var(--primary,#0066ff);color:#fff}' +
+        '.gpt-modal-box .gpt-terminar{background:#f5f5f5;color:#1a1a1a;border:1px solid #e5e5e5 !important}' +
+        '.btn-guia-practica-tienda{display:flex;align-items:center;justify-content:center;gap:6px;width:calc(100% - 32px);margin:10px 16px 0;background:#fff;color:var(--primary,#0066ff);border:1.3px solid var(--primary,#0066ff);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center;box-sizing:border-box;}' +
+        '@keyframes gptPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}';
+    document.head.appendChild(st);
+
+    var heroBlock = document.getElementById('heroPerfilBlock');
+    var btnGP = null;
+    if (heroBlock && heroBlock.parentNode) {
+        btnGP = document.createElement('button');
+        btnGP.type = 'button';
+        btnGP.id = 'btn-guia-practica-tienda';
+        btnGP.className = 'btn-guia-practica-tienda';
+        btnGP.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>Guía práctica';
+        btnGP.style.display = 'none';
+        btnGP.addEventListener('click', function () { window._gpIniciarTienda && window._gpIniciarTienda(); });
+        heroBlock.parentNode.insertBefore(btnGP, heroBlock);
+        var sincronizarVisibilidad = function () {
+            btnGP.style.display = (heroBlock.style.display === 'none' || !heroBlock.style.display) ? 'none' : 'flex';
+        };
+        new MutationObserver(sincronizarVisibilidad).observe(heroBlock, { attributes: true, attributeFilter: ['style'] });
+        sincronizarVisibilidad();
+    }
+
+    function _gptMarcarVista() { try { localStorage.setItem(LS_VISTA, '1'); } catch (_) {} }
+
+    function _gptLimpiar() {
+        var b = document.getElementById('gpt-bubble'); if (b) b.remove();
+        var sp = document.getElementById('gpt-spotlight'); if (sp) sp.remove();
+        document.querySelectorAll('.gpt-highlight').forEach(function (e) { e.classList.remove('gpt-highlight'); e.style.removeProperty('--gpt-radius'); });
+    }
+
+    function _gptMostrarPaso(pasos, i, alTerminar) {
+        _gptLimpiar();
+        if (i >= pasos.length) { if (typeof alTerminar === 'function') alTerminar(); return; }
+        var paso = pasos[i];
+        var ejecutarResto = function () {
+            setTimeout(function () {
+                var el = document.querySelector(paso.sel);
+                if (!el) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
+                var r0 = el.getBoundingClientRect();
+                if (r0.width === 0 && r0.height === 0) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(function () {
+                    var radioReal = getComputedStyle(el).borderRadius || '10px';
+                    el.style.setProperty('--gpt-radius', radioReal);
+                    el.classList.add('gpt-highlight');
+                    var r = el.getBoundingClientRect();
+                    var arribaDisponible = r.top > 160;
+
+                    var pad = 6;
+                    var sp = document.createElement('div');
+                    sp.id = 'gpt-spotlight';
+                    sp.className = 'gpt-spotlight';
+                    sp.style.borderRadius = radioReal;
+                    sp.style.top = (r.top - pad) + 'px';
+                    sp.style.left = (r.left - pad) + 'px';
+                    sp.style.width = (r.width + pad * 2) + 'px';
+                    sp.style.height = (r.height + pad * 2) + 'px';
+                    document.body.appendChild(sp);
+
+                    var b = document.createElement('div');
+                    b.id = 'gpt-bubble';
+                    b.className = 'gpt-bubble';
+                    b.innerHTML = '<div class="gpt-arrow ' + (arribaDisponible ? 'gpt-arrow-bottom' : 'gpt-arrow-top') + '"></div>' +
+                        '<div class="gpt-text">' + paso.texto + '</div>' +
+                        '<div class="gpt-actions"><button type="button" id="gpt-btn-siguiente">' + (paso.boton || 'Siguiente') + '</button></div>';
+                    document.body.appendChild(b);
+                    var top = arribaDisponible ? (r.top - b.offsetHeight - 14) : (r.bottom + 14);
+                    top = Math.max(10, Math.min(top, window.innerHeight - b.offsetHeight - 10));
+                    var left = Math.min(Math.max(10, r.left), window.innerWidth - b.offsetWidth - 10);
+                    b.style.top = top + 'px';
+                    b.style.left = left + 'px';
+                    var centroBoton = r.left + r.width / 2;
+                    var arrowLeft = Math.max(16, Math.min(centroBoton - left, b.offsetWidth - 16));
+                    var arrowEl = b.querySelector('.gpt-arrow');
+                    if (arrowEl) arrowEl.style.left = arrowLeft + 'px';
+                    document.getElementById('gpt-btn-siguiente').onclick = function () {
+                        if (typeof paso.accionSiguiente === 'function') { paso.accionSiguiente(); return; }
+                        _gptMostrarPaso(pasos, i + 1, alTerminar);
+                    };
+                }, 380);
+            }, 60);
+        };
+        if (typeof paso.accionAntes === 'function') {
+            try {
+                var res = paso.accionAntes();
+                if (res && typeof res.then === 'function') { res.then(ejecutarResto, function () { _gptMostrarPaso(pasos, i + 1, alTerminar); }); return; }
+            } catch (_) { _gptMostrarPaso(pasos, i + 1, alTerminar); return; }
+        }
+        ejecutarResto();
+    }
+
+    var GP_PASOS_TIENDA_BASE = [
+        { sel: 'button.ribbon-option[onclick="openProfileModal()"]', texto: 'Acá verás un resumen de tu perfil y las llegadas de tus pedidos.' },
+        { accionAntes: function () { return openProfileModal(); }, sel: 'button[onclick="openPedidosRecibidos()"]', texto: 'Acá estarán tus pedidos.' },
+        { accionAntes: function () { return openPedidosRecibidos(); }, sel: '#pr-lista', texto: 'Acá aparecerán tus pedidos para Aprobar o No Aprobar. Si el cliente te confirma el pedido lo aprobás y ya lo podés gestionar desde tu panel de gestión.' },
+        { accionAntes: function () { try { closePedidosRecibidos(); } catch (_) {} }, sel: '#btn-gestion-header', texto: 'Éste botón te lleva a tu panel. Ahí podrás ir a Pedidos Aprobados y enviar la factura a tus clientes.' }
+    ];
+
+    var GP_PASOS_TIENDA_EXT = [
+        { sel: '.hero-meta-bar', texto: 'Acá seguís el avance de tu Meta Mensual: cuánto llevás facturado este mes sobre el objetivo que te propusiste.' },
+        { sel: '.hero-btn-perfil', texto: 'Desde acá entrás directo a Mi Perfil para completar tus datos y ver tu nivel.' },
+        {
+            sel: '.nicho-item[data-categoria-original="lenceria"] .nicho-button',
+            texto: 'Acá ingresás a tu catálogo mayorista para configurar tu tienda: márgenes de ganancia, colores y más.',
+            accionSiguiente: function () {
+                try { sessionStorage.setItem(LS_RESUME_CATALOGO, '1'); } catch (_) {}
+                window.location.href = 'lenceria.html';
+            }
+        }
+    ];
+
+    function _gptFinalizarConHighlight(mensaje) {
+        _gptMarcarVista();
+        _gptMostrarPaso([{ sel: '#btn-guia-practica-tienda', texto: mensaje, boton: 'Aceptar' }], 0, null);
+    }
+
+    function _gptMostrarModalContinuar() {
+        var ovl = document.createElement('div');
+        ovl.className = 'gpt-modal-ovl';
+        ovl.innerHTML = '<div class="gpt-modal-box"><p>¿Continuar con la Guía práctica?</p>' +
+            '<div class="gpt-modal-row">' +
+            '<button type="button" class="gpt-terminar" id="gpt-btn-terminar">Terminar</button>' +
+            '<button type="button" class="gpt-continuar" id="gpt-btn-continuar">Continuar</button>' +
+            '</div></div>';
+        document.body.appendChild(ovl);
+        document.getElementById('gpt-btn-continuar').onclick = function () { ovl.remove(); _gptMostrarPaso(GP_PASOS_TIENDA_EXT, 0, _gptMarcarVista); };
+        document.getElementById('gpt-btn-terminar').onclick = function () {
+            ovl.remove();
+            _gptFinalizarConHighlight('Cuando necesites volver a hacer la Guía Práctica podés activarla desde acá.');
+        };
+    }
+
+    window._gpIniciarTienda = function () {
+        _gptMostrarPaso(GP_PASOS_TIENDA_BASE, 0, _gptMostrarModalContinuar);
+    };
+
+    window._dispararGuiaPracticaTiendaConDelay = function () {
+        if (window._gptYaProgramadoEnEstaCarga) return;
+        window._gptYaProgramadoEnEstaCarga = true;
+        var vista; try { vista = localStorage.getItem(LS_VISTA); } catch (_) { vista = null; }
+        if (vista) return;
+        setTimeout(function () { _gptMostrarPaso(GP_PASOS_TIENDA_BASE, 0, _gptMostrarModalContinuar); }, 5000);
+    };
 })();
 </script>
