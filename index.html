@@ -11270,6 +11270,7 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                             body: JSON.stringify({
                                 pedidoId,
                                 codigoVendedor,
+                                uid: (user && user.uid) || _getUidParaFirestore() || '',
                                 estado: nuevoEstado === 'aprobado' ? 'entregado'
                                       : nuevoEstado === 'no_aprobado' ? 'pendiente'
                                       : nuevoEstado
