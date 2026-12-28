@@ -14157,6 +14157,10 @@ function mostrarToastOk(msg) {
         {
             accionAntes: function () {
                 try { openConfigTiendaModal(); } catch (_) {}
+                var modalOk = document.getElementById('configTiendaModal');
+                if (modalOk && !modalOk.classList.contains('active')) {
+                    try { openConfigTiendaModal(); } catch (_) {}
+                }
                 var cont = document.getElementById('config-rangos-container');
                 _snapshotRangos = cont ? cont.innerHTML : null;
                 if (cont) {
@@ -14187,9 +14191,13 @@ function mostrarToastOk(msg) {
         },
         { sel: '#foto-perfil-drop', texto: 'Acá subís tu foto de perfil: se ve en tu tienda junto a tu nombre.' },
         {
-            accionAntes: function () { try { closeConfigTiendaModal(); } catch (_) {} },
-            sel: '.cpl-btn-compartir',
-            texto: 'Estos son los botones de compartir: desde acá compartís el enlace de tu tienda o de la categoría con tus clientes.'
+            accionAntes: function () {
+                try { closeConfigTiendaModal(); } catch (_) {}
+                var m = document.getElementById('verTiendaModal');
+                if (m) m.classList.add('active');
+            },
+            sel: '#verTiendaModal button[onclick="compartirTienda()"]',
+            texto: 'Desde acá compartís el enlace de tu tienda completa, ya con los márgenes de ganancia que configuraste, con tus clientes.'
         }
     ];
 
@@ -14205,6 +14213,8 @@ function mostrarToastOk(msg) {
     var GP_PASOS_CATALOGO_PRODUCTO = [
         {
             accionAntes: function () {
+                var m = document.getElementById('verTiendaModal');
+                if (m) m.classList.remove('active');
                 _datosProductoDemo = _datosGearProducto();
                 if (_datosProductoDemo) { try { abrirEditarPrecioProducto(_datosProductoDemo.catalogo, _datosProductoDemo.productId); } catch (_) {} }
             },
