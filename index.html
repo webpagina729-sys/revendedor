@@ -12262,9 +12262,18 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 // ── Persistir estado en workerwebcliente (pedidos de tienda.html) ──
                 if (esWorker && codigoVendedor) {
                     try {
+                        // 🔧 FIX: igual que /api/panel-gestion más arriba, este
+                        // Worker exige sesión verificada (Authorization: Bearer
+                        // <token>) para confirmar que quien aprueba es el dueño
+                        // real de ese pedido — este fetch nunca mandaba ese
+                        // header, así que el Worker lo rechazaba (403) y el
+                        // pedido NUNCA cambiaba de estado de verdad: quedaba
+                        // "aprobado" solo en memoria hasta recargar la página.
+                        const headersLogistica = { 'Content-Type': 'application/json' };
+                        try { if (user) headersLogistica['Authorization'] = 'Bearer ' + await user.getIdToken(); } catch (_) {}
                         await fetch(WORKER_CLIENTE_BASE + '/logistica/estado', {
                             method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
+                            headers: headersLogistica,
                             body: JSON.stringify({
                                 pedidoId,
                                 codigoVendedor,
