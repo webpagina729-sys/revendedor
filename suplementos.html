@@ -8,7 +8,6 @@
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="shortcut icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
-    <!-- 🔒 NUEVO: Cloudflare Turnstile — protección anti-bot para el login. -->
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -41,7 +40,6 @@
             overflow-x: hidden;
         }
 
-        /* HEADER TOP BAR */
         .header-top {
             position: sticky;
             top: 0;
@@ -226,7 +224,6 @@
             gap: 12px;
         }
 
-        /* BANNER HERO */
         .banner {
             background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
             padding: 40px 16px;
@@ -268,7 +265,6 @@
             max-width: 300px;
         }
 
-        /* BÚSQUEDA INTEGRADA */
         .search-box-wrapper {
             width: 100%;
             max-width: 100%;
@@ -309,7 +305,6 @@
             stroke-width: 1.5;
         }
 
-        /* FILTERS */
         .filters {
             max-width: 100%;
             margin: 0 0 20px;
@@ -338,7 +333,6 @@
         }
         .filter-btn:hover { border-color: var(--primary); }
 
-        /* FILTERS AND SORT CONTAINER */
         .filters-container {
             max-width: 100%;
             display: flex;
@@ -389,7 +383,6 @@
             box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
         }
 
-        /* GRID */
         .products-container {
             max-width: 100%;
             margin: 32px 16px;
@@ -401,7 +394,6 @@
             gap: 16px;
         }
 
-        /* PRODUCT CARD */
         .product-card {
             position: relative;
             background: var(--surface);
@@ -506,7 +498,6 @@
         }
         .btn-more:hover { background: var(--primary-light); }
 
-        /* MODAL ZOOM */
         .modal-zoom {
             display: none;
             position: fixed;
@@ -554,7 +545,6 @@
             justify-content: center;
         }
 
-        /* MODAL DETALLES */
         .modal-details {
             display: none;
             position: fixed;
@@ -677,7 +667,6 @@
         }
         .add-to-cart-modal:hover { background: var(--primary-light); }
 
-        /* MODAL DETALLES - QUANTITY */
         .modal-details-quantity {
             display: flex;
             align-items: center;
@@ -719,7 +708,6 @@
             font-size: 16px;
         }
 
-        /* MODAL CARRITO */
         .modal-cart {
             display: none;
             position: fixed;
@@ -994,7 +982,6 @@
             opacity: 0.6;
         }
 
-        /* MODAL CHECKOUT */
         #modal-checkout {
             position: fixed;
             top: 0;
@@ -1011,7 +998,6 @@
             display: flex;
         }
 
-        /* MODAL AUTENTICACIÓN */
         #auth-modal {
             position: fixed;
             top: 0;
@@ -1039,8 +1025,6 @@
             max-height: 90vh;
             overflow-y: auto;
         }
-        /* 🔧 FIX: widget de Turnstile del formulario de login se veía
-           grande y corrido — se centra y se reduce. */
         #turnstile-login-auth {
             display: flex;
             justify-content: center;
@@ -1146,7 +1130,6 @@
             text-decoration: underline;
         }
 
-        /* MODAL CONFIRMACIÓN REGISTRO */
         #registration-confirmation-modal {
             position: fixed;
             top: 0;
@@ -1399,7 +1382,6 @@
             transform: translateY(-1px);
         }
         
-        /* MODAL ERROR REGISTRO */
         #registration-error-modal {
             position: fixed;
             top: 0;
@@ -1481,7 +1463,6 @@
             transform: scale(0.96);
         }
 
-        /* LOADER SPINNER */
         .spinner {
             display: inline-block;
             width: 16px;
@@ -1508,7 +1489,6 @@
             display: flex;
         }
 
-        /* LOADING OVERLAY */
         #loading-overlay {
             position: fixed;
             top: 0;
@@ -1556,7 +1536,6 @@
             font-family: var(--font-body);
         }
 
-        /* CINTA NEGRA SUPERIOR */
         .top-ribbon {
             display: none;
             background: #1a1a1a;
@@ -1602,7 +1581,6 @@
             font-size: 12px;
         }
 
-        /* MODALES ADICIONALES */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -1703,7 +1681,6 @@
             margin: 20px 0;
         }
 
-        /* ESTILOS PARA EL CÓDIGO DE REVENDEDOR EN PERFIL */
         .profile-code-section {
             background: linear-gradient(135deg, var(--primary) 0%, #0052cc 100%);
             color: white;
@@ -1977,7 +1954,6 @@
             cursor: not-allowed;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 768px) {
             .header-searchbar { display: flex; }
             .banner {
@@ -2082,7 +2058,6 @@
             .codigo-vendedor-box { padding: 14px 12px; }
         }
 
-        /* LOAD MORE SECTION */
         .load-more-section {
             grid-column: 1 / -1;
             display: flex;
@@ -2106,7 +2081,6 @@
             border-color: var(--primary);
         }
 
-        /* CTA SECTION */
         .cta-section {
             background: var(--surface);
             padding: 60px 16px;
@@ -2143,7 +2117,6 @@
             background: var(--primary-light);
         }
 
-        /* FOOTER BANNER */
         .footer-banner {
             background: #1a1a1a;
             color: white;
@@ -2193,7 +2166,6 @@
             color: var(--primary);
         }
 
-        /* PAGINATION SECTION */
         .pagination-section {
             display: flex;
             justify-content: center;
@@ -2214,7 +2186,6 @@
             background: var(--primary-light);
         }
 
-        /* PORTADA IMAGES */
         .portada-image-section {
             display: flex;
             flex-direction: column;
@@ -2245,7 +2216,6 @@
             white-space: nowrap;
         }
 
-        /* REVEND SECTION */
         .revend-section {
             background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
             padding: 80px 16px;
@@ -2355,7 +2325,6 @@
             }
         }
 
-        /* FINAL FOOTER */
         .final-footer {
             background: #1a1a1a;
             color: white;
@@ -2411,7 +2380,6 @@
             }
         }
 
-        /* NUEVA SECCIÓN: ELEGÍ TU NICHO IDEAL */
         .nichos-section {
             background: var(--surface);
             padding: 60px 16px;
@@ -2504,7 +2472,6 @@
             margin-bottom: 6px;
             line-height: 1.4;
         }
-        /* SELECTOR DE CATEGORÍA */
         .category-selector {
             display: flex;
             gap: 12px;
@@ -2532,7 +2499,6 @@
             color: white;
             border-color: var(--primary);
         }
-        /* CARRUSEL */
         .carrusel-container {
             position: relative;
             width: 100%;
@@ -2659,7 +2625,6 @@
             width: 20px;
             border-radius: 3px;
         }
-        /* BADGE Y BOTÓN CONTAINER */
         .nicho-footer {
             display: flex;
             gap: 16px;
@@ -2698,7 +2663,6 @@
             transform: scale(0.98);
         }
 
-        /* MODAL: VALIDACIÓN CÓDIGO */
         .codigo-modal {
             position: fixed;
             top: 0;
@@ -2726,8 +2690,6 @@
         .codigo-modal-header {
             margin-bottom: 32px;
         }
-        /* 🔧 FIX: mismo ajuste que en index.html — el widget de Turnstile
-           se veía grande y corrido hacia un lateral en este modal. */
         .codigo-modal-content .cf-turnstile {
             display: flex;
             justify-content: center;
@@ -2809,7 +2771,6 @@
             display: block;
         }
 
-        /* MODAL: PRÓXIMAMENTE */
         .proximamente-modal {
             position: fixed;
             top: 0;
@@ -2867,7 +2828,6 @@
             background: var(--primary-light);
         }
 
-        /* OCULTADOR UNIVERSAL */
         .hidden {
             display: none !important;
         }
@@ -2883,7 +2843,6 @@
             }
         }
 
-        /* === MODAL BIENVENIDA — CÓDIGO DE REVENDEDOR === */
         #bv-overlay {
             position: fixed; inset: 0; z-index: 10500;
             background: rgba(0,0,0,.6);
@@ -2921,8 +2880,6 @@
             letter-spacing: .7px; text-transform: uppercase;
         }
         .bv-body { padding: 24px 22px 18px; }
-        /* 🔧 FIX: mismo ajuste que en index.html — el widget se veía
-           grande y corrido hacia un lateral. */
         #turnstile-bv {
             display: flex;
             justify-content: center;
@@ -2994,7 +2951,6 @@
         }
         .bv-foot a:hover { text-decoration: underline; }
 
-        /* ── MOBILE RESPONSIVE FIX ── */
         @media (max-width: 600px) {
             .header-top-inner { margin: 0; }
             .banner-inner { margin: 0 12px; }
@@ -3024,7 +2980,6 @@
         .password-toggle-btn:hover { color: var(--primary); }
         .password-toggle-btn:focus { outline: none; }
     
-        /* === CUSTOM COLOR PICKER (matches panel aesthetic) === */
         .cp-wrap {
             width: 100%;
             background: #fff;
@@ -3160,7 +3115,6 @@
         }
         .cp-done:hover { background: #000; }
 
-        /* === PROMO CONFIRM MODAL — refined panel aesthetic === */
         #promoConfirmModal .modal-content {
             max-width: 440px;
             border-radius: 14px;
@@ -3232,7 +3186,6 @@
         }
         #promoConfirmModal .promo-cancel:hover { background: #eceff3; color: var(--text); }
 
-        /* === HOME link en welcome modal === */
         .bv-home-link {
             display: block;
             text-align: center;
@@ -3286,11 +3239,9 @@ function avisoModal(mensaje, titulo) {
         console.error = function() {};
     </script>
 <style>
-/* Variantes de solo lectura en los modales de "Ver más" (sin acción al tocarlas) */
 #modal-details-variantes button, #modal-details-talles button, #modal-details-variantes span, #modal-details-talles span { pointer-events: none !important; cursor: default !important; }
 </style>
 <style>
-/* Ordenar: botón compacto + cortina lateral */
 .sort-pill { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border:1px solid var(--border); border-radius:20px; background:var(--surface); color:var(--text); font-size:12.5px; font-weight:500; font-family:inherit; cursor:pointer; line-height:1; transition:border-color .2s, box-shadow .2s; }
 .sort-pill:hover, .sort-pill:active { border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,102,255,.08); }
 .sort-pill svg { flex-shrink:0; color:var(--text-light); }
@@ -3326,9 +3277,6 @@ function avisoModal(mensaje, titulo) {
 }
 </style>
 <script id="auth-worker-datos">
-/* Envía la sesión (token de Firebase) a los workers de datos cuando se lee o
-   modifica algo del propio revendedor: perfil, carrito, pedidos personales,
-   enlaces, combos y promociones. No cambia ninguna función de la página. */
 (function () {
   if (window.__authWorkerDatos) return;
   window.__authWorkerDatos = true;
@@ -3361,10 +3309,6 @@ function avisoModal(mensaje, titulo) {
 </script>
 </head>
 <body>
-    <!-- 🔧 NUEVO: overlay de carga al Aprobar/No aprobar un pedido — antes
-         no pasaba nada visible hasta que el pedido desaparecía de la
-         lista, así que parecía que el botón no tenía ninguna función.
-         Mismo estilo que ya usa index.html. -->
     <div id="aprobar-loading-overlay" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);">
         <div style="display:flex;gap:8px;">
             <span class="aprobar-loading-dot" style="width:12px;height:12px;border-radius:50%;background:#0066ff;animation:aprobarLoadingBounce 1s ease-in-out infinite;animation-delay:0s;"></span>
@@ -3379,7 +3323,6 @@ function avisoModal(mensaje, titulo) {
             40% { transform: translateY(-10px); opacity: 1; }
         }
     </style>
-    <!-- OVERLAY: DETECTANDO SESIÓN (blur + puntos animados) -->
     <div id="session-restore-overlay" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#ffffff;">
         <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
             <div style="display:flex;gap:8px;">
@@ -3398,7 +3341,6 @@ function avisoModal(mensaje, titulo) {
         }
     </style>
 
-    <!-- HEADER TOP BAR -->
     <header class="header-top">
         <div class="header-top-inner">
             <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
@@ -3417,7 +3359,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </header>
 
-    <!-- CINTA NEGRA SUPERIOR - SOLO VISIBLE DESPUÉS DEL LOGIN -->
     <div class="top-ribbon" id="topRibbon">
         <div class="ribbon-content">
             <button class="ribbon-option" onclick="window.location.href='index.html'">Inicio</button>
@@ -3428,19 +3369,13 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- HERO BANNER -->
     <section class="banner">
         <div class="banner-inner">
-<!-- imagen de portada removida: el archivo no carga correctamente -->
             <div class="banner-badge">📦 Pedido mínimo en la categoría- Precio solo para revendedores</div>
         </div>
     </section>
 
-    <!-- NUEVA SECCIÓN: ELEGÍ TU TIENDA IDEAL -->
-    <!-- 🧹 Se sacó la sección de "elegí tu categoría" (nichos) y el selector de Zapatillas Adultos/Niños — esta página nunca los muestra, es solo el catálogo de Salud/Suplementos. -->
-    <!-- BÚSQUEDA Y FILTROS INTEGRADOS -->
     <div class="filters-container hidden" id="filters-container">
-        <!-- Buscador -->
         <div class="search-box-wrapper">
             <div class="search-box">
                 <input 
@@ -3457,7 +3392,6 @@ function avisoModal(mensaje, titulo) {
             </div>
         </div>
 
-        <!-- Ordenamiento -->
         <div class="sort-control search-box-wrapper">
             <button type="button" class="sort-pill" id="sort-pill" onclick="abrirSortCortina()"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg><span>Ordenar: <b id="sort-pill-txt">Por defecto</b></span></button>
             <select id="sort-select" class="sort-select" style="display:none" onchange="changeSort(this.value)">
@@ -3468,7 +3402,6 @@ function avisoModal(mensaje, titulo) {
         </div>
 
 
-        <!-- Filtros -->
         <div class="filters">
             <button class="filter-btn active" onclick="filterProducts('todos')">Todos</button>
             <button class="filter-btn" onclick="filterProducts('masculino')">Hombre</button>
@@ -3478,7 +3411,6 @@ function avisoModal(mensaje, titulo) {
             <button class="filter-btn" style="display:none;"></button>
         </div>
 
-        <!-- Barra sutil de acciones por sub-categoría (solo Belleza: Maquillaje / Perfumes) -->
         <div id="belleza-sub-toolbar" style="display:none;align-items:center;justify-content:flex-end;gap:10px;margin:-4px 0 10px;">
             <span id="belleza-sub-toolbar-label" style="font-size:11px;color:var(--text-light);margin-right:auto;"></span>
             <button type="button" id="belleza-sub-btn-link" title="Compartir solo esta opción" style="width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px;background:var(--surface);cursor:pointer;color:var(--text-light);padding:0;">
@@ -3490,23 +3422,19 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- PRODUCTOS -->
     <div class="products-container hidden" id="products-container">
         <div class="products-grid" id="products-grid"></div>
     </div>
 
-    <!-- PAGINATION -->
     <div class="pagination-section hidden" id="pagination-section">
         <button class="view-more-btn" onclick="loadMore()">Ver más productos</button>
     </div>
 
-    <!-- IMAGEN PORTADA DOS -->
     <div class="portada-image-section" id="portada-dos-section">
         <div id="portada-dos-label">Trabajá con nosotros con amplio margen de ganancias!</div>
         <img id="portada-dos-img" alt="Portada Dos" class="portada-image">
     </div>
 
-    <!-- REVEND SECTION -->
     <div class="revend-section" id="revend-section-container">
         <div class="revend-section-inner">
             <img id="portada-uno-img" alt="Portada Revende" class="portada-image" style="width: 100%; max-width: 100%; display: block; margin: 0 auto 20px auto;">
@@ -3518,7 +3446,6 @@ function avisoModal(mensaje, titulo) {
         </img>
     </div>
 
-    <!-- FINAL FOOTER BANNER -->
     <footer class="final-footer">
         <div class="final-footer-inner">
             <div class="final-footer-title">
@@ -3533,12 +3460,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </footer>
 
-    <!-- 🔧 NUEVO: Modal "Política de devoluciones" — se abre desde el link
-         "Devoluciones" del footer. Exige tildar el checkbox de lectura
-         antes de habilitar "Aceptar"; al aceptar, guarda la aceptación en
-         Firestore (datos del revendedor, vía /api/perfil de
-         datosderevendedor.tuweb.workers.dev) y redirige a
-         devoluciones.revendeways.shop. -->
     <style>
         #devolucionesModal .modal-content { max-width: 380px; padding: 24px; border-radius: 14px; }
         #devolucionesModal .modal-header { justify-content: center; margin-bottom: 10px; }
@@ -3602,7 +3523,6 @@ function avisoModal(mensaje, titulo) {
         window.aceptarPoliticaDevoluciones = aceptarPoliticaDevoluciones;
     </script>
 
-    <!-- ══ MODAL BIENVENIDA — INGRESO CON CÓDIGO DE REVENDEDOR ══ -->
     <div id="bv-overlay" class="bv-hide">
         <div class="bv-box">
             <a class="bv-home-link" href="https://tutiendapropia.revendeways.shop" target="_blank" rel="noopener">
@@ -3643,14 +3563,12 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL ZOOM -->
     <div class="modal-zoom" id="modal-zoom" onclick="closeZoomIfClickBackground(event)">
         <div class="modal-zoom-content">
             <img id="zoom-image" class="modal-zoom-img" src="" alt="Zoom" onclick="toggleZoom(event)">
         </div>
     </div>
 
-    <!-- MODAL DETALLES PERFUMES -->
     <div class="modal-details" id="modal-details" onclick="closeDetailsIfClickBackground(event)">
         <div class="modal-details-content">
             <div style="width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center;">
@@ -3708,16 +3626,13 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL DETALLES ZAPATILLAS -->
     <div class="modal-details modal-details-shoes" id="modal-details-shoes" onclick="closeDetailsShoesIfClickBackground(event)">
         <div class="modal-details-content">
             <div id="details-content-shoes"></div>
         </div>
     </div>
 
-    <!-- MODAL CARRITO - LISTA DE PEDIDOS ENVIADOS AL PANEL DE VENTAS -->
 
-    <!-- MODAL CONFIRMAR "NO APROBADO" (Pedidos Recibidos) -->
     <div class="modal-overlay" id="prNoAprobarConfirmModal" style="z-index:10012;" onclick="if(event.target.id==='prNoAprobarConfirmModal') document.getElementById('prNoAprobarConfirmModal').classList.remove('active')">
         <div class="modal-content" style="max-width:360px;text-align:center;">
             <h2 class="modal-title" style="text-align:center;font-size:15.5px;margin-bottom:10px;">¿Eliminar este pedido?</h2>
@@ -3729,7 +3644,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL PEDIDOS RECIBIDOS (ADMIN) -->
     <div class="modal-overlay" id="pedidosRecibidosModal" onclick="if(event.target.id==='pedidosRecibidosModal') closePedidosRecibidos()" style="z-index:10010;">
         <div class="modal-content" style="max-width:720px;max-height:90vh;display:flex;flex-direction:column;">
             <div class="modal-header" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -3756,7 +3670,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL CHECKOUT -->
     <div id="modal-checkout" onclick="closeCheckoutIfClickBackground(event)">
         <div class="checkout-container">
             <div class="checkout-header">
@@ -3812,11 +3725,9 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL AUTENTICACIÓN - LOGIN/REGISTRO CON FIREBASE -->
     <div class="auth-modal" id="auth-modal" onclick="closeAuthIfClickBackground(event)">
         <div class="auth-modal-content">
             
-            <!-- FORMULARIO LOGIN -->
             <div id="login-form-container" class="auth-form-container" style="display: block;">
                 <h2>Iniciar Sesión</h2>
                 <button type="button" class="btn-google" onclick="loginWithGoogle()">
@@ -3841,7 +3752,6 @@ function avisoModal(mensaje, titulo) {
                 </div>
             </div>
             
-            <!-- FORMULARIO REGISTRO -->
             <div id="register-form-container" class="auth-form-container" style="display: none;">
                 <h2>Crear Cuenta</h2>
                 <button type="button" class="btn-google" onclick="loginWithGoogle()">
@@ -3872,7 +3782,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- LOADING OVERLAY -->
     <div id="loading-overlay">
         <div class="loading-overlay-content">
             <div class="loading-overlay-spinner"></div>
@@ -3880,7 +3789,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL CONFIRMACIÓN REGISTRO -->
     <div id="registration-confirmation-modal" onclick="closeConfirmationIfClickBackground(event)">
         <div class="registration-confirmation-content">
             <div class="confirmation-icon">
@@ -3921,7 +3829,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL ERROR REGISTRO -->
     <div id="registration-error-modal" onclick="closeErrorIfClickBackground(event)">
         <div class="registration-error-content">
             <div class="error-icon" style="font-size: 48px; color: #ff6b6b;">!</div>
@@ -3934,12 +3841,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL PERFIL -->
-    <!-- 🔧 NUEVO: confirmación al quitar/agregar un producto del stock de
-         tienda.html — independiente del stock global de pedidos.html. -->
-    <!-- 🔧 NUEVO: aviso al entrar a una categoría cuando la plataforma
-         quitó o volvió a agregar productos del stock global. Carrusel de
-         imágenes chicas en fila, con zoom en la del medio. -->
     <div class="modal-overlay" id="avisoStockGlobalModal">
         <div class="modal-content" style="max-width:400px;text-align:center;">
             <div class="modal-header" style="justify-content:center;">
@@ -3952,8 +3853,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🔧 NUEVO: listado compacto de TODOS los productos de un mismo
-         aviso de stock global, cuando son más de 3. -->
     <div class="modal-overlay" id="verTodosStockGlobalModal" onclick="if(event.target.id==='verTodosStockGlobalModal')cerrarVerTodosStockGlobal()">
         <div class="modal-content" style="max-width:360px;">
             <div class="modal-header" style="justify-content:center;">
@@ -3964,8 +3863,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🔧 NUEVO: tutorial de cómo gestionar el stock, aparece 1s después
-         de cerrar el aviso anterior — se puede desactivar para siempre. -->
     <div class="modal-overlay" id="tutorialStockModal">
         <div class="modal-content" style="max-width:340px;">
             <div class="modal-header" style="justify-content:center;">
@@ -4011,9 +3908,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🔧 NUEVO: categoría frenada temporalmente desde pedidos.html —
-         se avisa si esta categoría está pausada, y se notifica cuando
-         vuelve a estar disponible. -->
     <div class="modal-overlay" id="categoriaPausadaModal" onclick="if(event.target.id==='categoriaPausadaModal')this.classList.remove('active')">
         <div class="modal-content" style="max-width:300px;text-align:center;">
             <div style="width:48px;height:48px;border-radius:50%;background:#fff3e0;display:flex;align-items:center;justify-content:center;margin:2px auto 12px;">
@@ -4034,9 +3928,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🔧 NUEVO: excepción para revendedores YA activos (con pedidos en
-         curso) en Suplementos si se pausa DESPUÉS de que empezaron — no
-         se los bloquea ni redirige, solo se les avisa. -->
     <div class="modal-overlay" id="categoriaPausadaActivoModal" onclick="if(event.target.id==='categoriaPausadaActivoModal')this.classList.remove('active')">
         <div class="modal-content" style="max-width:300px;text-align:center;">
             <div style="width:48px;height:48px;border-radius:50%;background:#eaf1ff;display:flex;align-items:center;justify-content:center;margin:2px auto 12px;">
@@ -4059,11 +3950,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🔧 NUEVO: aviso con la imagen del producto cuando el dueño de la
-         plataforma quitó/agregó un producto del stock global o una
-         variante puntual desde pedidos.html. Se muestra al entrar a esta
-         categoría, uno por cada cambio que el revendedor todavía no vio
-         (se recuerda en su localStorage). -->
     <div class="modal-overlay" id="avisoCambioStockModal" onclick="if(event.target.id==='avisoCambioStockModal')cerrarAvisoCambioStock()">
         <div class="modal-content" style="max-width:360px;text-align:center;">
             <h2 class="modal-title" id="avisoCambioStockTitulo" style="text-align:center;font-size:15px;margin-bottom:6px;text-wrap:balance;"></h2>
@@ -4074,8 +3960,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🔧 NUEVO: listado compacto de TODAS las variantes de un mismo
-         aviso de cambio de stock, cuando son más de 3. -->
     <div class="modal-overlay" id="verTodosCambioStockModal" onclick="if(event.target.id==='verTodosCambioStockModal')cerrarVerTodosCambioStock()">
         <div class="modal-content" style="max-width:360px;">
             <div class="modal-header" style="justify-content:center;">
@@ -4089,17 +3973,11 @@ function avisoModal(mensaje, titulo) {
     <div class="modal-overlay" id="profileModal" onclick="closeProfileModal(event)">
         <div class="modal-content">
             <div class="modal-header" style="justify-content:flex-start;align-items:center;gap:10px;">
-                <!-- 🆕 NUEVO: foto de perfil (misma que se carga desde
-                     "Configurar mi tienda"), oculta si todavía no hay foto. -->
                 <img id="profileModalFoto" src="" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;display:none;border:1.5px solid var(--border);">
                 <h2 class="modal-title" style="margin:0;">Mi Perfil</h2>
-                <!-- 🆕 NUEVO: botón "Ir" → perfil.html, en el lugar donde antes
-                     estaba el lápiz de "Editar Datos" (el lápiz se movió más
-                     abajo, junto al texto "Editar Datos"). -->
                 <a href="perfil.html" style="margin-left:auto;flex-shrink:0;background:#fff;color:var(--primary);border:1.5px solid var(--primary);border-radius:20px;padding:5px 14px;font-size:12.5px;font-weight:700;text-decoration:none;font-family:var(--font-body);">Ir</a>
             </div>
 
-            <!-- Lista profesional de datos -->
             <div style="display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px;">
                 <div style="display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);background:#fafafa;">
                     <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-light);min-width:80px;flex-shrink:0;">Nombre</span>
@@ -4111,20 +3989,14 @@ function avisoModal(mensaje, titulo) {
                 </div>
             </div>
 
-            <!-- 🆕 NUEVO: "Editar Datos" + lápiz, reubicados acá (antes
-                 estaban junto al título "Mi Perfil"). -->
             <button type="button" onclick="abrirEditarDatosPerfilModal()" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;background:none;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:20px;cursor:pointer;color:var(--primary);font-size:13px;font-weight:600;font-family:var(--font-body);position:relative;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
                 Editar Datos
-                <!-- 🆕 NUEVO: punto rojo pequeño — aparece solo si la cuenta
-                     tiene una contraseña de seguridad temporal pendiente
-                     de cambiar. -->
                 <span id="lapiz-seguridad-dot" style="display:none;position:absolute;top:4px;right:14px;width:8px;height:8px;border-radius:50%;background:#e53935;border:1.5px solid #fff;box-sizing:border-box;"></span>
             </button>
 
             <div class="modal-divider"></div>
 
-            <!-- CÓDIGO DE REVENDEDOR - SECCIÓN DESTACADA -->
             <div style="background:linear-gradient(135deg,var(--primary) 0%,#0052cc 100%);color:white;padding:16px 18px;border-radius:10px;margin-bottom:20px;">
                 <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;opacity:0.9;margin-bottom:10px;">Código de Revendedor</div>
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -4140,7 +4012,6 @@ function avisoModal(mensaje, titulo) {
                 <button type="button" class="confirmation-button confirmation-button-primary" onclick="logoutUser()">Cerrar sesión</button>
             </div>
 
-            <!-- ACCESO A PEDIDOS RECIBIDOS -->
             <button type="button" onclick="openPedidosRecibidos()" style="margin-top:14px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#1B7F3D,#2BA84F);color:#fff;border:none;padding:14px 16px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(27,127,61,.25);">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                 Pedidos recibidos
@@ -4149,9 +4020,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- 🆕 NUEVO: MODAL "EDITAR DATOS" (lápiz al lado de "Mi Perfil") — nombre,
-         apellido, cuit, whatsapp, provincia, ciudad, dirección. Al guardar
-         pide la Contraseña de seguridad (se reutiliza claveSeguridadModal). -->
     <div class="modal-overlay" id="editarDatosPerfilModal" onclick="if(event.target.id==='editarDatosPerfilModal') cerrarEditarDatosPerfilModal()">
         <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
             <div class="modal-header" style="justify-content:center;">
@@ -4210,7 +4078,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL CONFIRMACIÓN DE EMAIL → REEMPLAZADO POR GUÍA RÁPIDA (al ingresar a Mi Tienda) -->
     <div class="modal-overlay" id="emailConfirmationModal" onclick="closeEmailConfirmationModal(event)">
         <div class="modal-content" style="max-width: 480px;">
             <div class="modal-header">
@@ -4250,7 +4117,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL: FILTRO DE CÓDIGO ANTES DE IR A LA COMUNIDAD -->
     <div class="modal-overlay" id="comunidadGateModal" onclick="if(event.target.id==='comunidadGateModal') cerrarGateComunidad()">
         <div class="modal-content" style="max-width:380px;" onclick="event.stopPropagation()">
             <div class="modal-header"><h2 class="modal-title">Acceso a la comunidad</h2></div>
@@ -4262,7 +4128,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL GUÍA RÁPIDA -->
     <div class="modal-overlay" id="guideModal" onclick="closeGuideModal(event)">
         <div class="modal-content" style="max-width: 480px;">
             <div class="modal-header">
@@ -4302,7 +4167,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL ESTADÍSTICAS -->
     <div class="modal-overlay" id="statisticsModal" onclick="closeStatisticsModal(event)">
         <div class="modal-content">
             <div class="modal-header">
@@ -4311,21 +4175,18 @@ function avisoModal(mensaje, titulo) {
             </div>
 
             <div style="padding: 8px 0 0;">
-                <!-- Total de Inversión -->
                 <div style="margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: #fafafa;">
                     <div style="font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600;">Total de Inversión</div>
                     <div style="font-size: 21px; font-weight: 800; color: var(--primary);" id="stat-total-investment">$0</div>
                     <div style="font-size: 11.5px; color: var(--text-light); margin-top: 2px;">Suma del valor original de productos</div>
                 </div>
 
-                <!-- Total de Ganancia Neta -->
                 <div style="margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: #fafafa;">
                     <div style="font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600;">Total de Ganancia Neta</div>
                     <div style="font-size: 21px; font-weight: 800; color: #00a650;" id="stat-total-profit">$0</div>
                     <div style="font-size: 11.5px; color: var(--text-light); margin-top: 2px;">Ganancia generada por venta</div>
                 </div>
 
-                <!-- Total Final -->
                 <div style="padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: #eff5ff;">
                     <div style="font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; font-weight: 600;">Total Final</div>
                     <div style="font-size: 21px; font-weight: 800; color: var(--primary);" id="stat-total-final">$0</div>
@@ -4337,7 +4198,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL AGREGAR PRODUCTOS -->
     <div class="modal-overlay" id="productsModal" onclick="closeProductsModal(event)">
         <div class="modal-content">
             <div class="modal-header">
@@ -4364,7 +4224,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL CONFIRMAR WHATSAPP -->
     <div class="modal-overlay" id="whatsappConfirmModal" onclick="closeWhatsappConfirmModal(event)">
         <div class="modal-content" style="max-width:460px;">
             <div class="modal-header">
@@ -4392,10 +4251,6 @@ function avisoModal(mensaje, titulo) {
                 <div id="cuit-modal-error" style="display:none;margin-top:10px;padding:10px 14px;background:#fff3f3;border:1px solid #fcc;border-radius:var(--radius);color:#c00;font-size:13px;font-weight:500;"></div>
             </div>
 
-            <!-- 🔧 NUEVO: sexo/provincia/ciudad/CP/dirección — este modal
-                 solo pedía whatsapp y CUIT; le faltaban los mismos campos
-                 que ya pide index.html, necesarios para vincular todos los
-                 datos del revendedor por UID y para la lista de envío. -->
             <div style="margin-bottom:16px;">
                 <label style="display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px;">Sexo <span style="color:#c00;">*</span></label>
                 <button type="button" id="sexo-toggle-btn" onclick="toggleSexoDrawer()" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;font-size:14px;font-family:var(--font-body);cursor:pointer;">
@@ -4439,10 +4294,8 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- TOAST CONFIRMACIÓN WHATSAPP -->
     <div id="wa-toast" style="display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;background:var(--text);color:#fff;padding:14px 24px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.18);text-align:center;max-width:90vw;white-space:pre-line;"></div>
 
-    <!-- MODAL CONFIGURAR MI TIENDA (dentro de catálogo) -->
     <div class="modal-overlay" id="configTiendaModal" onclick="closeConfigTiendaModal(event)">
         <div class="modal-content" style="max-width:520px;">
             <div class="modal-header" style="flex-direction:column;align-items:center;text-align:center;gap:8px;">
@@ -4519,7 +4372,6 @@ function avisoModal(mensaje, titulo) {
                 <div style="font-size:11px;color:var(--text-light);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Se aplicará al header, botones y precios de tu tienda</div>
             </div>
 
-            <!-- ESTÉTICA AVANZADA: colores secundarios -->
             <div style="background:var(--gray-light);border-radius:var(--radius);padding:12px;margin-bottom:16px;">
                 <button type="button" onclick="(function(btn){var panel=document.getElementById('estetica-extra-panel');var open=panel.style.display!=='none';panel.style.display=open?'none':'block';btn.querySelector('.estetica-arrow').style.transform=open?'':'rotate(180deg)';})(this)"
                     style="width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:none;cursor:pointer;padding:0;font-size:13px;font-weight:600;color:var(--text);">
@@ -4530,7 +4382,6 @@ function avisoModal(mensaje, titulo) {
                 <div id="estetica-extra-panel" style="display:none;margin-top:12px;">
                     <p style="font-size:11px;color:var(--text-light);margin-bottom:12px;">Personalizá el aspecto de los productos en tu tienda compartida.</p>
 
-                    <!-- Color 2: Fondo -->
                     <div style="margin-bottom:14px;">
                         <label style="display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">Color de fondo</label>
                         <div style="display:flex;align-items:center;gap:8px;">
@@ -4541,7 +4392,6 @@ function avisoModal(mensaje, titulo) {
                         <div style="font-size:10px;color:var(--text-light);margin-top:3px;">Cambia el tono del fondo de la tienda</div>
                     </div>
 
-                    <!-- Color 3: Contorno productos -->
                     <div style="margin-bottom:14px;">
                         <label style="display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">Contorno de productos</label>
                         <div style="display:flex;align-items:center;gap:8px;">
@@ -4552,7 +4402,6 @@ function avisoModal(mensaje, titulo) {
                         <div style="font-size:10px;color:var(--text-light);margin-top:3px;">Línea fina y elegante alrededor de cada producto</div>
                     </div>
 
-                    <!-- Color 4: Nombre productos -->
                     <div style="margin-bottom:14px;">
                         <label style="display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">Color del nombre de productos</label>
                         <div style="display:flex;align-items:center;gap:8px;">
@@ -4563,7 +4412,6 @@ function avisoModal(mensaje, titulo) {
                         <div style="font-size:10px;color:var(--text-light);margin-top:3px;">Cambia el color del texto del nombre de los productos</div>
                     </div>
 
-                    <!-- Color 5: Precio productos -->
                     <div style="margin-bottom:4px;">
                         <label style="display:block;font-size:12px;font-weight:600;color:var(--text);margin-bottom:6px;">Color de los precios</label>
                         <div style="display:flex;align-items:center;gap:8px;">
@@ -4576,7 +4424,6 @@ function avisoModal(mensaje, titulo) {
                 </div>
             </div>
 
-            <!-- Estilos para sliders finos -->
             <style>
                 .cp-range-slim { accent-color: var(--primary); }
                 .cp-range-slim::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:#fff; border:2px solid var(--primary); box-shadow:0 1px 4px rgba(0,0,0,.18); cursor:pointer; }
@@ -4590,7 +4437,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL CONTRASEÑA DE SEGURIDAD (para editar WhatsApp / CUIT) -->
     <div class="modal-overlay" id="claveSeguridadModal" onclick="if(event.target.id==='claveSeguridadModal') cerrarClaveSeguridadModal()">
         <div class="modal-content" style="max-width:400px;" onclick="event.stopPropagation()">
             <div class="modal-header" style="flex-direction:column;align-items:center;text-align:center;gap:8px;">
@@ -4598,9 +4444,6 @@ function avisoModal(mensaje, titulo) {
                 <h2 class="modal-title" id="claveSeguridadTitulo">Contraseña de seguridad</h2>
             </div>
             <p id="claveSeguridadTexto" style="font-size:13px;color:var(--text-light);text-align:center;line-height:1.6;margin-bottom:16px;"></p>
-            <!-- 🆕 NUEVO: aviso cuando la cuenta tiene una contraseña temporal
-                 (por ejemplo, por un reseteo masivo) y todavía no definió una
-                 propia. Oculto por defecto; se muestra desde JS. -->
             <div id="clave-seguridad-requiere-cambio-aviso" style="display:none;margin-bottom:14px;padding:10px 14px;background:#fff8e1;border:1px solid #f1c40f;border-radius:var(--radius);color:#8a6400;font-size:12px;line-height:1.5;">
                 Tu contraseña de seguridad es temporal. Escribila arriba para confirmar, y definí una propia abajo, en "Nueva contraseña de seguridad", para seguir usando tu cuenta.
             </div>
@@ -4611,13 +4454,6 @@ function avisoModal(mensaje, titulo) {
                     <svg class="eye-hide" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                 </button>
             </div>
-            <!-- 🆕 NUEVO: cambio de contraseña — SOLO visible cuando la
-                 cuenta tiene seguridadRequiereCambio=true (viene de un
-                 reseteo masivo). Se oculta por completo para cualquier otra
-                 cuenta (nuevas o ya migradas) — nunca aparece de más. Se
-                 manda vacío si no se toca, y ahí no cambia nada. Siempre
-                 enmascarada (type="password"), con el mismo botón de
-                 "mostrar" que el resto de los campos de clave del sitio. -->
             <div id="clave-seguridad-nueva-wrapper" style="display:none;">
                 <label for="clave-seguridad-nueva-input" style="display:block;font-size:12px;color:var(--text-light);margin:14px 0 4px;text-align:left;">Nueva contraseña de seguridad <span style="font-size:10px;font-weight:700;color:#e53935;">(¡IMPORTANTE!)</span></label>
                 <div class="password-input-wrapper">
@@ -4636,7 +4472,6 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL CONFIRMACIÓN: DATOS GUARDADOS -->
     <div class="modal-overlay" id="datosGuardadosOkModal" onclick="if(event.target.id==='datosGuardadosOkModal') document.getElementById('datosGuardadosOkModal').classList.remove('active')">
         <div class="modal-content" style="max-width:360px;text-align:center;" onclick="event.stopPropagation()">
             <div style="display:flex;justify-content:center;margin:6px 0 10px;">
@@ -4648,10 +4483,7 @@ function avisoModal(mensaje, titulo) {
         </div>
     </div>
 
-    <!-- MODAL: EDITAR PRECIOS DE UNA SOLA SUB-CATEGORÍA (Maquillaje / Perfumes dentro de Belleza) -->
-    <!-- 🧹 Se sacó el modal "editarMargenSubModal" — era para sub-márgenes de Belleza/Bazar/Juguetería, inalcanzable sin sus funciones. -->
 
-    <!-- MODAL VER MI TIENDA (fuera de catálogo / después de guardar) -->
     <div class="modal-overlay" id="verTiendaModal" onclick="if(event.target.id==='verTiendaModal')document.getElementById('verTiendaModal').classList.remove('active')">
         <div class="modal-content" style="max-width:480px;">
             <div class="modal-header">
@@ -4669,10 +4501,6 @@ function avisoModal(mensaje, titulo) {
 
             <div id="verTiendaEnlacesPorCategoria" style="margin-bottom:16px;"></div>
 
-            <!-- Input oculto: sigue guardando el enlace generado para que
-                 vistaPreviaTienda() y compartirTienda() funcionen igual que
-                 antes. El bloque visual (label + Copiar) se quitó porque el
-                 enlace ya está disponible arriba, en "Tus tiendas guardadas". -->
             <input type="hidden" id="verTiendaEnlace">
             <div id="verTiendaCopiado" style="display:none;"></div>
 
@@ -4696,15 +4524,6 @@ function avisoModal(mensaje, titulo) {
             measurementId: "G-MBX4GSRCBL"
         };
 
-        /*
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        
-        firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
-            .then(() => {})
-            .catch(err => {});
-        */
 
         
         const WORKER_URL = 'https://datosderevendedor.tuweb.workers.dev';
@@ -5322,12 +5141,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     if (codigo) {
                         localStorage.setItem('codigoVendedorLocal', codigo);
                         window.currentUser = { ...(window.currentUser || {}), uid: uidActual, email: usuarioActual?.email || data.email || window.currentUser?.email || '', ...data, codigoVendedor: codigo };
-                        /* silenciado */
                         return codigo;
                     }
                 }
             } catch (error) {
-                /* silenciado */
             }
 
             if (codigoMemoria) return codigoMemoria;
@@ -5343,10 +5160,8 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             const originalButtonText = payButton ? payButton.textContent : 'Comprar Ahora';
             
             try {
-                /* silenciado */
 
                 const usuarioActual = firebase.auth().currentUser;
-                /* silenciado */
                 if (!usuarioActual) throw new Error('Debes estar autenticado');
 
                 if (payButton) {
@@ -5355,7 +5170,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 }
 
                 let codigoRevendedorValido = await getCodigoVendedorActual();
-                /* silenciado */
 
                 const checkout = {
                     nombre: document.getElementById('checkout-nombre').value.trim(),
@@ -5369,7 +5183,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     observaciones: document.getElementById('checkout-observaciones')?.value.trim() || '',
                     codigoRevendedor: codigoRevendedorValido
                 };
-                /* silenciado */
 
                 if (!checkout.nombre || !checkout.apellido || !checkout.email || !checkout.telefono ||
                     !checkout.provincia || !checkout.ciudad || !checkout.cp || !checkout.direccion) {
@@ -5379,12 +5192,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 if (!minimumStatus.isValid) {
                     throw new Error('Completá el mínimo obligatorio: ' + minimumStatus.missing.join(' · '));
                 }
-                /* silenciado */
 
                 let totales;
                 try {
                     totales = calculateOrderTotals(window.cart);
-                    /* silenciado */
                 } catch (e) {
                     console.error('❌ [CHECKOUT] Error en calculateOrderTotals:', e);
                     throw e;
@@ -5392,9 +5203,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 
                 let pedidoId;
                 try {
-                    /* silenciado */
                     pedidoId = await savePedidoToFirestore(checkout, window.cart, totales);
-                    /* silenciado */
                 } catch (e) {
                     console.error('❌ [CHECKOUT] Error en savePedidoToFirestore:', e);
                     throw e;
@@ -5417,7 +5226,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             items: window.cart.map(i => ({ id: i.id, nombre: i.nombre, precio: i.precio, cantidad: i.cantidad }))
                         })
                     });
-                } catch(e) { /* silencioso, no bloquea el flujo */ }
+                } catch(e) {  }
 
                 const waNum = _lsGet('whatsappRevendedor') || '';
                 if (!waNum) {
@@ -5737,7 +5546,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 if (!_resCrearPedido || !_resCrearPedido.ok) throw new Error('No se pudo guardar el pedido');
                 const docRef = { id: _resCrearPedido.id };
 
-                /* silenciado */
 
                 try {
                     await fetch('https://datosderevendedor.tuweb.workers.dev/api/pedido', {
@@ -5873,7 +5681,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 if (quitados.length) _colaGruposAvisoCambioStock.push({ items: quitados, seAgregaron: false });
                 if (agregados.length) _colaGruposAvisoCambioStock.push({ items: agregados, seAgregaron: true });
                 _mostrarSiguienteGrupoAvisoCambioStock();
-            } catch (e) { /* silencioso: esto es un aviso informativo, no algo crítico */ }
+            } catch (e) {  }
         }
 
         function _etiquetaVariante(c) {
@@ -6773,7 +6581,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             return;
                         }
                     }
-                } catch (_eSeg) { /* se sigue con el ingreso de siempre */ }
+                } catch (_eSeg) {  }
 
                 let email = '';
                 const res = await fetch('https://datosderevendedor.tuweb.workers.dev/api/login-vendedor', {
@@ -8158,7 +7966,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             fecha: Date.now()
                         })
                     });
-                } catch (_) { /* no bloquear */ }
+                } catch (_) {  }
 
                 if (nuevoEstado === 'aprobado' && pedido) {
                     try {
@@ -8257,7 +8065,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                                       : nuevoEstado
                             })
                         });
-                    } catch (_) { /* no bloquear */ }
+                    } catch (_) {  }
                 }
                 if (nuevoEstado === 'no_aprobado' && codigoVendedor) {
                     const _bodyElim = JSON.stringify({ pedidoId, codigoVendedor, motivo: 'no_aprobado' });
@@ -8304,7 +8112,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         }
     </script>
 
-    <!-- FIREBASE SCRIPTS -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
@@ -8368,7 +8175,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         }
     </script>
 
-    <!-- MODAL: VALIDACIÓN CÓDIGO REVENDEDOR -->
     <div class="codigo-modal" id="codigo-modal">
         <div class="codigo-modal-content">
             <div class="codigo-modal-header">
@@ -8389,7 +8195,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         </div>
     </div>
 
-    <!-- MODAL: PRÓXIMAMENTE DISPONIBLE (genérico, reutilizable para futuros nichos) -->
     <div class="proximamente-modal" id="proximamente-modal">
         <div class="proximamente-modal-content">
             <span class="proximamente-icon">🚀</span>
@@ -8459,7 +8264,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             }
                         }
                     } catch (_e) {
-                        /* silenciado */
                     }
 
                     if (!codigoSigueValido) {
@@ -8564,7 +8368,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                         return true;
                     }
                 }
-            } catch(_e) { /* si el cache está corrupto, seguir con el flujo normal */ }
+            } catch(_e) {  }
 
             try {
                 const uidConocido = localStorage.getItem('uidVendedorLocal');
@@ -8604,7 +8408,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                         }
                     }
                 }
-            } catch (_e) { /* seguimos con las estrategias de abajo */ }
+            } catch (_e) {  }
 
             try {
                 const usuarioActual = firebase.auth().currentUser || await esperarUsuarioFirebaseActual();
@@ -8668,7 +8472,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                                 return true;
                             }
                         }
-                    } catch (_e) { /* se prueba el siguiente candidato */ }
+                    } catch (_e) {  }
                 }
 
                 if (limiteAlcanzado) {
@@ -8681,7 +8485,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     if (typeof updateUIForAuthentication === 'function') updateUIForAuthentication(true);
                     return true;
                 }
-            } catch (_e) { /* seguimos y devolvemos false abajo */ }
+            } catch (_e) {  }
             return false;
         }
 
@@ -8689,9 +8493,9 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             try {
                 const _codigoGuardado = localStorage.getItem('codigoRevendedorValidado') || localStorage.getItem('codigoVendedorLocal');
                 if (_codigoGuardado && !(window.currentUser && window.currentUser.nombre)) {
-                    restaurarSesionGuardada(_codigoGuardado).catch(function () { /* no bloqueante */ });
+                    restaurarSesionGuardada(_codigoGuardado).catch(function () {  });
                 }
-            } catch (_e) { /* no bloqueante */ }
+            } catch (_e) {  }
         })();
 
         function cerrarModalCodigo() {
@@ -8797,7 +8601,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                         btnValidar.disabled = false;
                         return;
                     }
-                } catch (_e) { /* se maneja como código no encontrado */ }
+                } catch (_e) {  }
 
                 if (!vendedorEncontrado) {
                     error.textContent = 'Código de revendedor inválido. Verifica que sea exacto (sin espacios extras) e intenta de nuevo.';
@@ -9476,7 +9280,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     });
                     if (res2.ok) { const j2 = await res2.json(); if (j2.success && j2.vendedor) data = j2.vendedor; }
                 }
-            } catch (e) { /* se mantiene lo que ya había en localStorage */ }
+            } catch (e) {  }
 
             const wa = (data && data.whatsappRevendedor) || _lsGet('whatsappRevendedor') || '';
             const cuit = (data && data.cuitRevendedor) || _lsGet('cuitRevendedor') || '';
@@ -9550,7 +9354,7 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     });
                     if (res3.ok) { const j3 = await res3.json(); if (j3.ok && j3.perfil) perfilCompleto = j3.perfil; }
                 }
-            } catch (e) { /* se usa lo que haya en memoria de la sesión */ }
+            } catch (e) {  }
 
             const nombre    = (data && data.nombre)    || (perfilCompleto && perfilCompleto.nombre)   || (window.currentUser && window.currentUser.nombre)   || '';
             const apellido  = (data && data.apellido)  || (perfilCompleto && perfilCompleto.apellido) || (window.currentUser && window.currentUser.apellido) || '';
@@ -10344,7 +10148,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         function vistaPreviaTienda() {
             const inputEl = document.getElementById('verTiendaEnlace');
             if (inputEl.disabled) return;
-            /* silenciado */
             window.open(inputEl.value, '_blank');
         }
 
@@ -11025,9 +10828,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
     </script>
 
 
-<!-- ════════════════════════════════════════════════════════════
-     🛍️ BOTÓN FLOTANTE "MIS TIENDAS GUARDADAS"
-     ════════════════════════════════════════════════════════════ -->
 <style>
     #misTiendasFab {
         position: fixed;
@@ -11152,7 +10952,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
     #misTiendasModal .mt-promo-btn:hover { box-shadow: 0 6px 16px rgba(27,127,61,.32); }
     #misTiendasModal .mt-promo-btn:active { transform: scale(.98); }
     #misTiendasModal .mt-promo-btn svg { width: 16px; height: 16px; }
-    /* ───── PROMO MODAL — estética unificada con la web ───── */
     #promoModal .promo-section { margin-bottom: 18px; }
     #promoModal .promo-section-title {
         font-size: 11px; font-weight: 700; text-transform: uppercase;
@@ -11280,7 +11079,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         display: flex; align-items: center; justify-content: center;
         box-shadow: 0 6px 16px rgba(0,102,255,.25);
     }
-    /* Modal Producto de Regalo (configuración) — misma estética */
     #promoGiftConfigModal .pg-section { margin-bottom: 14px; }
     #promoGiftConfigModal .pg-card {
         background: var(--gray-light, #f3f4f6);
@@ -11326,7 +11124,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
         transition: background .2s;
     }
     #promoGiftConfigModal .pg-cancel:hover { background: #fee2e2; border-color: #fca5a5; }
-    /* Badge % en lista de tiendas */
     #misTiendasModal .mt-promo-badge {
         display: inline-flex; align-items: center; justify-content: center;
         width: 22px; height: 22px; border-radius: 50%;
@@ -11383,7 +11180,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
 </style>
 
 <button id="misTiendasFab" type="button" onclick="abrirMisTiendasModal()" title="Mis tiendas guardadas" aria-label="Mis tiendas guardadas">
-    <!-- ícono "tienda" profesional -->
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9l1.5-5h15L21 9"/>
         <path d="M4 9v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/>
@@ -11467,7 +11263,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                         }
                     }
                 } catch(_e) {
-                    /* silenciado */
                 }
             }
 
@@ -11490,13 +11285,10 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                             nombre = v.nombre || v.name || nombre;
                             apellido = v.apellido || v.lastName || apellido;
                         } else {
-                            /* silenciado */
                         }
                     } else {
-                        /* silenciado */
                     }
                 } catch(_e) {
-                    /* silenciado */
                 }
             }
             return { nombre, apellido };
@@ -11541,7 +11333,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
             const uid = (typeof getUidVendedorActual === 'function') ? getUidVendedorActual() : '';
             try {
                 if (!codigo) {
-                    /* silenciado */
                     throw new Error('sin codigo');
                 }
                 const ctrl = new AbortController();
@@ -11557,7 +11348,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                 });
                 clearTimeout(timeoutId);
                 if (!res.ok) {
-                    /* silenciado */
                     throw new Error('slug fail: ' + res.status);
                 }
                 let slugFinal = slugId;
@@ -11566,7 +11356,6 @@ fetch('https://panelgestionestados.tuweb.workers.dev/api/variantes-global')
                     if (data && (data.slugId || data.slug || data.id)) slugFinal = data.slugId || data.slug || data.id;
                 } catch(_) {}
                 const urlFinal = TIENDA_DOMINIO_PERSONALIZADO + '/tienda.html?s=' + encodeURIComponent(slugFinal);
-                /* silenciado */
                 return urlFinal;
             } catch(_e) {
                 throw _e;
@@ -12132,7 +11921,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     })();
 </script>
 
-<!-- Modal: pedir nombre de tienda (reemplaza prompt) -->
 <div class="modal-overlay" id="nombreTiendaModal" onclick="if(event.target.id==='nombreTiendaModal'){_resolverNombreTienda(null);}">
     <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -12146,7 +11934,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- Modal: Confirmar reinicio de configuración de tienda -->
 <div class="modal-overlay" id="reiniciarConfigModal" onclick="if(event.target.id==='reiniciarConfigModal'){window._resolverReiniciarConfig(false);}">
     <div class="modal-content" style="max-width:340px;text-align:center;" onclick="event.stopPropagation()">
         <div style="width:48px;height:48px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;margin:2px auto 14px;">
@@ -12161,7 +11948,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- Modal: Confirmar eliminación de una tienda guardada (reemplaza el confirm() nativo) -->
 <div class="modal-overlay" id="eliminarTiendaModal" onclick="if(event.target.id==='eliminarTiendaModal'){window._resolverEliminarTienda(false);}">
     <div class="modal-content" style="max-width:340px;text-align:center;" onclick="event.stopPropagation()">
         <div style="width:48px;height:48px;border-radius:50%;background:#fef2f2;display:flex;align-items:center;justify-content:center;margin:2px auto 14px;">
@@ -12176,7 +11962,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- Modal: Crear promoción -->
 <div class="modal-overlay" id="promoModal">
     <div class="modal-content" style="max-width:480px;">
         <div class="modal-header">
@@ -12185,7 +11970,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
 
         <p class="promo-hint">Definí rango de descuento. Misma lógica que los aumentos, pero los % se aplican como descuento sobre el precio final.</p>
 
-        <!-- Sección: Nombre -->
         <div class="promo-section">
             <div class="promo-section-title">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
@@ -12198,7 +11982,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             </div>
         </div>
 
-        <!-- Sección: Rangos de descuento -->
         <div class="promo-section">
             <div class="promo-section-title">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
@@ -12211,7 +11994,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             </div>
         </div>
 
-        <!-- Sección: Producto de regalo -->
         <div class="promo-section" id="promoGiftSection">
             <div class="promo-section-title">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
@@ -12224,7 +12006,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
             <div id="promoGiftSummary" class="promo-gift-summary"></div>
         </div>
 
-        <!-- Sección: Cálculo de ganancia -->
         <div class="promo-section">
             <button type="button" class="promo-calc-toggle" id="promoCalcToggle" onclick="togglePromoCalc()">
                 <span style="display:inline-flex;align-items:center;gap:8px;">
@@ -12241,12 +12022,7 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- MODAL: CREAR COMBO -->
 <style>
-/* 🆕 Compacto en pantallas chicas: el modal ya hereda max-height:85vh +
-   overflow-y:auto de .modal-content, esto solo reduce el padding y las
-   fuentes para que no se vea apretado al sumar Nombre del Combo + el
-   carrusel del catálogo. */
 #crearComboModal .modal-content { padding: 22px 18px; }
 @media (max-width: 420px) {
     #crearComboModal .modal-content { padding: 16px 14px; }
@@ -12284,7 +12060,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- MODAL: VER COMBO ARMADO (productos ya seleccionados, con opción de quitar) -->
 <div class="modal-overlay" id="verComboModal" onclick="if(event.target.id==='verComboModal')this.classList.remove('active')">
     <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -12296,7 +12071,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- MODAL: CATÁLOGO COMPLETO PARA ELEGIR PRODUCTOS DEL COMBO -->
 <div class="modal-overlay" id="comboCatalogoModal" onclick="if(event.target.id==='comboCatalogoModal')this.classList.remove('active')">
     <div class="modal-content" style="max-width:420px;" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -12314,13 +12088,7 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- MODAL: COMBOS Y PROMOCIONES GUARDADOS -->
 <style>
-    /* 🔧 NUEVO: modal "Ver combos y promociones guardados" — se sacó la
-       cruz (×) de cerrar (quedaba encima del título) y se reemplazó por
-       un botón "Cerrar" al final del modal. El subtítulo ahora usa una
-       letra fluida (clamp) para entrar siempre en un solo renglón, sin
-       importar el ancho de pantalla. */
     #combosPromosListaModal .modal-content { padding: 22px; }
     #combosPromosListaModal .modal-header { justify-content: center; }
     #combosPromosListaModal .modal-title { text-align: center; }
@@ -12364,7 +12132,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- Modal: Configurar Producto de Regalo -->
 <div class="modal-overlay" id="promoGiftConfigModal" onclick="if(event.target.id==='promoGiftConfigModal')this.classList.remove('active')">
     <div class="modal-content" style="max-width:440px;" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -12412,7 +12179,6 @@ window.copiarEnlaceTiendaGuardada = function(cat, btn) {
     </div>
 </div>
 
-<!-- Modal: Confirmación promoción creada + copiar enlace -->
 <div class="modal-overlay" id="promoConfirmModal" onclick="if(event.target.id==='promoConfirmModal')this.classList.remove('active')">
     <div class="modal-content" style="max-width:440px;" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -13275,7 +13041,6 @@ async function _copiarEnlaceItem(url) {
     })();
 </script>
 
-<!-- ── Modal promoción "Por única vez" para clientes finales ── -->
 <div id="promoClienteModal" style="
     display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
     z-index:10500;align-items:center;justify-content:center;padding:16px;
@@ -13286,7 +13051,6 @@ async function _copiarEnlaceItem(url) {
         max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.22);
         animation:pcmSlideUp .35s ease;position:relative;
     " onclick="event.stopPropagation()">
-        <!-- Header -->
         <div style="
             background:linear-gradient(135deg,#0066ff 0%,#0052cc 100%);
             border-radius:18px 18px 0 0;padding:20px 20px 16px;color:#fff;
@@ -13303,20 +13067,17 @@ async function _copiarEnlaceItem(url) {
             <div id="pcmSubtitulo" style="font-size:13px;opacity:.85;line-height:1.4;"></div>
         </div>
 
-        <!-- Cuerpo -->
         <div style="padding:18px 20px 20px;">
             <div style="font-size:13px;color:#475569;margin-bottom:14px;font-weight:500;">
                 Productos disponibles en tu rango:
             </div>
 
-            <!-- Carrusel -->
             <div style="position:relative;">
                 <div id="pcmCarrusel" style="
                     display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
                     padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:#cbd5e1 #f1f5f9;
                     -webkit-overflow-scrolling:touch;
                 "></div>
-                <!-- Flechas carrusel -->
                 <button id="pcmPrev" onclick="pcmScroll(-1)" style="
                     position:absolute;top:50%;left:-14px;transform:translateY(-60%);
                     background:#fff;border:1px solid #e2e8f0;border-radius:50%;
@@ -13333,7 +13094,6 @@ async function _copiarEnlaceItem(url) {
                 " onmouseover="this.style.background='#eff5ff'" onmouseout="this.style.background='#fff'">›</button>
             </div>
 
-            <!-- CTA -->
             <button onclick="verPromocionCompleta()" style="
                 width:100%;margin-top:16px;padding:14px;border:none;border-radius:12px;
                 background:linear-gradient(135deg,#0066ff,#0052cc);color:#fff;
@@ -13504,7 +13264,6 @@ function mostrarToastOk(msg) {
 </script>
 
 <script>
-/* === Custom Color Picker logic (replaces native <input type="color">) === */
 (function(){
     var PRESETS = ['#0066FF','#00A650','#FF3B30','#FF9500','#AF52DE','#FF2D92','#1A1A1A','#8E8E93'];
     var DEFAULT_HEX = '#0066FF';
@@ -13753,8 +13512,6 @@ function mostrarToastOk(msg) {
 })();
 </script>
 
-<!-- 🔔🖼️ Pedidos recibidos: notificación roja en "Perfil" (solo pedidos nuevos/pendientes) e
-     imágenes de cada producto según su repositorio. Solo agrega; no cambia ninguna función existente. -->
 <script id="pedidos-nuevos-imagenes">
 (function () {
     'use strict';
@@ -13842,7 +13599,7 @@ function mostrarToastOk(msg) {
             cache.forEach(function (p) { estadoLocal[p.id] = p.estadoAprobacion || 'pendiente'; });
             var nuevos = all.filter(function (p) { return (estadoLocal[p.id] || p.estadoAprobacion || 'pendiente') === 'pendiente'; }).length;
             mostrarCantidad(nuevos);
-        } catch (_e) { /* no romper nada */ }
+        } catch (_e) {  }
         finally { ocupado = false; }
     }
     window.actualizarBadgePedidosRecibidos = function () { return refrescar(); };
@@ -13867,9 +13624,6 @@ function mostrarToastOk(msg) {
 })();
 </script>
 
-<!-- 🔄 Tiendas guardadas EN VIVO: trae de la base de datos las tiendas del revendedor al entrar,
-     al abrir "Mis tiendas guardadas", al volver a la pestaña y cada minuto, para que se vean
-     iguales en todos sus dispositivos. Solo agrega; no cambia ninguna función existente. -->
 <script id="tiendas-en-vivo">
 (function () {
     'use strict';
@@ -13926,5 +13680,609 @@ function mostrarToastOk(msg) {
     window.addEventListener('focus', function () { sincronizar(); });
     setTimeout(sincronizar, 3000);
     setInterval(sincronizar, 300000);
+})();
+</script>
+<script>
+(function () {
+    'use strict';
+    var PAGINA = 'suplementos.html';
+    var COMBO_API = 'https://combosydescuentos.tuweb.workers.dev';
+
+    var PAGINA_DE = {
+        calzados: 'index.html', perfumes: 'index.html', belleza: 'index.html', belleza_maquillaje: 'index.html', belleza_perfume: 'index.html',
+        bazar: 'mas-categorias.html', bazar_bazar: 'mas-categorias.html', bazar_melamina: 'mas-categorias.html',
+        jugueteria: 'mas-categorias.html', jugueteria_juguetes: 'mas-categorias.html', jugueteria_peluches: 'mas-categorias.html',
+        libreria: 'mas-categorias.html', electronicos: 'mas-categorias.html', multishop: 'mas-categorias.html',
+        lenceria: 'lenceria.html', indumentaria: 'indumentaria.html', suplementos: 'suplementos.html'
+    };
+
+    var SUBS_GLOBAL = {
+        belleza: ['belleza_maquillaje', 'belleza_perfume'],
+        bazar: ['bazar_bazar', 'bazar_melamina'],
+        jugueteria: ['jugueteria_juguetes', 'jugueteria_peluches'],
+        belleza_perfume: ['belleza_perfume', 'perfumes']
+    };
+    var MULTI_PREF = {
+        perfumes: ['perfumes'], belleza: ['belleza_maquillaje', 'belleza_perfume'],
+        bazar: ['bazar_bazar', 'bazar_melamina'], jugueteria: ['jugueteria_juguetes', 'jugueteria_peluches'],
+        libreria: ['libreria'], electronicos: ['electronicos']
+    };
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+    }
+    function pesos(n) { return '$' + (Math.round(Number(n) || 0)).toLocaleString('es-AR'); }
+    function avisar(t) { try { if (typeof window.toastWa === 'function') window.toastWa(t); } catch (_) {} }
+    function imgUrl(src) {
+        try { if (typeof window.resolveImgUrl === 'function') return window.resolveImgUrl(src || ''); } catch (_) {}
+        return src || '';
+    }
+
+    function subDeNumero(id) {
+        return id < 1000 ? 'perfumes' : id < 60000 ? 'belleza_maquillaje' : id < 61000 ? 'bazar_bazar' : id < 62000 ? 'bazar_melamina'
+            : id < 62190 ? 'jugueteria_juguetes' : id < 64000 ? 'jugueteria_peluches' : id < 65000 ? 'libreria' : 'electronicos';
+    }
+    function claves(cat, idCrudo) {
+        var m = /^([a-z]+):(\d+)$/.exec(String(idCrudo == null ? '' : idCrudo));
+        var num, glob, vend;
+        if (m) {
+            num = Number(m[2]);
+            glob = MULTI_PREF[m[1]] || [m[1]];
+            vend = glob.map(function (k) { return 'multishop_' + k; }).concat(['multishop']);
+        } else if (cat === 'multishop') {
+            num = Number(idCrudo);
+            var sub = subDeNumero(num);
+            glob = sub === 'perfumes' ? ['perfumes', 'belleza_perfume'] : [sub];
+            vend = glob.map(function (k) { return 'multishop_' + k; }).concat(['multishop']);
+        } else {
+            num = Number(idCrudo);
+            glob = SUBS_GLOBAL[cat] || [cat];
+            vend = glob.concat([cat]);
+            var nombreSubs = '_subs' + String(cat).charAt(0).toUpperCase() + String(cat).slice(1);
+            var subs = window[nombreSubs];
+            if (Array.isArray(subs)) subs.forEach(function (s) { if (s && s.id) vend.push(String(s.id)); });
+        }
+        var central = glob.map(function (k) { return k === 'belleza_perfume' ? 'perfumes' : k; });
+        return { num: num, glob: glob, vend: vend, central: central };
+    }
+    function apagadoEn(mapa, lista, num) {
+        if (!mapa) return false;
+        return lista.some(function (k) { var x = mapa[k]; return !!(x && (x[num] === false || x[String(num)] === false)); });
+    }
+    function stockDelRevendedor() {
+        try { return JSON.parse(localStorage.getItem('stockProductosCat') || '{}'); } catch (_) { return {}; }
+    }
+    function disponible(cat, idCrudo) {
+        var c = claves(cat, idCrudo);
+        if (!isFinite(c.num)) return true;
+        if (apagadoEn(window.STOCK_GLOBAL_PLATAFORMA, c.glob, c.num)) return false;
+        if (apagadoEn(stockDelRevendedor(), c.vend, c.num)) return false;
+        var v = window.__vivosCatalogoActual && window.__vivosCatalogoActual.vivos;
+        if (v) {
+            var conLista = c.central.filter(function (k) { return v[k]; });
+            if (conLista.length && !conLista.some(function (k) { return v[k].has(c.num) || v[k].has(String(c.num)); })) return false;
+        }
+        return true;
+    }
+    window._rwComboProductoDisponible = disponible;
+
+    var css = document.createElement('style');
+    css.textContent =
+        '#rwc-globo{position:fixed;z-index:951;display:none;box-sizing:border-box;background:#1a1a1a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:rwcPop .3s ease}' +
+        '#rwc-globo::after{content:"";position:absolute;bottom:-6px;right:var(--rwc-flecha,22px);width:12px;height:12px;background:#1a1a1a;transform:rotate(45deg)}' +
+        '#rwc-globo .rwc-g-fila{display:flex;align-items:flex-start;gap:10px}' +
+        '#rwc-globo .rwc-g-ic{flex:0 0 26px;height:26px;border-radius:50%;background:#f59e0b;color:#1a1a1a;display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1}' +
+        '#rwc-globo .rwc-g-tx{flex:1;min-width:0}' +
+        '#rwc-globo .rwc-g-t{font-size:13.5px;font-weight:700;line-height:1.3;margin:0}' +
+        '#rwc-globo .rwc-g-s{font-size:12px;line-height:1.4;margin:2px 0 0;color:#d4d4d4}' +
+        '#rwc-globo .rwc-g-b{display:block;margin:10px 0 0 auto;background:#fff;color:#0066ff;border:0;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}' +
+        '.rwc-ovl{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}' +
+        '.rwc-box{background:#fff;color:#1a1a1a;border-radius:16px;width:min(380px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:rwcPop .25s ease;overflow:hidden}' +
+        '.rwc-cab{padding:18px 18px 6px;text-align:center}' +
+        '.rwc-h{font-size:16.5px;font-weight:800;line-height:1.3;margin:0;text-wrap:balance}' +
+        '.rwc-p{font-size:12.5px;color:#666;line-height:1.45;margin:5px 0 0;text-wrap:balance}' +
+        '.rwc-lista{overflow-y:auto;padding:6px 16px 4px}' +
+        '.rwc-fila{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}' +
+        '.rwc-fila:last-child{border-bottom:0}' +
+        '.rwc-fila img,.rwc-fila .rwc-sinimg{flex:0 0 46px;width:46px;height:46px;border-radius:8px;object-fit:cover;background:#f3f3f3}' +
+        '.rwc-fila-tx{flex:1;min-width:0}' +
+        '.rwc-fila-n{font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}' +
+        '.rwc-fila-e{display:inline-block;margin-top:3px;font-size:10.5px;font-weight:700;color:#b42318;background:#fdecec;border-radius:999px;padding:2px 8px}' +
+        '.rwc-fila-m{font-size:11px;color:#b42318;margin-top:4px;line-height:1.35}' +
+        '.rwc-acc{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}' +
+        '.rwc-acc button{border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;min-width:84px}' +
+        '.rwc-del{background:#fff;color:#b42318;border:1px solid #f1b5b0}' +
+        '.rwc-rep{background:#0066ff;color:#fff;border:1px solid #0066ff}' +
+        '.rwc-pie{padding:10px 16px 16px;display:grid;gap:6px}' +
+        '.rwc-pri{width:100%;min-height:44px;border:0;border-radius:10px;background:#0066ff;color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}' +
+        '.rwc-sec{width:100%;min-height:36px;border:0;background:none;color:#666;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}' +
+        '.rwc-ok{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#e8f8ee}' +
+        '.rwc-ok svg{width:34px;height:34px}' +
+        '.rwc-ok .rwc-c{stroke-dasharray:145;stroke-dashoffset:145;animation:rwcTrazo .55s ease-out forwards}' +
+        '.rwc-ok .rwc-t{stroke-dasharray:40;stroke-dashoffset:40;animation:rwcTrazo .35s .45s ease-out forwards}' +
+        '.rwc-prev{margin:8px 16px 0;border:1px solid #e5e5e5;border-radius:12px;padding:12px;overflow-y:auto;flex:1 1 auto;min-height:72px}' +
+        '.rwc-cab,.rwc-pie{flex-shrink:0}' +
+        '.rwc-lista{flex:1 1 auto;min-height:60px}' +
+        '.rwc-prev-n{font-size:14px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}' +
+        '.rwc-prev-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:10px 0}' +
+        '.rwc-prev-g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3f3f3}' +
+        '.rwc-prev-l{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:3px}' +
+        '.rwc-prev-l li{font-size:11.5px;line-height:1.35;color:#444;overflow-wrap:anywhere}' +
+        '.rwc-prev-r{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;line-height:1.6}' +
+        '.rwc-prev-r b{color:#0066ff}' +
+        '.rwc-prev-r s{color:#999;font-weight:400;margin-right:6px}' +
+        '.rwc-sin{opacity:.5;cursor:not-allowed !important;filter:grayscale(1)}' +
+        '.rwc-sin input{pointer-events:none !important}' +
+        '.rwc-sin-tag{position:absolute;left:6px;top:6px;z-index:3;background:#b42318;color:#fff;font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;line-height:1.4}' +
+        '#rwc-hint{background:#eef4ff;color:#0b3d91;border-radius:10px;padding:9px 11px;font-size:12px;line-height:1.4;margin:0 0 10px;overflow-wrap:anywhere}' +
+        '.rwc-tag-combo{display:block;font-size:10.5px;font-weight:700;color:#b42318;background:#fdecec;border-radius:8px;padding:4px 9px;overflow-wrap:anywhere;margin:0 0 6px;line-height:1.4}' +
+        '.rwc-tag-tienda{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;color:#b42318;background:#fdecec;border-radius:999px;padding:1px 7px;vertical-align:middle;white-space:nowrap}' +
+        '.rwcg-bubble{position:fixed;z-index:100002;width:min(280px,calc(100vw - 24px));box-sizing:border-box;background:var(--primary,#0066ff);color:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.4);animation:rwcPop .3s ease}' +
+        '.rwcg-bubble .rwcg-arrow{position:absolute;width:0;height:0;border:9px solid transparent}' +
+        '.rwcg-bubble .rwcg-top{top:-9px;border-bottom-color:var(--primary,#0066ff);border-top:0}' +
+        '.rwcg-bubble .rwcg-bot{bottom:-9px;border-top-color:var(--primary,#0066ff);border-bottom:0}' +
+        '.rwcg-bubble .rwcg-paso{font-size:10.5px;font-weight:700;opacity:.8;margin-bottom:4px}' +
+        '.rwcg-bubble .rwcg-text{font-size:12.5px;line-height:1.45;margin-bottom:10px}' +
+        '.rwcg-bubble .rwcg-acc{display:flex;justify-content:flex-end;gap:8px}' +
+        '.rwcg-bubble button{background:#fff;color:var(--primary,#0066ff);border:0;border-radius:9px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}' +
+        '.rwcg-bubble button.rwcg-atras{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}' +
+        '.rwcg-hl{position:relative;z-index:100001;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--primary,#0066ff) !important;border-radius:10px}' +
+        '.rwcg-spot{position:fixed;z-index:100000;pointer-events:none;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.6)}' +
+        '@media (max-height:480px){.rwc-ok{width:40px;height:40px;margin-bottom:4px}.rwc-ok svg{width:24px;height:24px}.rwc-cab{padding:12px 16px 4px}.rwc-pie{padding:8px 16px 12px}}' +
+        '@keyframes rwcPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}' +
+        '@keyframes rwcTrazo{to{stroke-dashoffset:0}}' +
+        '@media (prefers-reduced-motion:reduce){#rwc-globo,.rwc-box,.rwcg-bubble{animation:none}.rwc-ok .rwc-c,.rwc-ok .rwc-t{animation:none;stroke-dashoffset:0}}';
+    document.head.appendChild(css);
+
+    var cache = { codigo: '', t: 0, items: null };
+    function codigo() { try { return (window.getCodigoVendedor && window.getCodigoVendedor()) || ''; } catch (_) { return ''; } }
+    async function traerCombos(forzar) {
+        var c = codigo();
+        if (!c) return [];
+        if (!forzar && cache.items && cache.codigo === c && Date.now() - cache.t < 120000) return cache.items;
+        try {
+            var ctrl = new AbortController(); var to = setTimeout(function () { ctrl.abort(); }, 10000);
+            var r = await fetch(COMBO_API + '/combos?codigo=' + encodeURIComponent(c), { signal: ctrl.signal });
+            clearTimeout(to);
+            var d = r.ok ? await r.json() : null;
+            cache = { codigo: c, t: Date.now(), items: (d && Array.isArray(d.items)) ? d.items : (cache.items || []) };
+        } catch (_) { if (!cache.items) cache.items = []; }
+        return cache.items;
+    }
+    function faltantesDe(combo) {
+        return (Array.isArray(combo.productos) ? combo.productos : []).filter(function (p) { return !disponible(combo.categoria, p.id); });
+    }
+    function combosRotos(items) { return (items || []).filter(function (c) { return c && c.id && faltantesDe(c).length; }); }
+
+    var rotos = [];
+    var globo = document.createElement('div');
+    globo.id = 'rwc-globo';
+    globo.setAttribute('role', 'status');
+    document.body.appendChild(globo);
+    globo.addEventListener('click', function (e) {
+        if (e.target.closest('.rwc-g-b') && rotos[0]) verCombo(rotos[0]);
+    });
+    function pintarGlobo() {
+        var n = rotos.length;
+        globo.innerHTML = '<div class="rwc-g-fila"><span class="rwc-g-ic" aria-hidden="true">!</span><div class="rwc-g-tx">' +
+            '<p class="rwc-g-t">' + (n > 1 ? 'Tenés ' + n + ' combos que necesitan actualización.' : 'Tu combo necesita actualización.') + '</p>' +
+            '<p class="rwc-g-s">Hay productos que ya no están disponibles.</p></div></div>' +
+            '<button type="button" class="rwc-g-b">Ver combo</button>';
+    }
+    function limites() {
+        var w = window.innerWidth, izq = 12, der = 12;
+        var sels = ['.nicho-item', '#products-grid', '.banner-inner'];
+        for (var i = 0; i < sels.length; i++) {
+            var lista = document.querySelectorAll(sels[i]);
+            for (var j = 0; j < lista.length; j++) {
+                var r = lista[j].getBoundingClientRect();
+                if (r.width > 200 && r.height > 0) {
+                    izq = Math.max(12, Math.round(r.left)); der = Math.max(12, Math.round(w - r.right));
+                    return { izq: izq, der: der };
+                }
+            }
+        }
+        return { izq: izq, der: der };
+    }
+    function ubicarGlobo() {
+        var fab = document.getElementById('misTiendasFab');
+        var visible = !!(fab && rotos.length && getComputedStyle(fab).display !== 'none' && fab.getBoundingClientRect().width > 0);
+        if (!visible) { globo.style.display = 'none'; return; }
+        if (globo.style.display !== 'block') { pintarGlobo(); globo.style.display = 'block'; }
+        var rf = fab.getBoundingClientRect(), l = limites();
+        var arriba = rf.top;
+        var viejo = document.getElementById('misTiendasBubble');
+        if (viejo && getComputedStyle(viejo).display !== 'none') arriba = Math.min(arriba, viejo.getBoundingClientRect().top);
+        globo.style.left = l.izq + 'px';
+        globo.style.right = l.der + 'px';
+        globo.style.bottom = (window.innerHeight - arriba + 12) + 'px';
+        var flecha = Math.max(14, Math.min(window.innerWidth - l.der - (rf.left + rf.width / 2) - 6, window.innerWidth - l.izq - l.der - 26));
+        globo.style.setProperty('--rwc-flecha', flecha + 'px');
+    }
+    async function revisar(forzar) {
+        var items = await traerCombos(forzar);
+        var antes = rotos.map(function (c) { return c.id; }).join(',');
+        rotos = combosRotos(items);
+        if (antes !== rotos.map(function (c) { return c.id; }).join(',')) globo.style.display = 'none';
+        ubicarGlobo();
+    }
+    window._rwRevisarCombos = revisar;
+    setInterval(ubicarGlobo, 1000);
+    setInterval(function () { revisar(false); }, 20000);
+    window.addEventListener('resize', ubicarGlobo);
+    window.addEventListener('focus', function () { revisar(true); });
+    [1500, 4000, 9000].forEach(function (ms) { setTimeout(function () { revisar(ms === 1500); }, ms); });
+
+    function destino(combo) {
+        var cat = combo.categoria;
+        if (cat === 'multishop') {
+            var compuesto = (combo.productos || []).some(function (p) { return /^[a-z]+:\d+$/.test(String(p.id)); });
+            return compuesto ? 'index.html' : 'mas-categorias.html';
+        }
+        return PAGINA_DE[cat] || PAGINA;
+    }
+    function verCombo(combo) {
+        var pag = destino(combo);
+        if (pag !== PAGINA) {
+            location.href = pag + '?rwCombo=' + encodeURIComponent(combo.id) + '&rwCat=' + encodeURIComponent(combo.categoria || '');
+            return;
+        }
+        ['misTiendasModal', 'combosPromosListaModal'].forEach(function (id) { var m = document.getElementById(id); if (m) m.classList.remove('active'); });
+        globo.style.display = 'none';
+        window.abrirCrearCombo(combo.categoria, combo);
+    }
+
+    var rep = null;
+    var ovlRep = null;
+    function cerrarRep() { if (ovlRep) { ovlRep.remove(); ovlRep = null; } }
+    function disponiblesEnEditor() { return Object.keys(window._comboSeleccion || {}).length; }
+    function abrirRep() {
+        cerrarRep();
+        if (!rep || !rep.faltantes.length) return;
+        var n = rep.faltantes.length;
+        ovlRep = document.createElement('div');
+        ovlRep.className = 'rwc-ovl';
+        ovlRep.innerHTML = '<div class="rwc-box" role="dialog" aria-modal="true" aria-labelledby="rwc-rep-h">' +
+            '<div class="rwc-cab"><h3 class="rwc-h" id="rwc-rep-h">' + (n > 1 ? 'Productos no disponibles' : 'Producto no disponible') + '</h3>' +
+            '<p class="rwc-p">Eliminalo o reemplazalo para actualizar tu combo.</p></div>' +
+            '<div class="rwc-lista">' + rep.faltantes.map(function (p, i) {
+                return '<div class="rwc-fila">' + (p.imagen ? '<img src="' + esc(imgUrl(p.imagen)) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<span class="rwc-sinimg"></span>') +
+                    '<div class="rwc-fila-tx"><div class="rwc-fila-n">' + esc(p.nombre || 'Producto') + '</div><span class="rwc-fila-e">Sin stock</span>' +
+                    (p.msg ? '<div class="rwc-fila-m">' + esc(p.msg) + '</div>' : '') + '</div>' +
+                    '<div class="rwc-acc"><button type="button" class="rwc-del" data-i="' + i + '">Eliminar</button><button type="button" class="rwc-rep" data-i="' + i + '">Reemplazar</button></div></div>';
+            }).join('') + '</div>' +
+            '<div class="rwc-pie"><button type="button" class="rwc-sec rwc-cancelar">Cancelar</button></div></div>';
+        document.body.appendChild(ovlRep);
+        ovlRep.addEventListener('click', function (e) {
+            var b = e.target.closest('button');
+            if (!b) return;
+            if (b.classList.contains('rwc-cancelar')) {
+                cerrarRep(); rep = null;
+                var m = document.getElementById('crearComboModal'); if (m) m.classList.remove('active');
+                return;
+            }
+            var i = Number(b.getAttribute('data-i')), p = rep.faltantes[i];
+            if (!p) return;
+            if (b.classList.contains('rwc-del')) {
+                if (disponiblesEnEditor() + rep.faltantes.length - 1 < 2) {
+                    p.msg = 'Un combo necesita al menos 2 productos: reemplazalo por otro.';
+                    abrirRep(); return;
+                }
+                rep.faltantes.splice(i, 1);
+                seguir();
+            } else {
+                rep.reemplazando = p.id;
+                cerrarRep();
+                window.abrirCatalogoCompletoCombo();
+                mostrarHint(p.nombre);
+            }
+        });
+        var primero = ovlRep.querySelector('.rwc-rep'); if (primero) primero.focus();
+    }
+    function seguir() {
+        if (rep && rep.faltantes.length) { abrirRep(); return; }
+        cerrarRep();
+        if (rep) { rep.listo = true; iniciarGuia(); }
+    }
+    function mostrarHint(nombre) {
+        quitarHint();
+        var caja = document.getElementById('comboCatalogoBox');
+        if (!caja) return;
+        var h = document.createElement('div');
+        h.id = 'rwc-hint';
+        h.innerHTML = 'Elegí el producto que reemplaza a <b>' + esc(nombre || 'este producto') + '</b>.';
+        caja.parentNode.insertBefore(h, caja);
+    }
+    function quitarHint() { var h = document.getElementById('rwc-hint'); if (h) h.remove(); }
+
+    function marcarCatalogo(raiz) {
+        if (!raiz) return;
+        var cat = window._comboCat;
+        raiz.querySelectorAll('input[type=checkbox]').forEach(function (inp) {
+            var m = /toggleComboProducto\('([^']*)'/.exec(inp.getAttribute('onchange') || '');
+            if (!m) return;
+            var lab = inp.closest('label') || inp.parentElement;
+            var sin = !disponible(cat, m[1]);
+            inp.disabled = sin;
+            if (lab) {
+                lab.classList.toggle('rwc-sin', sin);
+                var tag = lab.querySelector('.rwc-sin-tag');
+                if (sin && !tag) { tag = document.createElement('span'); tag.className = 'rwc-sin-tag'; tag.textContent = 'Sin stock'; lab.appendChild(tag); }
+                if (!sin && tag) tag.remove();
+            }
+        });
+    }
+    function observar(id, fn, opciones) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        new MutationObserver(function () { fn(el); }).observe(el, opciones);
+    }
+    observar('comboCatalogoGrid', marcarCatalogo, { childList: true, subtree: true });
+    observar('comboCatalogoModal', function (el) {
+        if (el.classList.contains('active')) { marcarCatalogo(document.getElementById('comboCatalogoGrid')); return; }
+        quitarHint();
+        if (rep && rep.reemplazando) { rep.reemplazando = null; setTimeout(abrirRep, 50); }
+    }, { attributes: true, attributeFilter: ['class'] });
+    observar('crearComboModal', function (el) {
+        if (!el.classList.contains('active')) { limpiarGuia(); if (rep && !rep.guardando) { cerrarRep(); rep = null; } }
+    }, { attributes: true, attributeFilter: ['class'] });
+
+    var guia = { pasos: [], i: 0 };
+    function limpiarGuia() {
+        ['rwcg-bubble', 'rwcg-spot'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
+        document.querySelectorAll('.rwcg-hl').forEach(function (e) { e.classList.remove('rwcg-hl'); });
+        window.removeEventListener('resize', ubicarPaso);
+        document.removeEventListener('scroll', ubicarPaso, true);
+        var d = document.getElementById('combo-descuento'); if (d) d.removeEventListener('input', textoVivo);
+    }
+    function valor(id) { var e = document.getElementById(id); return e ? e.textContent : ''; }
+    function textoVivo() {
+        var t = document.querySelector('#rwcg-bubble .rwcg-vivo');
+        if (t) t.innerHTML = 'Precio final: <b>' + esc(valor('combo-precio-final')) + '</b> · Ganancia: <b>' + esc(valor('combo-ganancia')) + '</b>';
+    }
+    function iniciarGuia() {
+        try { window.calcularTotalesCombo(); } catch (_) {}
+        var venta = document.getElementById('combo-precio-venta');
+        guia.pasos = [
+            { el: function () { return venta ? venta.closest('div[style]') : null; },
+              texto: function () { return 'Tu combo está al día. El precio anterior era <b>' + esc(pesos(rep ? rep.precioAnterior : 0)) + '</b>. Con los productos actuales, el precio de venta es <b>' + esc(valor('combo-precio-venta')) + '</b>.'; } },
+            { el: function () { return document.getElementById('combo-descuento'); }, vivo: true,
+              texto: function () { return 'Configurá tu precio nuevo: escribí el descuento que querés aplicar.<div class="rwcg-vivo" style="margin-top:6px"></div>'; } },
+            { el: function () { return document.getElementById('combo-btn-guardar'); }, ultimo: true,
+              texto: function () { return 'Tocá <b>Guardar cambios</b> para actualizar tu combo.'; } }
+        ];
+        guia.i = 0;
+        mostrarPaso();
+    }
+    function mostrarPaso() {
+        limpiarGuia();
+        var p = guia.pasos[guia.i];
+        if (!p) return;
+        var el = p.el();
+        if (!el) { guia.i++; mostrarPaso(); return; }
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var anterior = '', vueltas = 0;
+        (function esperar() {
+            var r = el.getBoundingClientRect(), a = r.top + ',' + r.left + ',' + r.width;
+            if (a !== anterior && vueltas++ < 60) { anterior = a; requestAnimationFrame(esperar); return; }
+            el.classList.add('rwcg-hl');
+            var sp = document.createElement('div'); sp.id = 'rwcg-spot'; sp.className = 'rwcg-spot'; document.body.appendChild(sp);
+            var b = document.createElement('div'); b.id = 'rwcg-bubble'; b.className = 'rwcg-bubble'; b.setAttribute('role', 'dialog');
+            b.innerHTML = '<div class="rwcg-arrow"></div><div class="rwcg-paso">Paso ' + (guia.i + 1) + ' de ' + guia.pasos.length + '</div>' +
+                '<div class="rwcg-text">' + p.texto() + '</div><div class="rwcg-acc">' +
+                (guia.i > 0 ? '<button type="button" class="rwcg-atras">Atrás</button>' : '') +
+                '<button type="button" class="rwcg-sig">' + (p.ultimo ? 'Entendido' : 'Siguiente') + '</button></div>';
+            document.body.appendChild(b);
+            if (p.vivo) { textoVivo(); el.addEventListener('input', textoVivo); try { el.focus({ preventScroll: true }); } catch (_) {} }
+            b.querySelector('.rwcg-sig').onclick = function () { if (p.ultimo) { limpiarGuia(); return; } guia.i++; mostrarPaso(); };
+            var at = b.querySelector('.rwcg-atras'); if (at) at.onclick = function () { guia.i--; mostrarPaso(); };
+            ubicarPaso();
+            window.addEventListener('resize', ubicarPaso);
+            document.addEventListener('scroll', ubicarPaso, true);
+        })();
+    }
+    function ubicarPaso() {
+        var el = document.querySelector('.rwcg-hl'), b = document.getElementById('rwcg-bubble'), sp = document.getElementById('rwcg-spot');
+        if (!el || !b || !sp) return;
+        var r = el.getBoundingClientRect(), pad = 6;
+        sp.style.top = (r.top - pad) + 'px'; sp.style.left = (r.left - pad) + 'px';
+        sp.style.width = (r.width + pad * 2) + 'px'; sp.style.height = (r.height + pad * 2) + 'px';
+        var alto = b.offsetHeight, ancho = b.offsetWidth;
+        var arriba = r.top >= alto + 24 && r.top >= window.innerHeight - r.bottom;
+        var top = arriba ? r.top - alto - 14 : r.bottom + 14;
+        top = Math.max(10, Math.min(top, window.innerHeight - alto - 10));
+        var left = Math.min(Math.max(10, r.left), window.innerWidth - ancho - 10);
+        b.style.top = top + 'px'; b.style.left = left + 'px';
+        var fl = b.querySelector('.rwcg-arrow');
+        fl.className = 'rwcg-arrow ' + (arriba ? 'rwcg-bot' : 'rwcg-top');
+        fl.style.left = Math.max(16, Math.min(r.left + r.width / 2 - left, ancho - 16)) + 'px';
+    }
+
+    function comboListo(v) {
+        var o = document.createElement('div');
+        o.className = 'rwc-ovl';
+        var cambio = v.precioAnterior && v.precioAnterior !== v.precioFinalNum;
+        o.innerHTML = '<div class="rwc-box" role="dialog" aria-modal="true" aria-labelledby="rwc-ok-h">' +
+            '<div class="rwc-cab"><span class="rwc-ok"><svg viewBox="0 0 52 52" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle class="rwc-c" cx="26" cy="26" r="23"/><path class="rwc-t" d="M15 27l7 7 15-16"/></svg></span>' +
+            '<h3 class="rwc-h" id="rwc-ok-h">¡Combo listo!</h3><p class="rwc-p">Así quedó tu combo actualizado.</p></div>' +
+            '<div class="rwc-prev"><div class="rwc-prev-n">' + esc(v.nombre || 'Combo') + '</div>' +
+            '<div class="rwc-prev-g">' + v.productos.slice(0, 10).map(function (p) { return '<img src="' + esc(imgUrl(p.imagen)) + '" alt="" loading="lazy" onerror="this.remove()">'; }).join('') + '</div>' +
+            '<ul class="rwc-prev-l">' + v.productos.map(function (p) { return '<li>• ' + esc(p.nombre) + '</li>'; }).join('') + '</ul>' +
+            '<div class="rwc-prev-r"><span>Precio final</span><span>' + (cambio ? '<s>' + esc(pesos(v.precioAnterior)) + '</s>' : '') + '<b>' + esc(v.precioFinal) + '</b></span></div>' +
+            '<div class="rwc-prev-r"><span>Ganancia</span><span>' + esc(v.ganancia) + '</span></div></div>' +
+            '<div class="rwc-pie"><button type="button" class="rwc-pri">Aceptar y continuar</button></div></div>';
+        document.body.appendChild(o);
+        var b = o.querySelector('.rwc-pri');
+        b.focus();
+        b.onclick = function () {
+            o.remove();
+            try { window.abrirCombosPromosLista(v.cat); } catch (_) {}
+            revisar(true);
+        };
+    }
+
+    function instalar() {
+        var ab = window.abrirCrearCombo;
+        if (typeof ab === 'function' && !ab._rwc) {
+            var nuevoAbrir = async function (cat, existente) {
+                var r = await ab.apply(this, arguments);
+                rep = null;
+                var m = document.getElementById('crearComboModal');
+                if (existente && Array.isArray(existente.productos) && m && m.classList.contains('active')) {
+                    var falt = existente.productos.filter(function (p) { return !disponible(cat, p.id); });
+                    if (falt.length) {
+                        falt.forEach(function (p) { tg.call(window, String(p.id), false); });
+                        rep = { cat: cat, id: existente.id, nombre: existente.nombre, precioAnterior: Number(existente.precioFinal) || 0,
+                            faltantes: falt.map(function (p) { return { id: String(p.id), nombre: p.nombre, imagen: p.imagen }; }) };
+                        abrirRep();
+                    }
+                }
+                return r;
+            };
+            nuevoAbrir._rwc = true;
+            window.abrirCrearCombo = nuevoAbrir;
+        }
+        var tg0 = window.toggleComboProducto;
+        if (typeof tg0 === 'function' && !tg0._rwc) {
+            tg = tg0;
+            var nuevoToggle = function (id, marcado) {
+                if (marcado && !disponible(window._comboCat, id)) {
+                    avisar('Este producto no tiene stock. Elegí otro.');
+                    marcarCatalogo(document.getElementById('comboCatalogoGrid'));
+                    return;
+                }
+                if (marcado && rep && rep.reemplazando) {
+                    var viejo = rep.reemplazando;
+                    rep.reemplazando = null;
+                    var r = tg0.apply(this, arguments);
+                    rep.faltantes = rep.faltantes.filter(function (p) { return p.id !== viejo; });
+                    try { window.guardarSeleccionCombo(); } catch (_) {}
+                    setTimeout(seguir, 80);
+                    return r;
+                }
+                return tg0.apply(this, arguments);
+            };
+            nuevoToggle._rwc = true;
+            window.toggleComboProducto = nuevoToggle;
+        }
+        var gu = window.guardarCombo;
+        if (typeof gu === 'function' && !gu._rwc) {
+            var nuevoGuardar = async function () {
+                var cat = window._comboCat;
+                if (rep && rep.faltantes.length) { abrirRep(); return; }
+                var malos = Object.keys(window._comboSeleccion || {}).filter(function (id) { return !disponible(cat, id); });
+                if (malos.length) {
+                    var lista = (window.getProductosPorCatalogo ? window.getProductosPorCatalogo(cat) : []) || [];
+                    malos.forEach(function (id) { tg.call(window, id, false); });
+                    var previo = (window._combosCacheActual || {})[window._comboEditId] || (cache.items || []).find(function (x) { return x.id === window._comboEditId; }) || {};
+                    rep = rep || { cat: cat, id: window._comboEditId, nombre: (document.getElementById('combo-nombre') || {}).value, precioAnterior: Number(previo.precioFinal) || 0, faltantes: [] };
+                    rep.faltantes = malos.map(function (id) { var p = lista.find(function (x) { return String(x.id) === id; }) || {}; return { id: id, nombre: p.nombre, imagen: p.imagen }; });
+                    rep.listo = false;
+                    abrirRep();
+                    return;
+                }
+                var enRep = !!(rep && rep.listo);
+                var vista = null;
+                if (enRep) {
+                    var sel = ((window.getProductosPorCatalogo ? window.getProductosPorCatalogo(cat) : []) || []).filter(function (p) { return window._comboSeleccion[p.id]; });
+                    vista = { cat: cat, nombre: (document.getElementById('combo-nombre') || {}).value || rep.nombre, productos: sel.map(function (p) { return { nombre: p.nombre, imagen: p.imagen }; }),
+                        precioFinal: valor('combo-precio-final'), precioFinalNum: Number(String(valor('combo-precio-final')).replace(/\D/g, '')) || 0,
+                        ganancia: valor('combo-ganancia'), precioAnterior: rep.precioAnterior };
+                    rep.guardando = true;
+                    limpiarGuia();
+                }
+                var r = await gu.apply(this, arguments);
+                if (enRep) {
+                    var m = document.getElementById('crearComboModal');
+                    var ok = m && !m.classList.contains('active') && window._comboEditId == null;
+                    if (rep) rep.guardando = false;
+                    if (ok) {
+                        var hecho = rep && rep.id;
+                        rotos = rotos.filter(function (c) { return c.id !== hecho; });
+                        globo.style.display = 'none';
+                        rep = null; cache.t = 0; comboListo(vista);
+                    }
+                }
+                return r;
+            };
+            nuevoGuardar._rwc = true;
+            window.guardarCombo = nuevoGuardar;
+        }
+        var li = window.abrirCombosPromosLista;
+        if (typeof li === 'function' && !li._rwc) {
+            var nuevaLista = async function () {
+                var r = await li.apply(this, arguments);
+                var cacheCombos = window._combosCacheActual || {};
+                Object.keys(cacheCombos).forEach(function (id) {
+                    var c = cacheCombos[id], f = faltantesDe(c);
+                    if (!f.length) return;
+                    document.querySelectorAll('#combosPromosListaBody .cpl-item[data-tipo="combo"]').forEach(function (it) {
+                        if (it.querySelector('.rwc-tag-combo') || !it.querySelector('[onclick*="editarComboExistente(\'' + id + '\'"]')) return;
+                        var t = document.createElement('div');
+                        t.className = 'rwc-tag-combo';
+                        t.textContent = 'Necesita actualización · Sin stock: ' + f.map(function (p) { return p.nombre; }).join(', ');
+                        it.insertBefore(t, it.firstChild);
+                    });
+                });
+                return r;
+            };
+            nuevaLista._rwc = true;
+            window.abrirCombosPromosLista = nuevaLista;
+        }
+        var mt = window.abrirMisTiendasModal;
+        if (typeof mt === 'function' && !mt._rwc) {
+            var nuevoMis = function () {
+                var r = mt.apply(this, arguments);
+                function etiquetar() {
+                    rotos.forEach(function (c) {
+                        document.querySelectorAll('#misTiendasLista [onclick*="abrirCombosPromosLista(\'' + String(c.categoria).replace(/'/g, "\\'") + '\')"]').forEach(function (b) {
+                            var cinta = b.closest('.mt-cinta'), cab = cinta && cinta.querySelector('.mt-cinta-header span');
+                            if (cab && !cab.querySelector('.rwc-tag-tienda')) {
+                                var t = document.createElement('span'); t.className = 'rwc-tag-tienda'; t.textContent = 'Combo para actualizar'; cab.appendChild(t);
+                            }
+                        });
+                    });
+                }
+                etiquetar();
+                setTimeout(etiquetar, 400); setTimeout(etiquetar, 1500);
+                revisar(false).then(etiquetar);
+                return r;
+            };
+            nuevoMis._rwc = true;
+            window.abrirMisTiendasModal = nuevoMis;
+        }
+    }
+    var tg = function (id, marcado) { if (typeof window.toggleComboProducto === 'function') return window.toggleComboProducto(id, marcado); };
+    instalar();
+    document.addEventListener('DOMContentLoaded', instalar);
+    window.addEventListener('load', function () { instalar(); setTimeout(instalar, 2000); });
+
+    (function llegada() {
+        var q;
+        try { q = new URLSearchParams(location.search); } catch (_) { return; }
+        var id = q.get('rwCombo'), cat = q.get('rwCat') || '';
+        if (!id) return;
+        try {
+            q.delete('rwCombo'); q.delete('rwCat');
+            var resto = q.toString();
+            history.replaceState(null, '', location.pathname + (resto ? '?' + resto : '') + location.hash);
+        } catch (_) {}
+        var inicio = Date.now();
+        (async function intentar() {
+            var pasado = Date.now() - inicio;
+            var listoCatalogo = !cat || ((window.getProductosPorCatalogo && window.getProductosPorCatalogo(cat)) || []).length > 0;
+            var listo = codigo() && listoCatalogo && (window.__vivosCatalogoActual || pasado > 8000);
+            if (!listo) {
+                if (pasado < 60000) { setTimeout(intentar, 700); return; }
+                if (!codigo()) return;
+            }
+            instalar();
+            var items = await traerCombos(true);
+            var c = items.find(function (x) { return String(x.id) === String(id); });
+            if (!c) { avisar('No encontramos ese combo. Puede que ya se haya eliminado.'); return; }
+            if (!faltantesDe(c).length) avisar('Este combo ya está al día.');
+            verCombo(c);
+        })();
+    })();
 })();
 </script>
