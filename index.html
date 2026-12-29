@@ -6962,6 +6962,44 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
             })
             .catch(() => {});
 
+        if (!window.__peInit) {
+            window.__peInit = true;
+            const escPE = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const imgPE = (p, t) => `<img src="${escPE(typeof resolveImgUrl === 'function' ? resolveImgUrl(p.imagen) : p.imagen)}" alt="" style="width:${t}px;height:${t}px;object-fit:cover;border-radius:9px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.14);">`;
+            const overlayPE = (id, html) => {
+                let m = document.getElementById(id);
+                if (!m) { m = document.createElement('div'); m.className = 'modal-overlay'; m.id = id; m.style.zIndex = '100051'; document.body.appendChild(m); }
+                m.innerHTML = html;
+                return m;
+            };
+            window.cerrarProductosEliminados = () => { const m = document.getElementById('peModal'); if (m) m.classList.remove('active'); };
+            window._peReg = window._peReg || [];
+            window._peRegistrar = (info, origen) => {
+                if (!info || info.id == null) return;
+                let r = window._peReg.find(x => x.id === info.id);
+                if (!r) { r = { id: info.id, nombre: info.nombre || '', imagen: info.imagen || '', origenes: [] }; window._peReg.push(r); }
+                if (r.origenes.indexOf(origen) === -1) r.origenes.push(origen);
+            };
+            const origenTextoPE = o => o === 'catálogo' ? 'Estaba en tu catálogo' : (o.indexOf('pedido pendiente') === 0 ? ('Está en un ' + o) : 'Estaba en tu carrito');
+            window._peEjecutar = () => {
+                let vistos = []; try { vistos = JSON.parse(localStorage.getItem('productosEliminadosVistos') || '[]'); } catch (e) {}
+                const mem = (window.__peMostrados = window.__peMostrados || []);
+                const pend = window._peReg.filter(r => vistos.indexOf(r.id) === -1 && mem.indexOf(r.id) === -1);
+                if (!pend.length) return;
+                pend.forEach(r => mem.push(r.id));
+                try { localStorage.setItem('productosEliminadosVistos', JSON.stringify(vistos.concat(pend.map(r => r.id)))); } catch (e) {}
+                const m = overlayPE('peModal', `<div class="modal-content" style="max-width:400px;max-height:82vh;display:flex;flex-direction:column;">
+                    <div class="modal-header" style="justify-content:center;"><h2 class="modal-title" style="text-align:center;font-size:17px;">${pend.length > 1 ? 'Productos que ya no están disponibles' : 'Un producto ya no está disponible'}</h2></div>
+                    <p style="font-size:12.5px;color:var(--text-light);text-align:center;line-height:1.4;margin:0 0 10px;">Se eliminaron o se quedaron sin stock. Ya se sacaron automáticamente de donde estaban — revisá si corresponde avisarle a algún cliente.</p>
+                    <div style="overflow-y:auto;margin:4px 0 14px;">${pend.map(r => `<div style="display:flex;gap:10px;padding:9px 2px;border-bottom:1px solid rgba(0,0,0,.07);text-align:left;">${imgPE(r, 50)}<div style="min-width:0;flex:1;">
+                        <div style="font-size:13px;font-weight:600;line-height:1.3;color:var(--text);">${escPE(r.nombre)}</div>
+                        <div style="font-size:11.5px;margin-top:3px;color:var(--text-light);">${r.origenes.map(o => escPE(origenTextoPE(o))).join(' · ')}</div>
+                    </div></div>`).join('')}</div>
+                    <button type="button" class="confirmation-button confirmation-button-primary" style="width:100%;" onclick="cerrarProductosEliminados()">Entendido</button></div>`);
+                m.classList.add('active');
+            };
+        }
+
         fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/catalogo?categoria=todas&codigo=' + encodeURIComponent(localStorage.getItem('codigoVendedorLocal') || localStorage.getItem('codigoRevendedorValidado') || ''))
             .then(r => r.json())
             .then(data => {
@@ -6969,17 +7007,41 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 const vivos = {};
                 Object.keys(data.catalogos).forEach(k => { vivos[k] = new Set(data.catalogos[k]); });
                 const catDeId = id => id < 1000 ? 'perfumes' : id < 60000 ? 'belleza_maquillaje' : id < 61000 ? 'bazar_bazar' : id < 62000 ? 'bazar_melamina' : id < 62190 ? 'jugueteria_juguetes' : id < 64000 ? 'jugueteria_peluches' : id < 65000 ? 'libreria' : id < 65023 ? 'electronicos' : id < 70000 ? 'lenceria' : 'suplementos';
+                window.__vivosCatalogoActual = { vivos, catDeId };
                 const quitar = (arr, cat) => {
                     if (!arr) return;
                     for (let i = arr.length - 1; i >= 0; i--) {
                         const c = arr[i]._catCentral || cat || catDeId(arr[i].id);
-                        if (vivos[c] && !vivos[c].has(arr[i].id)) arr.splice(i, 1);
+                        if (vivos[c] && !vivos[c].has(arr[i].id)) {
+                            window._peRegistrar({ id: arr[i].id, nombre: arr[i].nombre, imagen: arr[i].imagen }, 'catálogo');
+                            arr.splice(i, 1);
+                        }
                     }
                 };
                 quitar(window.products);
                 quitar(window.shoes, 'calzados');
                 quitar(window.productsMaquillaje);
                 quitar(window.productsBelleza);
+                try {
+                    if (Array.isArray(window.cart) && window.cart.length) {
+                        const carritoVivo = window.cart.filter(it => {
+                            const c = it._catCentral || it.catalogo || catDeId(it.id);
+                            const vivoCat = vivos[c];
+                            if (vivoCat && !vivoCat.has(it.id)) {
+                                window._peRegistrar({ id: it.id, nombre: it.nombre, imagen: it.imagen }, 'carrito');
+                                return false;
+                            }
+                            return true;
+                        });
+                        if (carritoVivo.length !== window.cart.length) {
+                            window.cart = carritoVivo;
+                            try { updateCartCount(); } catch (_e) {}
+                            try { updateCartDisplay(); } catch (_e) {}
+                            try { if (typeof saveCartToFirebase === 'function') saveCartToFirebase(window.cart); } catch (_e) {}
+                        }
+                    }
+                } catch (_e) {}
+                try { window._peEjecutar(); } catch (_e) {}
                 const talleCalzado = ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44'];
                 function _agregadoVivo(p, cat, a) {
             if (!p || !p._agregado || !a) return p;
@@ -10821,6 +10883,25 @@ window.productsElectronicos = ELECTRONICOS_DATA.map(p => ({ ...p, precioOriginal
                 all.push(p);
             }
             window.pedidosRecibidosCache = all;
+            try {
+                const vc = window.__vivosCatalogoActual;
+                if (vc && vc.vivos && typeof window._peRegistrar === 'function') {
+                    all.forEach(pedido => {
+                        if (String(pedido.estadoAprobacion || '').toLowerCase() !== 'pendiente') return;
+                        const nombreCliente = ((pedido.cliente && ((pedido.cliente.nombre || '') + ' ' + (pedido.cliente.apellido || '')).trim()) || 'un cliente');
+                        (pedido.items || []).forEach(it => {
+                            if (it.id == null) return;
+                            const cat = it.catalogo || (it.talle ? 'calzados' : 'perfumes');
+                            const c = it._catCentral || cat || vc.catDeId(it.id);
+                            const vivoCat = vc.vivos[c];
+                            if (vivoCat && !vivoCat.has(it.id)) {
+                                window._peRegistrar({ id: it.id, nombre: it.nombre, imagen: it.imagen }, 'pedido pendiente de ' + nombreCliente);
+                            }
+                        });
+                    });
+                    try { window._peEjecutar(); } catch (_e) {}
+                }
+            } catch (_e) {}
             if (all.length === 0) {
                 lista.innerHTML = '<div style="text-align:center;padding:40px 12px;color:var(--text-light);font-size:14px;">No hay pedidos por el momento</div>';
                 return;
