@@ -51,23 +51,6 @@
     }
     .topbar h1 { font-size: 16px; font-weight: 800; flex: 1; }
 
-    /* 🔧 REDISEÑADO: antes .wrap tenía max-width:640px fijo, por eso en
-       pantallas anchas de escritorio quedaba todo centrado con mucho
-       espacio vacío a los costados. Ahora es fluido (ancho completo) y,
-       desde el breakpoint de tablet/escritorio, algunas tarjetas se
-       acomodan de a 2 por fila (.grid-2col) para aprovechar el espacio
-       extra en vez de solo estirar una sola columna angosta. -->
-    .wrap { width: 100%; margin: 0 auto; padding: 16px; }
-    @media (min-width: 640px) { .wrap { padding: 20px 28px; } }
-    @media (min-width: 1000px) { .wrap { padding: 24px 48px; } }
-    @media (min-width: 1400px) { .wrap { padding: 24px 80px; } }
-    .grid-2col { display: block; }
-    @media (min-width: 900px) {
-        .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-        .grid-2col > * { margin-bottom: 0 !important; }
-    }
-
-    /* ===== HEADER DE PERFIL ===== */
     .perfil-header {
         background: var(--surface); border-radius: 14px; padding: 20px 16px;
         box-shadow: var(--shadow); text-align: center; margin-bottom: 14px;
@@ -88,12 +71,10 @@
     }
     .perfil-insignia svg { width: 13px; height: 13px; }
 
-    /* ===== META MENSUAL (ubicada entre el header y los tabs) ===== */
     .meta-barra-bg { background: var(--gray-light); border-radius: 20px; height: 14px; overflow: hidden; margin: 10px 0 6px; }
     .meta-barra-fill { background: linear-gradient(90deg,var(--success),var(--success-light)); height: 100%; border-radius: 20px; transition: width .4s; }
     .meta-texto { font-size: 12.5px; color: var(--text-light); display: flex; justify-content: space-between; }
 
-    /* ===== TABS ===== */
     .tabs {
         display: flex; background: var(--surface); border-radius: 12px; padding: 4px;
         box-shadow: var(--shadow); margin-bottom: 16px; gap: 2px;
@@ -109,7 +90,6 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* ===== TARJETAS ===== */
     .card {
         background: var(--surface); border-radius: 12px; padding: 16px; box-shadow: var(--shadow);
         margin-bottom: 14px;
@@ -141,7 +121,6 @@
         padding: 11px; font-size: 13.5px; font-weight: 700; font-family: var(--font-body); cursor: pointer;
     }
 
-    /* ===== ESTADÍSTICAS ===== */
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
     .stat-tile {
@@ -161,7 +140,6 @@
     .top-producto-cat { font-size: 11px; color: var(--text-light); }
     .top-producto-ganancia { font-size: 13px; font-weight: 800; color: var(--success-dark); flex-shrink: 0; }
 
-    /* ===== TIENDAS (cintas expandibles) ===== */
     .tienda-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
     .tienda-row {
         display: flex; align-items: center; justify-content: space-between; padding: 12px;
@@ -182,7 +160,6 @@
         padding: 8px 10px; margin-top: 2px; line-height: 1.5;
     }
 
-    /* ===== ACORDEÓN (Más información) ===== */
     .acordeon-item { border-bottom: 1px solid var(--border); }
     .acordeon-item:last-child { border-bottom: none; }
     .acordeon-head {
@@ -206,7 +183,6 @@
 
     .chart-box { position: relative; height: 220px; margin: 10px 0; }
 
-    /* ===== BANNER NEGRO DE CONTACTO ===== */
     .banner-contacto {
         background: #1a1a1a; border-radius: 12px; padding: 12px 16px; text-align: center;
         margin-bottom: 14px;
@@ -216,18 +192,22 @@
         font-family: var(--font-body); cursor: pointer; letter-spacing: .3px;
     }
 
-    /* ===== ELIMINAR CUENTA ===== */
     .eliminar-cuenta-link {
         background: none; border: none; color: #dc2626; font-size: 12px; font-weight: 600;
         font-family: var(--font-body); cursor: pointer; padding: 6px 2px; text-align: left;
         text-decoration: underline;
     }
 
+    .contacto-link {
+        display: block; background: none; border: none; color: var(--text-light);
+        font-size: 12px; font-weight: 600; font-family: var(--font-body); cursor: pointer;
+        padding: 6px 2px; text-align: left; text-decoration: underline;
+    }
+
     .copyright-footer {
         text-align: center; font-size: 11px; font-weight: 400; color: #9ca3af; margin-top: 18px;
     }
 
-    /* ===== MODALES ===== */
     .modal-overlay {
         display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000;
         align-items: center; justify-content: center; padding: 16px;
@@ -268,7 +248,6 @@
 
 <div class="wrap">
 
-    <!-- ===== HEADER DE PERFIL ===== -->
     <div class="perfil-header">
         <div class="perfil-foto-wrap">
             <img id="pfFoto" class="perfil-foto" src="" alt="" style="display:none;">
@@ -280,7 +259,6 @@
         </div>
     </div>
 
-    <!-- ===== META MENSUAL (entre el header y los tabs) ===== -->
     <div class="card">
         <div class="card-title">Meta Mensual</div>
         <div class="meta-barra-bg"><div class="meta-barra-fill" id="metaBarraFill" style="width:0%;"></div></div>
@@ -291,7 +269,6 @@
         </div>
     </div>
 
-    <!-- ===== TABS ===== -->
     <div class="tabs">
         <button class="tab-btn active" data-tab="info" onclick="cambiarTab('info')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></svg>
@@ -307,7 +284,6 @@
         </button>
     </div>
 
-    <!-- ===== TAB: MI INFORMACIÓN ===== -->
     <div class="tab-panel active" id="tab-info">
         <div class="grid-2col">
             <div class="card">
@@ -322,9 +298,6 @@
                 <div class="datos-row"><span class="datos-label">Provincia</span><span class="datos-valor" id="infoProvincia">—</span></div>
                 <div class="datos-row"><span class="datos-label">Ciudad</span><span class="datos-valor" id="infoCiudad">—</span></div>
                 <div class="datos-row"><span class="datos-label">Dirección</span><span class="datos-valor" id="infoDireccion">—</span></div>
-                <!-- 🆕 Aviso para crear la contraseña real (correo+contraseña).
-                     Oculto por defecto; se muestra solo si el perfil avisa que
-                     todavía no tiene una (ver pintarPerfil). -->
                 <div id="avisoCrearPassword" style="display:none; margin-top:12px; padding:10px 12px; background:#fff3f3; border:1px solid #ffd3d3; border-radius:8px; cursor:pointer;" onclick="abrirEditarDatosPerfilModal()">
                     <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#e53935; margin-right:8px;"></span>
                     <strong>Creá tu contraseña</strong> — la vas a necesitar para entrar con tu correo.
@@ -335,9 +308,6 @@
                         Editar Datos
                     </button>
                 </div>
-                <!-- 🆕 Publicar en la red social: este script se arma solo (crea sus propios
-                     botones acá adentro) usando la sesión de Firebase que ya está abierta en
-                     esta página. No depende de nada más de perfil.html. -->
                 <div id="rwPublicarAqui" style="margin-top:14px;"></div>
                 <script src="https://redsocialworker.tuweb.workers.dev/publicador.js" charset="utf-8"
                     data-api="https://redsocialworker.tuweb.workers.dev" data-lugar="#rwPublicarAqui" defer></script>
@@ -358,7 +328,6 @@
         </div>
     </div>
 
-    <!-- ===== TAB: MIS TIENDAS CREADAS ===== -->
     <div class="tab-panel" id="tab-tiendas">
         <div class="card">
             <div class="card-title">
@@ -369,7 +338,6 @@
         </div>
     </div>
 
-    <!-- ===== TAB: MIS VENTAS ===== -->
     <div class="tab-panel" id="tab-ventas">
         <div class="grid-2col">
             <div class="card">
@@ -393,7 +361,6 @@
         </div>
     </div>
 
-    <!-- ===== ESTADÍSTICAS SIEMPRE VISIBLES ===== -->
     <div class="grid-2col">
         <div class="card">
             <div class="card-title">Ventas por mes</div>
@@ -410,7 +377,6 @@
         <div class="meta-texto"><span id="nivelBarraTexto">—</span><span id="nivelBarraPct">0%</span></div>
     </div>
 
-    <!-- ===== MÁS INFORMACIÓN (legales + soporte) ===== -->
     <div class="card" style="margin-top:4px;">
         <div class="card-title" style="margin-bottom:4px;">Más información</div>
 
@@ -439,13 +405,8 @@
         </div>
     </div>
 
-    <!-- ===== BANNER NEGRO DE CONTACTO ===== -->
-    <div class="banner-contacto">
-        <button onclick="irAComunidad()">Contacto</button>
-    </div>
-
-    <!-- ===== ELIMINAR CUENTA ===== -->
     <div>
+        <button class="contacto-link" onclick="irAComunidad()">Contacto</button>
         <button class="eliminar-cuenta-link" onclick="abrirEliminarCuentaModal1()">Eliminar cuenta</button>
     </div>
 
@@ -453,7 +414,6 @@
 
 </div>
 
-<!-- ===== MODAL EDITAR DATOS ===== -->
 <div class="modal-overlay" id="editarDatosModal">
     <div class="modal-content">
         <h2>Editar Datos</h2>
@@ -467,10 +427,6 @@
         <div class="campo"><label>Ciudad</label><input type="text" id="edCiudad"></div>
         <div class="campo"><label>Código Postal</label><input type="text" id="edCp"></div>
         <div class="campo"><label>Dirección (calle y número)</label><input type="text" id="edDireccion"></div>
-        <!-- 🆕 Crear/cambiar la contraseña real (correo + contraseña para
-             entrar en stock.html). Obligatoria solo si todavía no tiene una
-             (ver abrirEditarDatosPerfilModal); si ya tiene, se deja vacía
-             para no cambiarla. -->
         <div class="aviso-chico" id="edPasswordRealAviso" style="display:none; margin-bottom:6px; color:#c62828;">● Creá tu contraseña para poder entrar también con tu correo</div>
         <div class="campo"><label id="edPasswordRealLabel">Nueva contraseña</label><input type="password" id="edPasswordReal" autocomplete="new-password"></div>
         <div class="campo"><label id="edPasswordRealRepetirLabel">Repetir contraseña</label><input type="password" id="edPasswordRealRepetir" autocomplete="new-password"></div>
@@ -482,7 +438,6 @@
     </div>
 </div>
 
-<!-- ===== MODAL: VER DATOS PRIVADOS (email/CUIT/dirección) SIN SESIÓN DE FIREBASE ===== -->
 <div class="modal-overlay" id="verDatosPrivadosModal">
     <div class="modal-content" style="max-width:380px;">
         <h2>Ver email, CUIT y dirección</h2>
@@ -496,7 +451,6 @@
     </div>
 </div>
 
-<!-- ===== MODAL 1: AVISO DE ELIMINAR CUENTA ===== -->
 <div class="modal-overlay" id="eliminarCuentaModal1">
     <div class="modal-content" style="max-width:380px;">
         <h2 style="text-align:center;">Eliminar cuenta</h2>
@@ -508,7 +462,6 @@
     </div>
 </div>
 
-<!-- ===== MODAL 2: CONFIRMACIÓN FINAL (solo se cierra con "Aceptar y Continuar") ===== -->
 <div class="modal-overlay" id="eliminarCuentaModal2">
     <div class="modal-content" style="max-width:380px;">
         <h2 style="text-align:center;">Solicitud enviada</h2>
@@ -536,9 +489,6 @@ firebase.initializeApp(firebaseConfig);
 const WORKER_DATOS = 'https://datosderevendedor.tuweb.workers.dev';
 const WORKER_CLIENTE = 'https://workerwebcliente.tuweb.workers.dev';
 const WORKER_AFILIADOS = 'https://afiliados.tuweb.workers.dev';
-// 🆕 NUEVO: mismo Worker que ya usa index (1).html para complementar el
-// costo mayoristra de cada producto vendido (ver _aplicarMayorista más
-// abajo) — necesario para que la ganancia no quede igual a la facturación.
 const WORKER_MAYORISTA = 'https://workerpagos.tuweb.workers.dev';
 const COMUNIDAD_URL = 'https://chat.whatsapp.com/KxzwYYIhFHqKe2zCoPRhmj?s=cl&p=a&ilr=2&amv=3';
 const NICHO_LABEL = { perfumes:'Perfumería', belleza:'Belleza y Cuidado Personal', calzados:'Calzados Importados', bazar:'Bazar', jugueteria:'Juguetería', libreria:'Librería', lenceria:'Conjuntos/Lencería', indumentaria:'Remeras Premium', suplementos:'Salud/Suplementos', multishop:'Multishop', maquillaje:'Maquillaje' };
@@ -588,17 +538,10 @@ function levelInfoFromCount(n) {
     return { stars, prev, next, max, pct, count: n };
 }
 
-// 🆕 NUEVO: "Contacto" del banner negro lleva al mismo destino que "Ir a la
-// comunidad" de Guía rápida en index.html. En index.html ese botón abre
-// primero un modal pidiendo confirmar el código de revendedor (porque ahí
-// todavía puede no haber sesión real); acá en perfil.html el usuario ya
-// está identificado (uidActual/codigoVendedorActual ya resueltos), así que
-// se abre directo el grupo de WhatsApp sin volver a pedir el código.
 function irAComunidad() {
     window.open(COMUNIDAD_URL, '_blank');
 }
 
-// ═══════════════════ RESTAURAR SESIÓN (mismo patrón que el resto del sitio) ═══════════════════
 function _getUidLocal() {
     return localStorage.getItem('uidVendedorLocal') || '';
 }
@@ -617,7 +560,6 @@ firebase.auth().onAuthStateChanged(function(user) {
     cargarNivel();
     cargarPedidosYStats();
 });
-// Si Firebase tarda, igual se intenta con lo que haya en localStorage (código de revendedor)
 setTimeout(function() {
     if (!uidActual && !codigoVendedorActual) {
         uidActual = _getUidLocal();
@@ -626,7 +568,6 @@ setTimeout(function() {
     }
 }, 1500);
 
-// ═══════════════════ MI INFORMACIÓN ═══════════════════
 async function cargarPerfil() {
     if (!uidActual) return;
     try {
@@ -635,9 +576,6 @@ async function cargarPerfil() {
         const fbUser = firebase.auth().currentUser;
         const headers = {};
         if (fbUser) { try { headers['Authorization'] = 'Bearer ' + (await fbUser.getIdToken()); } catch(_) {} }
-        // 🆕 Sin sesión de Firebase (p. ej. "recordarme" por código), si ya
-        // se verificó la contraseña de seguridad antes en esta pestaña, se
-        // reusa para no volver a pedirla en cada carga.
         const claveGuardada = sessionStorage.getItem('rwClaveSeguridadSesion');
         if (!fbUser && claveGuardada) headers['X-Clave-Seguridad'] = claveGuardada;
         const res = await fetch(url, { headers });
@@ -645,14 +583,8 @@ async function cargarPerfil() {
         const j = await res.json();
         if (!j.ok || !j.perfil) return;
         perfilData = j.perfil;
-        // 🆕 Viaja aparte de "perfil" en la respuesta del Worker — se cuelga
-        // acá para que pintarPerfil() lo lea junto con el resto de d.
         perfilData.tieneContrasenaReal = j.tieneContrasenaReal;
         pintarPerfil();
-        // 🔙 REVERTIDO (a pedido explícito): el backend ya no oculta estos
-        // datos nunca, así que este modal ya no se dispara más. Se dejan
-        // sus funciones (abajo) sin usar, por si hiciera falta en el
-        // futuro, pero no se llaman desde ningún lado.
     } catch (e) { console.error('Error cargando perfil:', e); }
 }
 
@@ -700,7 +632,6 @@ function pintarPerfil() {
     const nombreCompleto = [d.nombre, d.apellido].filter(Boolean).join(' ') || 'Revendedor';
     document.getElementById('pfNombre').textContent = nombreCompleto;
 
-    // Foto de perfil (misma que "Configurar mi tienda")
     if (d.fotoPerfil) {
         document.getElementById('pfFoto').src = d.fotoPerfil;
         document.getElementById('pfFoto').style.display = 'block';
@@ -713,15 +644,11 @@ function pintarPerfil() {
     document.getElementById('infoEmail').textContent = (firebase.auth().currentUser && firebase.auth().currentUser.email) || d.email || '—';
     document.getElementById('infoWhatsapp').textContent = d.whatsappRevendedor || '—';
     document.getElementById('infoCuit').textContent = d.cuitRevendedor || '—';
-    // 🆕 Aviso de "Creá tu contraseña": tieneContrasenaReal llega null si no
-    // se pudo chequear (p. ej. todavía no es el dueño verificado) — en ese
-    // caso no se muestra nada, para no mostrar un aviso de más.
     document.getElementById('avisoCrearPassword').style.display = (d.tieneContrasenaReal === false) ? 'block' : 'none';
     document.getElementById('infoProvincia').textContent = d.provincia || '—';
     document.getElementById('infoCiudad').textContent = d.ciudad || '—';
     document.getElementById('infoDireccion').textContent = d.direccion || '—';
 
-    // Documentos legales
     const okIcon = '<span class="legal-ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Aceptado</span>';
     document.getElementById('legalTerminos').innerHTML = d.terminosCondicionesAceptado ? okIcon : '<span class="legal-no">No consta</span>';
     document.getElementById('legalPolitica').innerHTML = d.politicaPrivacidadAceptado ? okIcon : '<span class="legal-no">No consta</span>';
@@ -734,7 +661,6 @@ function pintarPerfil() {
     if (d.legalAceptacionId) fechaTxt += 'Comprobante: ' + d.legalAceptacionId;
     document.getElementById('legalFechaVersion').textContent = fechaTxt || 'Sin datos de aceptación registrados todavía.';
 
-    // Meta mensual
     const mesActual = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
     const metaVigente = (d.metaMensualMes === mesActual) ? (Number(d.metaMensualObjetivo) || 0) : 0;
     window._metaMensualObjetivo = metaVigente;
@@ -774,7 +700,6 @@ async function guardarMetaMensual() {
     } catch (e) { toast('Error de conexión al guardar la meta.'); }
 }
 
-// ═══════════════════ ELIMINAR CUENTA (2 modales) ═══════════════════
 function abrirEliminarCuentaModal1() {
     document.getElementById('eliminarCuentaModal1').classList.add('active');
 }
@@ -797,13 +722,12 @@ async function confirmarSolicitudEliminarCuenta() {
             method: 'POST', headers,
             body: JSON.stringify({ uid: uidActual, codigoVendedor: codigoVendedorActual })
         });
-    } catch (e) { /* aunque falle la red, igual se cierra: el pedido quedó aceptado por el usuario */ }
+    } catch (e) {  }
     document.getElementById('eliminarCuentaModal2').classList.remove('active');
     btn.disabled = false; btn.textContent = original;
     toast('Tu solicitud fue enviada a nuestro equipo.');
 }
 
-// ═══════════════════ NIVEL / INSIGNIA ═══════════════════
 function _pintarPerfilEstrellas(stars) {
     const el = document.getElementById('pfNivelEstrellas');
     if (!el) return;
@@ -836,9 +760,6 @@ async function cargarNivel() {
         : ('Faltan ' + Math.max(0, info.next - info.count) + ' pedidos pagados para el próximo nivel');
 }
 
-// ═══════════════════ PEDIDOS / ESTADÍSTICAS DE VENTAS ═══════════════════
-// Normalización simplificada de los mismos pedidos que usa el panel de
-// gestión (fuente principal: workerwebcliente/logistica).
 function normalizarPedido(raw) {
     const id = raw.pedidoId || raw.id || raw._id;
     if (!id) return null;
@@ -872,8 +793,6 @@ function normalizarPedido(raw) {
     return { id, estado, items, nicho: raw.nicho || raw.categoria || null, fechaCreacion: { seconds: fechaSecs } };
 }
 
-// 🆕 NUEVO: trae el costo mayorista por pedido (mismo Worker y misma forma
-// que ya usa _fetchMayorista() en index (1).html).
 async function _fetchMayorista() {
     if (!codigoVendedorActual) return new Map();
     try {
@@ -901,10 +820,6 @@ async function _fetchMayorista() {
     } catch (_) { return new Map(); }
 }
 
-// 🆕 NUEVO: aplica el costo mayorista al pedido normalizado — mismo
-// criterio que _aplicarMayorista() en index (1).html: solo completa el
-// costo cuando el pedido no lo trae (que es siempre el caso acá), primero
-// por posición y si no por nombre de producto.
 function _aplicarMayorista(pedido, mayoristaMap) {
     const mapItems = mayoristaMap.get(pedido.id);
     if (!mapItems) return;
@@ -937,14 +852,11 @@ async function cargarPedidosYStats() {
         }
         pedidosNormalizados = raw.map(normalizarPedido).filter(Boolean);
 
-        // 🆕 NUEVO: completar el costo real (mayorista) de cada ítem antes
-        // de calcular ganancia — antes faltaba este paso y la ganancia
-        // terminaba igual a la facturación (costo siempre en 0).
         const mayoristaMap = await _fetchMayorista();
         pedidosNormalizados.forEach(p => _aplicarMayorista(p, mayoristaMap));
 
         calcularYPintarStats();
-        cargarNivel(); // recalcula con el total real de pedidos ya cargado, por si /api/nivel no respondió
+        cargarNivel();
     } catch (e) { console.error('Error cargando pedidos:', e); }
 }
 
@@ -981,7 +893,6 @@ function calcularYPintarStats() {
         if (mesKey === mesActualStr) facturacionMesActual += totalPedido;
     });
 
-    // Pendientes por categoría (para el detalle de cada tienda)
     pedidosNormalizados.filter(p => p.estado === 'pendiente').forEach(p => {
         const catKey = p.nicho || 'otros';
         if (!porCategoria[catKey]) porCategoria[catKey] = { ventas: 0, pagados: 0, pendientes: 0 };
@@ -1000,7 +911,6 @@ function calcularYPintarStats() {
     document.getElementById('statUltimaVenta').textContent = ultimaTxt;
     document.getElementById('statUltimaVenta2').textContent = ultimaTxt;
 
-    // Top 3 productos (desempate por ganancia si empatan en ventas)
     const listaProductos = Object.values(porProducto).sort((a, b) => (b.cantidad - a.cantidad) || (b.ganancia - a.ganancia));
     const top3 = listaProductos.slice(0, 3);
     const topEl = document.getElementById('topProductos');
@@ -1019,10 +929,8 @@ function calcularYPintarStats() {
         `).join('');
     }
 
-    // Tiendas creadas (desde configTiendaAll del perfil)
     pintarTiendas(porCategoria);
 
-    // Gráficos
     pintarGraficoVentasMes(porMes);
     pintarGraficoCategorias(porCategoria);
 }
@@ -1031,12 +939,6 @@ function escHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-// 🔧 REORGANIZADO: cada tienda ahora es una cinta expandible. Al tocarla
-// muestra Visitas / Pedidos consolidados / Ventas realizadas + una línea
-// divisoria + Pedidos por estado de esa tienda. "Visitas" sigue sin una
-// fuente de datos real (no hay conteo de visitas implementado todavía en
-// ningún lado del sitio), así que se marca como función en desarrollo en
-// vez de inventar un número.
 function pintarTiendas(porCategoriaDetalle) {
     const cont = document.getElementById('listaTiendas');
     const config = (perfilData && perfilData.configTiendaAll) || {};
@@ -1106,8 +1008,6 @@ function pintarGraficoVentasMes(porMes) {
 }
 
 function tonosDeVerde(n) {
-    // Interpola entre un verde oscuro y uno claro, usando el verde de marca
-    // (#00a650) como base/predeterminado para la primera porción.
     const base = ['#00a650', '#5ccb8c', '#00753a', '#8fe0b3', '#004d26', '#b6edcf'];
     const out = [];
     for (let i = 0; i < n; i++) out.push(base[i % base.length]);
@@ -1131,7 +1031,6 @@ function pintarGraficoCategorias(porCategoriaDetalle) {
     });
 }
 
-// ═══════════════════ EDITAR DATOS ═══════════════════
 function abrirEditarDatosPerfilModal() {
     const d = perfilData || {};
     document.getElementById('edNombre').value = d.nombre || '';
@@ -1146,14 +1045,11 @@ function abrirEditarDatosPerfilModal() {
     document.getElementById('edPasswordRealRepetir').value = '';
     document.getElementById('edClave').value = '';
     document.getElementById('editarError').style.display = 'none';
-    // 🆕 Si todavía no tiene contraseña real, se marca como obligatoria acá.
-    // Si ya tiene, los dos campos quedan opcionales (vacíos = no cambiarla).
     const faltaPassword = d.tieneContrasenaReal === false;
     document.getElementById('edPasswordRealAviso').style.display = faltaPassword ? 'block' : 'none';
     document.getElementById('edPasswordRealLabel').textContent = faltaPassword ? 'Nueva contraseña (obligatorio)' : 'Nueva contraseña (opcional)';
     document.getElementById('edPasswordRealRepetirLabel').textContent = faltaPassword ? 'Repetir contraseña (obligatorio)' : 'Repetir contraseña';
 
-    // Aviso de la regla "1 vez y luego cada 30 días"
     const avisoEl = document.getElementById('edNombreAviso');
     if (d.fechaUltimoCambioNombre) {
         const dias = Math.floor((Date.now() - new Date(d.fechaUltimoCambioNombre).getTime()) / 86400000);
@@ -1174,9 +1070,6 @@ function cerrarEditarDatosModal() {
 async function guardarEditarDatos() {
     const errEl = document.getElementById('editarError');
     errEl.style.display = 'none';
-    // 🆕 Contraseña real: obligatoria si todavía no tiene una, opcional si
-    // ya tiene (en ese caso, dejarla vacía = no cambiarla). Si escribió
-    // algo en cualquiera de los dos campos, tienen que coincidir.
     const d = perfilData || {};
     const faltaPassword = d.tieneContrasenaReal === false;
     const passReal = document.getElementById('edPasswordReal').value;
