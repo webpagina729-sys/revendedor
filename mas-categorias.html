@@ -16962,7 +16962,8 @@ function mostrarToastOk(msg) {
             vend = glob.concat([cat]);
             var nombreSubs = '_subs' + String(cat).charAt(0).toUpperCase() + String(cat).slice(1);
             var subs = window[nombreSubs];
-            if (Array.isArray(subs)) subs.forEach(function (s) { if (s && s.id) vend.push(String(s.id)); });
+            if (Array.isArray(subs) && subs.length) subs.forEach(function (s) { if (s && s.id) vend.push(String(s.id)); });
+            else (subsPorPadre[cat] || []).forEach(function (id) { vend.push(String(id)); });
         }
         var central = glob.map(function (k) { return k === 'belleza_perfume' ? 'perfumes' : k; });
         return { num: num, glob: glob, vend: vend, central: central };
@@ -16974,10 +16975,39 @@ function mostrarToastOk(msg) {
     function stockDelRevendedor() {
         try { return JSON.parse(localStorage.getItem('stockProductosCat') || '{}'); } catch (_) { return {}; }
     }
+    var stockFresco = null, stockT = 0, subsPorPadre = {}, subsT = 0;
+    async function refrescarDatos(forzar) {
+        var tareas = [];
+        if (forzar || Date.now() - stockT > 28000) {
+            tareas.push((async function () {
+                try {
+                    var ctrl = new AbortController(); var to = setTimeout(function () { ctrl.abort(); }, 8000);
+                    var r = await fetch('https://panelgestionestados.tuweb.workers.dev/api/stock-global', { signal: ctrl.signal, cache: 'no-store' });
+                    clearTimeout(to);
+                    var d = r.ok ? await r.json() : null;
+                    if (d && d.ok) { stockFresco = d.stock || {}; stockT = Date.now(); }
+                } catch (_) {}
+            })());
+        }
+        if (Date.now() - subsT > 600000) {
+            tareas.push((async function () {
+                try {
+                    var r = await fetch('https://preciosmayoristasrevendedores.tuweb.workers.dev/api/categorias/listar');
+                    var d = r.ok ? await r.json() : null;
+                    if (d && d.ok && Array.isArray(d.categorias)) {
+                        var m = {};
+                        d.categorias.forEach(function (c) { if (c && c.id && c.categoriaPadre) (m[c.categoriaPadre] = m[c.categoriaPadre] || []).push(c.id); });
+                        subsPorPadre = m; subsT = Date.now();
+                    }
+                } catch (_) {}
+            })());
+        }
+        await Promise.all(tareas);
+    }
     function disponible(cat, idCrudo) {
         var c = claves(cat, idCrudo);
         if (!isFinite(c.num)) return true;
-        if (apagadoEn(window.STOCK_GLOBAL_PLATAFORMA, c.glob, c.num)) return false;
+        if (apagadoEn(stockFresco || window.STOCK_GLOBAL_PLATAFORMA, c.glob, c.num)) return false;
         if (apagadoEn(stockDelRevendedor(), c.vend, c.num)) return false;
         var v = window.__vivosCatalogoActual && window.__vivosCatalogoActual.vivos;
         if (v) {
@@ -16990,14 +17020,15 @@ function mostrarToastOk(msg) {
 
     var css = document.createElement('style');
     css.textContent =
-        '#rwc-globo{position:fixed;z-index:951;display:none;box-sizing:border-box;background:#1a1a1a;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:rwcPop .3s ease}' +
-        '#rwc-globo::after{content:"";position:absolute;bottom:-6px;right:var(--rwc-flecha,22px);width:12px;height:12px;background:#1a1a1a;transform:rotate(45deg)}' +
+        '#rwc-globo{position:fixed;z-index:951;display:none;box-sizing:border-box;width:min(292px,calc(100vw - 24px));background:#fff;color:#1a1a1a;border:1px solid #e5e5e5;border-radius:12px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.16);font-family:inherit;transform-origin:calc(100% - var(--rwc-flecha,22px)) 100%;animation:rwcGloboIn .28s cubic-bezier(.2,.9,.3,1.15)}' +
+        '#rwc-globo::after{content:"";position:absolute;bottom:-7px;right:var(--rwc-flecha,22px);width:12px;height:12px;background:#fff;border-right:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;transform:rotate(45deg)}' +
         '#rwc-globo .rwc-g-fila{display:flex;align-items:flex-start;gap:10px}' +
-        '#rwc-globo .rwc-g-ic{flex:0 0 26px;height:26px;border-radius:50%;background:#f59e0b;color:#1a1a1a;display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1}' +
+        '#rwc-globo .rwc-g-ic{flex:0 0 24px;height:24px;border-radius:50%;background:#fff4e0;color:#e08600;display:grid;place-items:center;font-weight:800;font-size:13.5px;line-height:1}' +
         '#rwc-globo .rwc-g-tx{flex:1;min-width:0}' +
-        '#rwc-globo .rwc-g-t{font-size:13.5px;font-weight:700;line-height:1.3;margin:0}' +
-        '#rwc-globo .rwc-g-s{font-size:12px;line-height:1.4;margin:2px 0 0;color:#d4d4d4}' +
-        '#rwc-globo .rwc-g-b{display:block;margin:10px 0 0 auto;background:#fff;color:#0066ff;border:0;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}' +
+        '#rwc-globo .rwc-g-t{font-size:13.5px;font-weight:700;line-height:1.3;margin:0;color:#1a1a1a}' +
+        '#rwc-globo .rwc-g-s{font-size:12px;line-height:1.4;margin:2px 0 0;color:#666}' +
+        '#rwc-globo .rwc-g-b{display:block;margin:10px 0 0 auto;background:#00a650;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}' +
+        '@keyframes rwcGloboIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}' +
         '.rwc-ovl{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}' +
         '.rwc-box{background:#fff;color:#1a1a1a;border-radius:16px;width:min(380px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.4);animation:rwcPop .25s ease;overflow:hidden}' +
         '.rwc-cab{padding:18px 18px 6px;text-align:center}' +
@@ -17061,7 +17092,7 @@ function mostrarToastOk(msg) {
     async function traerCombos(forzar) {
         var c = codigo();
         if (!c) return [];
-        if (!forzar && cache.items && cache.codigo === c && Date.now() - cache.t < 120000) return cache.items;
+        if (!forzar && cache.items && cache.codigo === c && Date.now() - cache.t < 28000) return cache.items;
         try {
             var ctrl = new AbortController(); var to = setTimeout(function () { ctrl.abort(); }, 10000);
             var r = await fetch(COMBO_API + '/combos?codigo=' + encodeURIComponent(c), { signal: ctrl.signal });
@@ -17091,38 +17122,24 @@ function mostrarToastOk(msg) {
             '<p class="rwc-g-s">Hay productos que ya no están disponibles.</p></div></div>' +
             '<button type="button" class="rwc-g-b">Ver combo</button>';
     }
-    function limites() {
-        var w = window.innerWidth, izq = 12, der = 12;
-        var sels = ['.nicho-item', '#products-grid', '.banner-inner'];
-        for (var i = 0; i < sels.length; i++) {
-            var lista = document.querySelectorAll(sels[i]);
-            for (var j = 0; j < lista.length; j++) {
-                var r = lista[j].getBoundingClientRect();
-                if (r.width > 200 && r.height > 0) {
-                    izq = Math.max(12, Math.round(r.left)); der = Math.max(12, Math.round(w - r.right));
-                    return { izq: izq, der: der };
-                }
-            }
-        }
-        return { izq: izq, der: der };
-    }
     function ubicarGlobo() {
         var fab = document.getElementById('misTiendasFab');
         var visible = !!(fab && rotos.length && getComputedStyle(fab).display !== 'none' && fab.getBoundingClientRect().width > 0);
         if (!visible) { globo.style.display = 'none'; return; }
         if (globo.style.display !== 'block') { pintarGlobo(); globo.style.display = 'block'; }
-        var rf = fab.getBoundingClientRect(), l = limites();
+        var rf = fab.getBoundingClientRect();
         var arriba = rf.top;
         var viejo = document.getElementById('misTiendasBubble');
         if (viejo && getComputedStyle(viejo).display !== 'none') arriba = Math.min(arriba, viejo.getBoundingClientRect().top);
-        globo.style.left = l.izq + 'px';
-        globo.style.right = l.der + 'px';
-        globo.style.bottom = (window.innerHeight - arriba + 12) + 'px';
-        var flecha = Math.max(14, Math.min(window.innerWidth - l.der - (rf.left + rf.width / 2) - 6, window.innerWidth - l.izq - l.der - 26));
-        globo.style.setProperty('--rwc-flecha', flecha + 'px');
+        var der = Math.max(8, Math.round(window.innerWidth - rf.right));
+        globo.style.left = 'auto';
+        globo.style.right = der + 'px';
+        globo.style.bottom = Math.round(window.innerHeight - arriba + 11) + 'px';
+        globo.style.setProperty('--rwc-flecha', Math.max(10, Math.round(rf.width / 2 - 6)) + 'px');
     }
     async function revisar(forzar) {
-        var items = await traerCombos(forzar);
+        var res = await Promise.all([traerCombos(forzar), refrescarDatos(forzar)]);
+        var items = res[0];
         var antes = rotos.map(function (c) { return c.id; }).join(',');
         rotos = combosRotos(items);
         if (antes !== rotos.map(function (c) { return c.id; }).join(',')) globo.style.display = 'none';
@@ -17130,9 +17147,30 @@ function mostrarToastOk(msg) {
     }
     window._rwRevisarCombos = revisar;
     setInterval(ubicarGlobo, 1000);
-    setInterval(function () { revisar(false); }, 20000);
+    setInterval(function () { if (!document.hidden) revisar(false); }, 15000);
     window.addEventListener('resize', ubicarGlobo);
     window.addEventListener('focus', function () { revisar(true); });
+
+    var MARCA_CAMBIO = 'rwCombosCambio', MARCA_ARREGLADO = 'rwComboArreglado';
+    function avisarOtrosArchivos(idArreglado) {
+        try {
+            if (idArreglado) localStorage.setItem(MARCA_ARREGLADO, JSON.stringify({ id: String(idArreglado), t: Date.now() }));
+            localStorage.setItem(MARCA_CAMBIO, String(Date.now()));
+        } catch (_) {}
+    }
+    window.addEventListener('storage', function (e) {
+        if (e.key === MARCA_ARREGLADO && e.newValue) {
+            try {
+                var x = JSON.parse(e.newValue);
+                if (x && x.id) { rotos = rotos.filter(function (c) { return String(c.id) !== x.id; }); if (!rotos.length) globo.style.display = 'none'; ubicarGlobo(); }
+            } catch (_) {}
+        }
+        if (e.key === MARCA_CAMBIO || e.key === MARCA_ARREGLADO || e.key === 'stockProductosCat') revisar(true);
+    });
+    var ultimaVuelta = 0;
+    function alVolver() { if (Date.now() - ultimaVuelta < 3000) return; ultimaVuelta = Date.now(); revisar(true); }
+    window.addEventListener('pageshow', function (e) { if (e.persisted) alVolver(); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) alVolver(); });
     [1500, 4000, 9000].forEach(function (ms) { setTimeout(function () { revisar(ms === 1500); }, ms); });
 
     function destino(combo) {
@@ -17191,6 +17229,7 @@ function mostrarToastOk(msg) {
                     abrirRep(); return;
                 }
                 rep.faltantes.splice(i, 1);
+                rep.cambiado = true;
                 seguir();
             } else {
                 rep.reemplazando = p.id;
@@ -17246,8 +17285,28 @@ function mostrarToastOk(msg) {
         if (rep && rep.reemplazando) { rep.reemplazando = null; setTimeout(abrirRep, 50); }
     }, { attributes: true, attributeFilter: ['class'] });
     observar('crearComboModal', function (el) {
-        if (!el.classList.contains('active')) { limpiarGuia(); if (rep && !rep.guardando) { cerrarRep(); rep = null; } }
+        if (el.classList.contains('active')) return;
+        if (rep && rep.cambiado && !rep.guardando && !rep.saliendo) { el.classList.add('active'); preguntarSalir(); return; }
+        limpiarGuia(); if (rep && !rep.guardando) { cerrarRep(); rep = null; }
     }, { attributes: true, attributeFilter: ['class'] });
+    function preguntarSalir() {
+        if (document.getElementById('rwc-salir')) return;
+        limpiarGuia();
+        var o = document.createElement('div');
+        o.className = 'rwc-ovl'; o.id = 'rwc-salir';
+        o.innerHTML = '<div class="rwc-box" role="dialog" aria-modal="true" aria-labelledby="rwc-salir-h">' +
+            '<div class="rwc-cab"><h3 class="rwc-h" id="rwc-salir-h">¿Salir sin guardar los cambios?</h3>' +
+            '<p class="rwc-p">Los productos que cambiaste no se van a guardar en tu combo. Para guardarlos, tocá <b>Guardar cambios</b>.</p></div>' +
+            '<div class="rwc-pie"><button type="button" class="rwc-pri rwc-salir-no">Seguir editando</button><button type="button" class="rwc-sec rwc-salir-si">Salir sin guardar</button></div></div>';
+        document.body.appendChild(o);
+        var no = o.querySelector('.rwc-salir-no'); no.focus();
+        no.onclick = function () { o.remove(); if (rep) iniciarGuia(); };
+        o.querySelector('.rwc-salir-si').onclick = function () {
+            o.remove();
+            if (rep) rep.saliendo = true;
+            var m = document.getElementById('crearComboModal'); if (m) m.classList.remove('active');
+        };
+    }
 
     var guia = { pasos: [], i: 0 };
     function limpiarGuia() {
@@ -17378,6 +17437,7 @@ function mostrarToastOk(msg) {
                     rep.reemplazando = null;
                     var r = tg0.apply(this, arguments);
                     rep.faltantes = rep.faltantes.filter(function (p) { return p.id !== viejo; });
+                    rep.cambiado = true;
                     try { window.guardarSeleccionCombo(); } catch (_) {}
                     setTimeout(seguir, 80);
                     return r;
@@ -17414,6 +17474,7 @@ function mostrarToastOk(msg) {
                     limpiarGuia();
                 }
                 var r = await gu.apply(this, arguments);
+                try { var mg = document.getElementById('crearComboModal'); if (mg && !mg.classList.contains('active') && window._comboEditId == null) { cache.t = 0; if (!enRep) avisarOtrosArchivos(); } } catch (_) {}
                 if (enRep) {
                     var m = document.getElementById('crearComboModal');
                     var ok = m && !m.classList.contains('active') && window._comboEditId == null;
@@ -17422,7 +17483,7 @@ function mostrarToastOk(msg) {
                         var hecho = rep && rep.id;
                         rotos = rotos.filter(function (c) { return c.id !== hecho; });
                         globo.style.display = 'none';
-                        rep = null; cache.t = 0; comboListo(vista);
+                        rep = null; cache.t = 0; avisarOtrosArchivos(hecho); comboListo(vista);
                     }
                 }
                 return r;
